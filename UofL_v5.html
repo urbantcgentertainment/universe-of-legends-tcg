@@ -10343,7 +10343,20 @@ Ensure that:
             }
         }
 
-                function renderBackendDecksTable() {
+                function openBackendModal() {
+            const modal = document.getElementById('backend-modal');
+            const input = document.getElementById('backend-webapp-url-input');
+            if (input) input.value = getBackendWebappUrl() || '';
+            if (typeof renderBackendDecksTable === 'function') renderBackendDecksTable();
+            if (modal) modal.className = 'modal-visible';
+        }
+
+        function closeBackendModal() {
+            const modal = document.getElementById('backend-modal');
+            if (modal) modal.className = 'modal-hidden';
+        }
+
+        function renderBackendDecksTable() {
             const container = document.getElementById('backend-deck-table-container');
             const countEl = document.getElementById('backend-deck-count');
             if (!container) return;

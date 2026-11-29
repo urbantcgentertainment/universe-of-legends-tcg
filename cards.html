@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Card Database | Universe of Legends TCG</title>
+    <link rel="stylesheet" href="site_styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <div class="announcement-bar">
+        ⚡ <strong>Fractures in Time</strong> &amp; <strong>Digital Origins</strong> Open Beta Live Now!
+        <a href="UofL_v5.html">Launch Game App →</a>
+    </div>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="index.html" class="brand-link">
+                <img src="Assets/Support_Assets/Mini_Logo.webp" alt="Universe of Legends" onerror="this.src='Assets/Support_Assets/Mini_Logo.png'">
+                <span class="brand-title">UNIVERSE OF LEGENDS</span>
+            </a>
+            <nav class="nav-links">
+                <a href="index.html" class="">Home</a>
+                <a href="discover.html" class="">Discover</a>
+                <a href="cards.html" class="active">Card Database</a>
+                <a href="products.html" class="">Products</a>
+                <a href="news.html" class="">News</a>
+            </nav>
+            <div class="header-cta">
+                <button id="web-club-btn" class="btn btn-green" onclick="openWebClubModal()">👤 D-Ranger Club</button>
+                <a href="UofL_v5.html" class="btn btn-gold">▶ Play Online</a>
+            </div>
+        </div>
+    </header>
+
+
+    <section class="section">
+        <div class="section-eyebrow">Fractures in Time &bull; Complete Catalog</div>
+        <h1 class="section-title">Card Database &amp; Community Universes</h1>
+        <p class="section-sub">Browse every official card with verified artwork, or jump into the Multiverse Explorer to inspect community brews.</p>
+
+        <div class="db-controls">
+            <input id="web-db-search" type="text" placeholder="Search cards by name, keyword, or ability..." oninput="renderWebsiteCardDb()">
+            <select id="web-db-type" onchange="renderWebsiteCardDb()">
+                <option value="all">All Types</option>
+                <option value="Legend">Legend</option>
+                <option value="Minion">Minion</option>
+                <option value="Barrier">Barrier</option>
+                <option value="Item">Item</option>
+                <option value="Anchor">Anchor</option>
+                <option value="Action">Action / Re-Action</option>
+            </select>
+            <select id="web-db-color" onchange="renderWebsiteCardDb()">
+                <option value="all">All Colors</option>
+                <option value="Red">Red</option>
+                <option value="Purple">Purple</option>
+                <option value="Green">Green</option>
+                <option value="Blue">Blue</option>
+                <option value="Yellow">Yellow</option>
+                <option value="White">White</option>
+            </select>
+        </div>
+
+        <div id="web-db-grid" class="card-db-grid">
+            <div style="grid-column:1/-1; text-align:center; padding:30px; color:var(--text-muted);">Loading card database...</div>
+        </div>
+        <div style="text-align:center; margin-top:18px;">
+            <button id="web-db-more-btn" class="btn btn-cyan" onclick="showMoreWebsiteCards()" style="display:none;">Show More Cards</button>
+        </div>
+
+        <div style="margin-top: 42px; background: var(--bg-panel); border: 1px solid #24304d; border-radius: 14px; padding: 22px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                <div>
+                    <div class="section-eyebrow" style="margin-bottom:2px;">Live From Supabase</div>
+                    <h3 style="margin:0; font-size:1.25rem; color:#fff;">🌌 Recent Community Universes</h3>
+                </div>
+                <a href="UofL_v5.html?view=explorer" class="btn btn-cyan" style="padding:6px 14px; font-size:12px;">Open Full Multiverse Explorer →</a>
+            </div>
+            <div id="web-universes-strip" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">
+                <div style="color:var(--text-muted); font-size:13px;">Scanning public Universes...</div>
+            </div>
+        </div>
+    </section>
+
+    <div id="web-card-modal" class="modal-hidden" onclick="if(event.target===this) closeWebCardModal()">
+        <div class="modal-box" style="max-width: 640px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h3 id="wcm-name" style="margin:0; color:var(--fantasy-gold);">Card Name</h3>
+                <button class="btn btn-cyan" onclick="closeWebCardModal()" style="padding:4px 10px; font-size:11px;">✕</button>
+            </div>
+            <div style="display:grid; grid-template-columns:220px 1fr; gap:16px; align-items:start;">
+                <img id="wcm-img" src="Assets/Regular_Card_Back.png" style="width:100%; border-radius:8px;" onerror="handleWebCardImgError(this)">
+                <div style="font-size:13px; color:#cbd5e1; display:flex; flex-direction:column; gap:8px;">
+                    <div id="wcm-meta" style="color:var(--tech-cyan); font-weight:700;"></div>
+                    <div id="wcm-stats"></div>
+                    <div id="wcm-text" style="background:#080c17; padding:10px; border-radius:6px; border:1px solid #1e293b; white-space:pre-wrap;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-col">
+                <h4>Universe of Legends TCG</h4>
+                <p style="font-size:12.5px; color:var(--text-muted); margin:0 0 10px 0;">
+                    © 2026 UrbanTCG Entertainment LLC. Universe of Legends TCG is a trademark of UrbanTCG Entertainment LLC.
+                </p>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px;">
+                    <a href="https://www.instagram.com/universe_of_legends?bqrl=eGhzODIwbmozOG1y" target="_blank" rel="noopener noreferrer" style="color:#f472b6; font-weight:700;">Instagram</a>
+                    <a href="https://youtu.be/-nsSai2rYNY?is=fDCl9y4LNltJkZ1c" target="_blank" rel="noopener noreferrer" style="color:#ff3d57; font-weight:700;">YouTube</a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Explore</h4>
+                <a href="discover.html">Lore &amp; Legends</a>
+                <a href="cards.html">Card Database</a>
+                <a href="products.html">Products</a>
+                <a href="news.html">News &amp; Updates</a>
+                <a href="UofL_v5.html?view=howtoplay">How to Play</a>
+            </div>
+            <div class="footer-col">
+                <h4>Digital App</h4>
+                <a href="UofL_v5.html">Launch Digital Origins</a>
+                <a href="UofL_v5.html?view=builder">Deck Builder</a>
+                <a href="UofL_v5.html?view=explorer">Multiverse Explorer</a>
+                <a href="UofL_v5.html?view=pack">Pack Simulator</a>
+            </div>
+            <div class="footer-col">
+                <h4>Join Our Mailing List</h4>
+                <form onsubmit="event.preventDefault(); document.getElementById('nl-msg').style.display='block'; this.reset();" style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <input type="email" required placeholder="Email address..." style="flex:1; min-width:160px; background:#0b1020; color:#fff; border:1px solid #334155; border-radius:6px; padding:7px 10px; font-size:12px;">
+                    <button type="submit" class="btn btn-cyan" style="padding:7px 12px; font-size:12px;">Subscribe</button>
+                </form>
+                <div id="nl-msg" style="display:none; font-size:11.5px; color:var(--crystal-green); margin-top:6px;">Subscribed for Universe of Legends updates!</div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- D-RANGER CLUB AUTH MODAL -->
+    <div id="web-club-modal" class="modal-hidden" onclick="if(event.target===this) closeWebClubModal()">
+        <div class="modal-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h3 style="margin:0; color:var(--crystal-green);">🌌 D-Ranger Club Account</h3>
+                <button class="btn btn-cyan" onclick="closeWebClubModal()" style="padding:4px 10px; font-size:11px;">✕</button>
+            </div>
+            <div id="web-club-logged-out">
+                <div style="display:flex; gap:8px; margin-bottom:12px;">
+                    <button id="wc-tab-in" class="btn btn-green" onclick="setWebClubMode('signin')" style="flex:1;">Existing Login</button>
+                    <button id="wc-tab-up" class="btn btn-cyan" onclick="setWebClubMode('signup')" style="flex:1;">New D-Ranger</button>
+                </div>
+                <input id="wc-username" type="text" placeholder="Duelist Handle (for new accounts)..." style="display:none; width:100%; margin-bottom:8px; background:#080c17; color:#fff; border:1px solid #334155; border-radius:6px; padding:9px;">
+                <input id="wc-email" type="email" placeholder="Email Address..." style="width:100%; margin-bottom:8px; background:#080c17; color:#fff; border:1px solid #334155; border-radius:6px; padding:9px;">
+                <input id="wc-password" type="password" placeholder="Password (6+ characters)..." style="width:100%; margin-bottom:10px; background:#080c17; color:#fff; border:1px solid #334155; border-radius:6px; padding:9px;">
+                <div id="wc-status" style="display:none; font-size:12px; margin-bottom:10px;"></div>
+                <button class="btn btn-gold" onclick="submitWebClubAuth()" style="width:100%;">Continue ▶</button>
+            </div>
+            <div id="web-club-logged-in" style="display:none;">
+                <p id="wc-profile-info" style="color:#e2e8f0; margin:0 0 14px 0;"></p>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <a href="UofL_v5.html?view=builder" class="btn btn-gold" style="flex:1;">Open Deck Builder</a>
+                    <button class="btn btn-cyan" onclick="webClubSignOut()">Sign Out</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="site_shared.js"></script>
+</body>
+</html>
