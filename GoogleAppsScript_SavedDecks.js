@@ -217,6 +217,7 @@ function doPost(e) {
       const cardData = cardSheet.getDataRange().getValues();
       const headers = cardData[0];
 
+      const codeIdx = getColumnIndex(headers, ['Card Code', 'Code']);
       const nameIdx = getColumnIndex(headers, ['Card Name', 'Name']);
       const typeIdx = getColumnIndex(headers, ['Card Type', 'Type']);
       const realmIdx = getColumnIndex(headers, ['Realm/Affinity', 'Realm', 'Affinity']);
@@ -238,6 +239,7 @@ function doPost(e) {
       }
 
       if (foundRow !== -1) {
+        if (codeIdx !== -1 && payload.cardCode !== undefined) cardSheet.getRange(foundRow, codeIdx + 1).setValue(payload.cardCode);
         if (nameIdx !== -1) cardSheet.getRange(foundRow, nameIdx + 1).setValue(cardName);
         if (typeIdx !== -1 && payload.type !== undefined) cardSheet.getRange(foundRow, typeIdx + 1).setValue(payload.type);
         if (realmIdx !== -1 && payload.realm !== undefined) cardSheet.getRange(foundRow, realmIdx + 1).setValue(payload.realm);
@@ -259,7 +261,8 @@ function doPost(e) {
       } else {
         const newRow = [];
         for (let col = 0; col < headers.length; col++) {
-          if (col === nameIdx) newRow.push(cardName);
+          if (col === codeIdx) newRow.push(payload.cardCode || '');
+          else if (col === nameIdx) newRow.push(cardName);
           else if (col === typeIdx) newRow.push(payload.type || '');
           else if (col === realmIdx) newRow.push(payload.realm || '');
           else if (col === colorIdx) newRow.push(payload.color || '');

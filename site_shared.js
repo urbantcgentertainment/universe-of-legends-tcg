@@ -136,6 +136,7 @@ async function loadWebsiteCardDatabase() {
             if (lines.length > 1) {
                 const headers = parseCsvLine(lines[0]).map(h => h.toLowerCase());
                 const idx = (names) => headers.findIndex(h => names.some(n => h.includes(n)));
+                const codeIdx = idx(['card code', 'code']);
                 const nIdx = idx(['card name', 'name']);
                 const tIdx = idx(['card type', 'type']);
                 const cIdx = idx(['card color', 'color']);
@@ -148,8 +149,10 @@ async function loadWebsiteCardDatabase() {
                     const row = parseCsvLine(lines[i]);
                     const name = row[nIdx];
                     if (!name) continue;
-                    const existing = webCards.find(c => c.name.toLowerCase() === name.toLowerCase());
+                    const codeVal = codeIdx !== -1 ? (row[codeIdx] || '').trim() : '';
+                    const existing = webCards.find(c => (codeVal && (c.code === codeVal || c.id === codeVal)) || c.name.toLowerCase() === name.toLowerCase());
                     if (existing) {
+                        if (codeVal) { existing.code = codeVal; existing.id = codeVal; }
                         if (tIdx !== -1 && row[tIdx]) existing.type = row[tIdx];
                         if (cIdx !== -1 && row[cIdx]) existing.color = row[cIdx];
                         if (costIdx !== -1 && row[costIdx]) existing.cost = row[costIdx];
@@ -186,7 +189,7 @@ function renderWebsiteCardDb() {
     const filtered = webCards.filter(c => {
         if (tF !== 'all' && !(c.type || '').toLowerCase().includes(tF.toLowerCase())) return false;
         if (cF !== 'all' && (c.color || '').toLowerCase() !== cF.toLowerCase()) return false;
-        if (q && !`${c.name} ${c.type} ${c.color} ${c.text}`.toLowerCase().includes(q)) return false;
+        if (q && !`${c.code || c.id || ''} ${c.name} ${c.type} ${c.color} ${c.text}`.toLowerCase().includes(q)) return false;
         return true;
     });
 
