@@ -3903,6 +3903,9 @@
 
                     <!-- Compact Utility Icon Bar -->
                     <div id="start-utility-bar" style="display: flex; gap: 8px; margin-top: 6px; width: 100%;">
+                        <button id="start-website-btn" class="btn-magitek" onclick="window.location.href='index.html'" style="flex: 1; padding: 6px 10px; font-size: 11px; border-color: #94a3b8; color: #e2e8f0; background: rgba(148, 163, 184, 0.1);">
+                            🌐 Website
+                        </button>
                         <button id="start-account-btn" class="btn-magitek" onclick="openSupabaseAuthModal()" style="flex: 1; padding: 6px 10px; font-size: 11px; border-color: #00e676; color: #00e676; background: rgba(0, 230, 118, 0.08);">
                             👤 Duelist Login
                         </button>
@@ -4726,7 +4729,7 @@
     <div id="save-deck-modal" class="modal-hidden">
         <div class="modal-content" style="max-width: 500px; width: 90vw; background: #161824; border: 2px solid #ffd700; box-shadow: 0 10px 40px rgba(0,0,0,0.85);">
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #2a2c3d; padding-bottom: 10px; margin-bottom: 15px;">
-                <h2 style="margin: 0; color: #ffd700; font-size: 1.25rem;">Save Deck to Google Sheet</h2>
+                <h2 style="margin: 0; color: #ffd700; font-size: 1.25rem;">💾 Save &amp; Publish Universe</h2>
                 <button class="close-btn" onclick="closeSaveDeckModal()">X</button>
             </div>
             
@@ -4779,10 +4782,9 @@
                 </div>
             </div>
 
-            <div style="display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap;">
-                <button class="btn-red" onclick="closeSaveDeckModal()" style="padding: 7px 16px;">Cancel</button>
-                <button id="confirm-save-cloud-btn" class="btn-blue" onclick="confirmSaveUniverseToCloud()" style="padding: 8px 16px; font-weight: bold; border-color: #00e5ff; color: #00e5ff;">☁️ Save to Cloud</button>
-                <button id="btn-submit-save-deck" class="btn-green" onclick="submitSaveDeck()" style="padding: 7px 16px; font-size: 13px;">📄 Save to Sheet</button>
+            <div style="display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid #2a2c3d; padding-top: 12px;">
+                <button class="btn-red" onclick="closeSaveDeckModal()" style="padding: 8px 16px;">Cancel</button>
+                <button id="btn-submit-save-deck" class="btn-green" onclick="submitSaveDeck()" style="padding: 8px 22px; font-size: 13px; font-weight: 800;">💾 Save Universe</button>
             </div>
         </div>
     </div>
@@ -7898,6 +7900,9 @@
             if (gateSec) gateSec.style.display = 'none';
             if (authSec) authSec.style.display = 'flex';
             if (menuSec) menuSec.style.display = 'flex';
+            if (typeof routePendingDeepLinkView === 'function') {
+                setTimeout(routePendingDeepLinkView, 150);
+            }
 
             const cardEditorBtn = document.getElementById('start-card-editor-btn');
 
@@ -10091,8 +10096,8 @@ Ensure that:
                 statusBox.style.background = 'rgba(76, 175, 80, 0.15)';
                 statusBox.style.border = '1px solid #4CAF50';
                 statusBox.style.color = '#a5d6a7';
-                statusBox.innerHTML = `<b>🟢 New Deck List:</b> Will be created as a new entry in your Google Sheet.`;
-                submitBtn.innerText = 'Save as New Deck';
+                statusBox.innerHTML = `<b>🟢 New Universe List:</b> Will be saved to your Cloud Account &amp; synced.`;
+                submitBtn.innerText = '💾 Save as New Universe';
                 submitBtn.className = 'btn-green';
             } else {
                 // Existing deck
@@ -10128,24 +10133,60 @@ Ensure that:
             }
         }
 
+        async function ensureSupabaseProfileExists(client, user) {
+            if (!client || !user) return null;
+            try {
+                const { data: existing } = await client
+                    .from('profiles')
+                    .select('*')
+                    .eq('id', user.id)
+                    .maybeSingle();
+                if (existing) {
+                    sbCurrentProfile = existing;
+                    return existing;
+                }
+            } catch (e) {}
+
+            const baseHandle = (user.user_metadata && user.user_metadata.username)
+                || (user.email ? user.email.split('@')[0] : 'duelist');
+            const uniqueUsername = `${baseHandle}_${String(user.id).slice(0, 4)}`;
+            try {
+                const { data: created } = await client
+                    .from('profiles')
+                    .upsert({
+                        id: user.id,
+                        username: uniqueUsername,
+                        display_name: baseHandle
+                    }, { onConflict: 'id' })
+                    .select()
+                    .maybeSingle();
+                if (created) sbCurrentProfile = created;
+                return created;
+            } catch (e) {
+                console.warn('Profile auto-create warning:', e);
+                return null;
+            }
+        }
+
         async function submitSaveDeck() {
             const nameInput = document.getElementById('save-deck-name-input');
             const lockCheckbox = document.getElementById('save-deck-lock-checkbox');
+            const submitBtn = document.getElementById('btn-submit-save-deck');
             const deckName = (nameInput ? nameInput.value : '').trim();
 
             if (!deckName) {
-                alert("Please enter a valid deck name.");
+                alert("Please enter a valid Universe / Deck name.");
                 return;
             }
 
             const existing = savedDecksMap[deckName.toLowerCase()];
             if (existing && existing.isLocked && !isAdminModeActive) {
-                alert(`⛔ Deck "${deckName}" is LOCKED with an 'X' in the Google Sheet and cannot be modified or overwritten.`);
+                alert(`⛔ Deck "${deckName}" is LOCKED with an 'X' and cannot be modified or overwritten.`);
                 return;
             }
 
-            if (existing && !existing.isLocked) {
-                if (!confirm(`A deck named "${deckName}" already exists in the Google Sheet.\n\nDo you want to update and overwrite this deck list?`)) {
+            if (existing && !existing.isLocked && !existing.isCloud) {
+                if (!confirm(`A deck named "${deckName}" already exists.\n\nDo you want to update and overwrite this deck list?`)) {
                     return;
                 }
             } else if (existing && existing.isLocked && isAdminModeActive) {
@@ -10154,17 +10195,90 @@ Ensure that:
                 }
             }
 
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerText = 'Saving Universe...';
+            }
+
             const isLocked = (isAdminModeActive && lockCheckbox) ? lockCheckbox.checked : (existing ? existing.isLocked : false);
 
             const deckDataObj = {
                 deckName: deckName,
                 savedAt: new Date().toISOString(),
-                barriers: barrierDeck.map(c => c.id),
-                mainDeck: mainDeck.map(c => c.id),
-                reactionDeck: reactionDeck.map(c => c.id)
+                barriers: barrierDeck.map(c => c.id || c.name),
+                mainDeck: mainDeck.map(c => c.id || c.name),
+                reactionDeck: reactionDeck.map(c => c.id || c.name),
+                maybeboard: (typeof maybeboardDeck !== 'undefined' ? maybeboardDeck : []).map(c => c.id || c.name),
+                customCategories: (typeof customCardCategories !== 'undefined' ? { ...customCardCategories } : {})
             };
 
-            const payload = {
+            let savedToSupabase = false;
+            let supabaseErrorMsg = null;
+
+            // 1. Save to Supabase Cloud if user is signed in (or has an active session)
+            const client = (typeof initSupabaseClient === 'function') ? initSupabaseClient() : null;
+            if (client) {
+                try {
+                    const { data: sessionData } = await client.auth.getSession();
+                    const activeUser = (sessionData && sessionData.session && sessionData.session.user) || sbCurrentUser;
+                    if (activeUser) {
+                        sbCurrentUser = activeUser;
+                        await ensureSupabaseProfileExists(client, activeUser);
+
+                        const realmFocus = document.getElementById('save-cloud-realm')?.value || 'Mixed';
+                        const rawTags = document.getElementById('save-cloud-tags')?.value || '';
+                        const tags = rawTags.split(',').map(t => t.trim()).filter(Boolean);
+                        const description = (document.getElementById('save-cloud-desc')?.value || '').trim();
+                        const primerMd = (document.getElementById('save-cloud-primer')?.value || '').trim();
+                        const isPublic = !!document.getElementById('save-cloud-public')?.checked;
+                        const seekingHelp = !!document.getElementById('save-cloud-help')?.checked;
+
+                        const barrierColors = Array.from(new Set(barrierDeck.map(b => b.color).filter(Boolean)));
+                        const coverCardId = (mainDeck[0] && (mainDeck[0].id || mainDeck[0].name)) || (barrierDeck[0] && (barrierDeck[0].id || barrierDeck[0].name)) || '';
+                        const isLegal = (mainDeck.length >= 40 && mainDeck.length <= 50 && barrierDeck.length === 5 && reactionDeck.length <= 10);
+
+                        const cloudPayload = {
+                            user_id: activeUser.id,
+                            title: deckName,
+                            description,
+                            primer_md: primerMd,
+                            is_public: isPublic,
+                            seeking_help: seekingHelp,
+                            realm_focus: realmFocus,
+                            barrier_colors: barrierColors,
+                            tags,
+                            cover_card_id: coverCardId,
+                            deck_data: deckDataObj,
+                            main_count: mainDeck.length,
+                            barrier_count: barrierDeck.length,
+                            reaction_count: reactionDeck.length,
+                            is_legal: isLegal
+                        };
+
+                        const existingCloud = (sbCloudUniverses || []).find(u => u.title.toLowerCase() === deckName.toLowerCase());
+                        let cloudRes;
+                        if (existingCloud) {
+                            cloudRes = await client.from('universes').update(cloudPayload).eq('id', existingCloud.id).eq('user_id', activeUser.id);
+                        } else {
+                            cloudRes = await client.from('universes').insert(cloudPayload);
+                        }
+
+                        if (cloudRes.error) {
+                            supabaseErrorMsg = cloudRes.error.message || String(cloudRes.error);
+                            console.warn("Supabase Cloud save warning:", cloudRes.error);
+                        } else {
+                            savedToSupabase = true;
+                            await refreshCloudUniverses();
+                        }
+                    }
+                } catch (e) {
+                    supabaseErrorMsg = e.message || String(e);
+                    console.warn("Supabase save error:", e);
+                }
+            }
+
+            // 2. Also sync to Google Sheet Backend in background
+            const sheetPayload = {
                 action: 'saveDeck',
                 deckName: deckName,
                 barriersSummary: barrierDeck.map(c => c.name).join(', '),
@@ -10177,72 +10291,59 @@ Ensure that:
             };
 
             const webappUrl = getBackendWebappUrl();
-            let savedToCloud = false;
+            let savedToSheet = false;
 
             if (webappUrl) {
                 try {
                     const resp = await fetch(webappUrl, {
                         method: 'POST',
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify(payload)
+                        body: JSON.stringify(sheetPayload)
                     });
                     if (resp.ok) {
                         const res = await resp.json();
-                        if (res.success) {
-                            savedToCloud = true;
-                            alert(`Success: ${res.message || 'Deck saved to Google Sheet!'}`);
-                        } else {
-                            alert(`Google Sheet Error: ${res.error || 'Failed to save deck.'}`);
-                            return;
-                        }
+                        if (res.success) savedToSheet = true;
                     }
                 } catch (err) {
-                    console.error("Apps Script POST failed:", err);
+                    console.warn("Apps Script POST skipped:", err);
                 }
             }
 
-            // Always update local cache & state
+            // 3. Always update local cache & state
             savedDecksMap[deckName.toLowerCase()] = {
                 deckName: deckName,
                 isLocked: isLocked,
-                barriers: payload.barriersSummary,
-                mainCount: payload.mainCount,
-                reactionCount: payload.reactionCount,
+                isCloud: savedToSupabase || (existing && existing.isCloud),
+                barriers: sheetPayload.barriersSummary,
+                mainCount: sheetPayload.mainCount,
+                reactionCount: sheetPayload.reactionCount,
                 lastUpdated: new Date().toLocaleString(),
                 deckDataJson: JSON.stringify(deckDataObj)
             };
             localStorage.setItem('uofl_saved_decks_cache', JSON.stringify(savedDecksMap));
             currentLoadedDeckName = deckName;
 
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerText = '💾 Save Universe';
+            }
+
             closeSaveDeckModal();
             renderSavedDecksDropdown();
             renderBackendDecksTable();
 
-            if (!savedToCloud) {
-                alert(`Deck "${deckName}" saved locally!\n\nNote: To automatically write directly to your Google Sheet, configure your Google Apps Script Web App URL in ⚙ Backend Settings.`);
+            if (savedToSupabase) {
+                alert(`☁️ Universe "${deckName}" saved and published to the Multiverse Cloud!`);
+            } else if (supabaseErrorMsg) {
+                alert(`Saved "${deckName}" locally${savedToSheet ? ' & to Google Sheet' : ''}, but Cloud Sync reported:\n${supabaseErrorMsg}`);
+            } else if (savedToSheet) {
+                alert(`✅ Universe "${deckName}" saved to Google Sheet!`);
+            } else {
+                alert(`💾 Universe "${deckName}" saved!`);
             }
-
-            logAction(`Saved deck: "${deckName}" (${isLocked ? 'LOCKED' : 'Unlocked'}).`);
         }
 
-        // --- BACKEND MODAL & ADMIN LOCK CONTROLS ---
-        function openBackendModal() {
-            if (currentAccessRole !== 'admin' && !isAdminModeActive) {
-                alert("Access Denied: Administrator privileges required to access backend settings.");
-                return;
-            }
-            const modal = document.getElementById('backend-modal');
-            const urlInput = document.getElementById('backend-webapp-url-input');
-            if (urlInput) urlInput.value = getBackendWebappUrl();
-            renderBackendDecksTable();
-            modal.className = 'modal-visible';
-        }
-
-        function closeBackendModal() {
-            document.getElementById('backend-modal').className = 'modal-hidden';
-        }
-
-        function renderBackendDecksTable() {
+                function renderBackendDecksTable() {
             const container = document.getElementById('backend-deck-table-container');
             const countEl = document.getElementById('backend-deck-count');
             if (!container) return;
@@ -13798,6 +13899,14 @@ function spawnToken(tokenKey = 'shield') {
             initPasscodeGate();
             loadPlayerSettings();
 
+            try {
+                const vp = new URLSearchParams(window.location.search).get('view');
+                if (vp) {
+                    window._pendingDeepLinkView = vp.toLowerCase();
+                    if (currentAccessRole) routePendingDeepLinkView();
+                }
+            } catch(e) {}
+
             // If player clicked Discord match link, launch Join modal directly with pre-filled code!
             if (pendingRoomFromUrl) {
                 setTimeout(() => {
@@ -15199,16 +15308,7 @@ function spawnToken(tokenKey = 'shield') {
                 if (typeof applyAccessRole === 'function' && currentAccessRole !== 'admin') {
                     applyAccessRole('player');
                 }
-                try {
-                    const { data } = await sbClient
-                        .from('profiles')
-                        .select('*')
-                        .eq('id', sbCurrentUser.id)
-                        .single();
-                    sbCurrentProfile = data || null;
-                } catch (e) {
-                    sbCurrentProfile = null;
-                }
+                await ensureSupabaseProfileExists(sbClient, sbCurrentUser);
                 await refreshCloudUniverses();
             } else {
                 sbCurrentProfile = null;
@@ -15458,83 +15558,7 @@ function spawnToken(tokenKey = 'shield') {
         }
 
         async function confirmSaveUniverseToCloud() {
-            const client = initSupabaseClient();
-            if (!client || !sbCurrentUser) {
-                alert('Please sign in to your Duelist Cloud Account first to save to Supabase.');
-                openSupabaseAuthModal();
-                return;
-            }
-
-            const title = (document.getElementById('save-deck-name-input')?.value || '').trim();
-            if (!title) {
-                alert('Please enter a Universe / Deck Name.');
-                return;
-            }
-
-            const realmFocus = document.getElementById('save-cloud-realm')?.value || 'Mixed';
-            const rawTags = document.getElementById('save-cloud-tags')?.value || '';
-            const tags = rawTags.split(',').map(t => t.trim()).filter(Boolean);
-            const description = (document.getElementById('save-cloud-desc')?.value || '').trim();
-            const primerMd = (document.getElementById('save-cloud-primer')?.value || '').trim();
-            const isPublic = !!document.getElementById('save-cloud-public')?.checked;
-            const seekingHelp = !!document.getElementById('save-cloud-help')?.checked;
-
-            const barrierColors = Array.from(new Set(barrierDeck.map(b => b.color).filter(Boolean)));
-            const coverCardId = (mainDeck[0] && (mainDeck[0].id || mainDeck[0].name)) || (barrierDeck[0] && (barrierDeck[0].id || barrierDeck[0].name)) || '';
-            const isLegal = (mainDeck.length >= 40 && mainDeck.length <= 50 && barrierDeck.length === 5 && reactionDeck.length <= 10);
-
-            const payload = {
-                user_id: sbCurrentUser.id,
-                title,
-                description,
-                primer_md: primerMd,
-                is_public: isPublic,
-                seeking_help: seekingHelp,
-                realm_focus: realmFocus,
-                barrier_colors: barrierColors,
-                tags,
-                cover_card_id: coverCardId,
-                deck_data: {
-                    mainDeck: mainDeck.map(c => c.id || c.name),
-                    barriers: barrierDeck.map(c => c.id || c.name),
-                    reactionDeck: reactionDeck.map(c => c.id || c.name),
-                    maybeboard: maybeboardDeck.map(c => c.id || c.name),
-                    customCategories: { ...customCardCategories }
-                },
-                main_count: mainDeck.length,
-                barrier_count: barrierDeck.length,
-                reaction_count: reactionDeck.length,
-                is_legal: isLegal
-            };
-
-            const btn = document.getElementById('confirm-save-cloud-btn');
-            if (btn) {
-                btn.disabled = true;
-                btn.innerText = 'Saving...';
-            }
-
-            try {
-                const existing = sbCloudUniverses.find(u => u.title.toLowerCase() === title.toLowerCase());
-                let res;
-                if (existing) {
-                    res = await client.from('universes').update(payload).eq('id', existing.id).eq('user_id', sbCurrentUser.id).select().single();
-                } else {
-                    res = await client.from('universes').insert(payload).select().single();
-                }
-                if (res.error) throw res.error;
-
-                currentLoadedDeckName = title;
-                await refreshCloudUniverses();
-                closeSaveDeckModal();
-                alert(`☁️ Universe "${title}" saved to Supabase Cloud!`);
-            } catch (err) {
-                alert('Cloud Save Error: ' + (err.message || err));
-            } finally {
-                if (btn) {
-                    btn.disabled = false;
-                    btn.innerText = '☁️ Save to Cloud';
-                }
-            }
+            return submitSaveDeck();
         }
 
         // Initialize Supabase session listener when DOM is ready
@@ -16598,6 +16622,17 @@ function spawnToken(tokenKey = 'shield') {
 
         function togglePvPReactionDeckGrid() {
             if (typeof openReactionModal === 'function') openReactionModal();
+        }
+
+
+        function routePendingDeepLinkView() {
+            const vp = window._pendingDeepLinkView;
+            if (!vp) return;
+            window._pendingDeepLinkView = null;
+            if (vp === 'builder' && typeof goToDeckBuilder === 'function') goToDeckBuilder();
+            else if (vp === 'explorer' && typeof openMultiverseExplorer === 'function') openMultiverseExplorer();
+            else if (vp === 'pack' && typeof goToPackOpening === 'function') goToPackOpening();
+            else if (vp === 'howtoplay' && typeof goToHowToPlay === 'function') goToHowToPlay();
         }
 
 </script>
