@@ -1,3 +1,9 @@
+const DISCORD_CONFIG = {
+    inviteUrl: "https://discord.com/channels/1042663958114480158", // Auto-updated from widget.json instant_invite if enabled
+    serverId: "1042663958114480158",
+    widgetJsonUrl: "https://discord.com/api/guilds/1042663958114480158/widget.json"
+};
+
 const SUPABASE_URL = "https://qksoyhkdbnoretreblyc.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_5IYw17Qwsau6nYnRoGVWFA_GLMHWn7A";
 const GOOGLE_SHEET_CSV = "https://docs.google.com/spreadsheets/d/1yIp6ArxaQ-gGDVdY6EiR1RDuKzx_Np4i422sX0emmr0/gviz/tq?tqx=out:csv";
@@ -11,31 +17,66 @@ let webDbLimit = 30;
 const LEGEND_SPOTLIGHTS = {
     bass: {
         realm: "TECH • YELLOW AFFINITY",
-        name: "Bass, Harmonic Striker",
-        lore: "A frontline Tech D-Ranger who channels kinetic energy and precision strikes to shatter opposing Barriers while protecting allied timelines.",
+        name: "Bass, Protector of the Frontier",
+        lore: "Inspired by legendary lawman Bass Reeves, Bass patrols time-lost frontiers with chronotech firepower and Sealed tokens—laying down the law of Justice wherever he is needed.",
         webp: "Assets/Characters/Yellow_Bass_main.webp",
         png: "Assets/Characters/Yellow_Bass_main.png"
     },
     ramses: {
         realm: "MAGIC • RED AFFINITY",
-        name: "Ramses, Crimson Phantasm",
-        lore: "Commanding ancient arcane fire and relentless minions, Ramses overwhelms rival Universes before they can stabilize their Barrier Zone.",
+        name: "Ramses, Leader of the New World",
+        lore: "Ruler of the sun-forged empire of Thebes and one of the elemental bosses of Chronicles. Wielding the King Staff, Ramses commands ancient arcane power to bend rival units to his will.",
         webp: "Assets/Characters/Red_ramses_main.webp",
         png: "Assets/Characters/Red_ramses_main.png"
     },
     jackson: {
-        realm: "FANTASY • WHITE / NEUTRAL",
-        name: "Jackson, Lightbringer",
-        lore: "A steadfast guardian of Fantasy realms who fortifies allied stacks with shields, defensive synergies, and tactical counterplay.",
+        realm: "TECH • WHITE AFFINITY",
+        name: "Jackson, Scientist in Training",
+        lore: "An applied physicist who built the experimental Proto-CDM in the near-present. Hurled through a dimensional rift when his test surged, Jackson is recruited by the D-Rangers to defend the Primary Timeline.",
         webp: "Assets/Characters/White_jackson_main.webp",
         png: "Assets/Characters/White_jackson_main.png"
     },
-    gh0st: {
-        realm: "TECH • AI TACTICAL PARTNER",
-        name: "Gh0st, Digital Navigator",
-        lore: "Your onboard CDM tactical assistant—guiding new D-Rangers through Energy charging, Spark chains, and Multiverse navigation.",
+    g0st: {
+        realm: "TECH • WHITE AFFINITY",
+        name: "G0st, Simulated Tech Partner",
+        lore: "The sentient holographic AI partner of the D-Rangers. G0st serves as the tactical drill instructor in the Digital Simulator and evolves into the final boss (Gh0st Singularity) in Chronicles: Story Mode.",
         webp: "Assets/Support_Assets/Gh0st_Full.webp",
         png: "Assets/Support_Assets/Gh0st_Full.png"
+    },
+    raya: {
+        realm: "TECH • WHITE AFFINITY",
+        name: "Raya, Fearless Protector",
+        lore: "Frontline commander of the Vanguard Ascension's D-Rangers. Dropping into collapsing timelines with her Levitate jacket, Raya shields allies and mentors Jackson through the Multiverse.",
+        webp: "Card_Images/FIT-062.webp",
+        png: "Card_Images/FIT-062.png"
+    },
+    marie: {
+        realm: "MAGIC • PURPLE AFFINITY",
+        name: "Marie, Misunderstood Witch",
+        lore: "Inspired by Marie Laveau. Once mocked as an outcast, she turned whispered secrets into leverage and mastered summoning fallen Legends from The Unknown to claim her crown as Future Queen.",
+        webp: "Card_Images/FIT-056.webp",
+        png: "Card_Images/FIT-056.png"
+    },
+    zulu: {
+        realm: "TECH • GREEN AFFINITY",
+        name: "Zulu, the Warrior King",
+        lore: "Inspired by Shaka Zulu. Bringing his kingdom into the future to solidify their past, Zulu fuses ancestral spear mastery with chronotech energy grids to crush opposing Barriers.",
+        webp: "Card_Images/FIT-069.webp",
+        png: "Card_Images/FIT-069.png"
+    },
+    alice: {
+        realm: "FANTASY • FRACTURED WONDERLAND",
+        name: "Alice, Fractured Across Realities",
+        lore: "A 15-year-old from a 1990s timeline who chased the Black Rabbit into the Multiverse. As her reality shattered, Alice fractured across six colored facets—each fighting to guide her back.",
+        webp: "Card_Images/FIT-031.webp",
+        png: "Card_Images/FIT-031.png"
+    },
+    atlas: {
+        realm: "CELESTIAL • FANTASY • WHITE",
+        name: "Atlas, the Inventive Creator",
+        lore: "An immortal cosmic chronicler existing outside time who observed the Nexus Timeline for eons before introducing 'what-if' alterations that fractured reality—testing whether humanity deserves to steward the Multiverse.",
+        webp: "Card_Images/FIT-086.webp",
+        png: "Assets/Regular_Card_Back.png"
     }
 };
 
@@ -73,6 +114,14 @@ const SOCIAL_UPDATES = [
         img: 'Assets/Characters/Red_ramses_main.webp',
         url: 'https://youtu.be/-nsSai2rYNY?is=fDCl9y4LNltJkZ1c',
         cta: 'Watch on YouTube →'
+    },
+    {
+        platform: 'Discord • Official Server',
+        title: 'Join the D-Ranger Discord',
+        desc: 'Find live PvP opponents, share decklists, get rulings help, and chat directly with the Universe of Legends community.',
+        img: 'Assets/Support_Assets/Gh0st_Full.webp',
+        url: DISCORD_CONFIG.inviteUrl,
+        cta: 'Join Discord →'
     },
     {
         platform: 'D-Ranger Community',
@@ -203,9 +252,12 @@ function renderWebsiteCardDb() {
     filtered.slice(0, webDbLimit).forEach(card => {
         const el = document.createElement('div');
         const isHoriz = card.isHorizontal || (card.type || '').toLowerCase().includes('barrier');
-        el.className = 'db-card-item' + (isHoriz ? ' horiz' : '');
+        const cLower = (card.color || 'neutral').trim().toLowerCase();
+        const colorCls = ['red', 'blue', 'green', 'yellow', 'purple', 'white'].includes(cLower) ? `db-card-${cLower}` : 'db-card-neutral';
+        el.className = `db-card-item ${colorCls}` + (isHoriz ? ' horiz' : '');
         el.innerHTML = `
             <img src="${card.url}" loading="lazy" onerror="handleWebCardImgError(this)">
+            <span class="db-card-code">${card.code || card.id || ''}</span>
             <div class="db-card-name">${card.name}</div>
             <div class="db-card-meta">${card.type || 'Card'} &bull; ${card.color || 'Neutral'}</div>
         `;
@@ -227,7 +279,7 @@ function openWebCardModal(card) {
     img.dataset.triedPng = '';
     img.src = card.url;
     img.onerror = () => handleWebCardImgError(img);
-    document.getElementById('wcm-meta').innerText = `${card.type} • ${card.color} • Cost: ${card.cost}`;
+    document.getElementById('wcm-meta').innerText = `${card.code ? card.code + ' • ' : ''}${card.type} • ${card.color} • Cost: ${card.cost}`;
     document.getElementById('wcm-stats').innerText = `ATK: ${card.atk} | DEF: ${card.def || card.hp || '-'}`;
     document.getElementById('wcm-text').innerText = card.text || 'No ability text.';
     document.getElementById('web-card-modal').className = 'modal-visible';
@@ -323,6 +375,37 @@ async function webClubSignOut() {
 
 window.addEventListener('DOMContentLoaded', () => {
     renderSocialUpdates();
+    renderDiscordIntegration();
     loadWebsiteCardDatabase();
     initWebsiteSupabase();
 });
+
+async function renderDiscordIntegration() {
+    document.querySelectorAll('.discord-invite-link').forEach(a => {
+        a.href = DISCORD_CONFIG.inviteUrl;
+    });
+    const widgetBox = document.getElementById('discord-widget-container');
+    if (widgetBox && DISCORD_CONFIG.serverId) {
+        widgetBox.innerHTML = `<iframe src="https://discord.com/widget?id=${DISCORD_CONFIG.serverId}&theme=dark" width="100%" height="420" allowtransparency="true" frameborder="0" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts" style="border-radius:12px; border:1px solid rgba(88,101,242,0.45); max-width:100%;"></iframe>`;
+        widgetBox.style.display = 'block';
+    }
+    if (DISCORD_CONFIG.widgetJsonUrl) {
+        try {
+            const resp = await fetch(DISCORD_CONFIG.widgetJsonUrl);
+            if (resp.ok) {
+                const data = await resp.json();
+                if (data.instant_invite) {
+                    DISCORD_CONFIG.inviteUrl = data.instant_invite;
+                    document.querySelectorAll('.discord-invite-link').forEach(a => {
+                        a.href = data.instant_invite;
+                    });
+                }
+                const onlineEl = document.getElementById('discord-online-count');
+                if (onlineEl && typeof data.presence_count === 'number') {
+                    onlineEl.innerText = `🟢 ${data.presence_count} D-Rangers Online Now`;
+                    onlineEl.style.display = 'inline-block';
+                }
+            }
+        } catch (e) {}
+    }
+}

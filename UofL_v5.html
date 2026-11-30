@@ -3717,6 +3717,70 @@
             box-shadow: 0 10px 26px rgba(0,0,0,0.9), 0 0 18px rgba(0, 229, 255, 0.65) !important;
         }
 
+
+        /* Unified Site Header Bar on Game Start Screen */
+        .uofl-site-header {
+            width: 100%;
+            position: relative;
+            z-index: 20;
+            background: rgba(6, 9, 19, 0.94);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0, 229, 255, 0.25);
+            box-sizing: border-box;
+        }
+        .uofl-header-inner {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .uofl-brand-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #fff;
+        }
+        .uofl-brand-link img { height: 28px; width: auto; }
+        .uofl-brand-title {
+            font-family: 'Quantify', 'FrizQuadrata', sans-serif;
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            color: var(--fantasy-gold);
+        }
+        .uofl-nav-links {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+        .uofl-nav-links a {
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            padding-bottom: 2px;
+            border-bottom: 2px solid transparent;
+            transition: color 0.15s, border-color 0.15s;
+        }
+        .uofl-nav-links a:hover,
+        .uofl-nav-links a.active {
+            color: var(--tech-cyan);
+            border-bottom-color: var(--tech-cyan);
+        }
+        .uofl-header-cta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .uofl-play-pill {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 6px 14px; border-radius: 6px; font-size: 12.5px; font-weight: 800;
+            background: linear-gradient(135deg, #ffd700, #f59e0b); color: #090d18;
+            text-decoration: none; box-shadow: 0 4px 14px rgba(255, 215, 0, 0.3);
+        }
     </style>
 
     
@@ -3804,28 +3868,30 @@
             <div class="crystal-shard shard-red"></div>
         </div>
 
-        <!-- Top HUD Bar -->
-        <div class="start-top-hud">
-            <div class="hud-profile-box">
-                <img src="Assets/Support_Assets/Mini_Logo.webp" alt="UL" style="height: 18px; width: auto; object-fit: contain;" onerror="handleSupportAssetError(this, 'Mini_Logo.png')">
-                <span style="font-size: 11px; font-weight: 800; color: var(--fantasy-gold); letter-spacing: 1px;">UNIVERSE OF LEGENDS</span>
-                <span style="color: #445;">|</span>
-                <div class="hud-crystal-pips" title="Official Universe Colors: Blue, Green, Red, Yellow, Purple, Neutral">
-                    <img src="Assets/Support_Assets/Blue_Color.webp" class="hud-color-icon" alt="Blue" title="Blue Barrier Affinity" onerror="handleSupportAssetError(this, 'Blue_Color.png')">
-                    <img src="Assets/Support_Assets/Green_Color.webp" class="hud-color-icon" alt="Green" title="Green Barrier Affinity" onerror="handleSupportAssetError(this, 'Green_Color.png')">
-                    <img src="Assets/Support_Assets/Red_Color.webp" class="hud-color-icon" alt="Red" title="Red Barrier Affinity" onerror="handleSupportAssetError(this, 'Red_Color.png')">
-                    <img src="Assets/Support_Assets/Yellow_Color.webp" class="hud-color-icon" alt="Yellow" title="Yellow Barrier Affinity" onerror="handleSupportAssetError(this, 'Yellow_Color.png')">
-                    <img src="Assets/Support_Assets/Purple_Color.webp" class="hud-color-icon" alt="Purple" title="Purple Barrier Affinity" onerror="handleSupportAssetError(this, 'Purple_Color.png')">
-                    <img src="Assets/Support_Assets/Neutral_Color.webp" class="hud-color-icon" alt="Neutral" title="White / Neutral Affinity" onerror="handleSupportAssetError(this, 'Neutral_Color.png')">
+        <!-- Top Unified Site Header Bar -->
+        <header class="uofl-site-header">
+            <div class="uofl-header-inner">
+                <a href="index.html" class="uofl-brand-link">
+                    <img src="Assets/Support_Assets/Mini_Logo.webp" alt="Universe of Legends" onerror="handleSupportAssetError(this, 'Mini_Logo.png')">
+                    <span class="uofl-brand-title">UNIVERSE OF LEGENDS</span>
+                </a>
+                <nav class="uofl-nav-links">
+                    <a href="index.html">Home</a>
+                    <a href="discover.html">Discover</a>
+                    <a href="cards.html">Card Database</a>
+                    <a href="products.html">Products</a>
+                    <a href="news.html">News</a>
+                    <a href="UofL_v5.html" class="active">Play Online</a>
+                </nav>
+                <div class="uofl-header-cta">
+                    <div id="start-auth-status" style="display: none; align-items: center; gap: 10px;">
+                        <span id="start-role-badge" style="font-size: 11.5px; padding: 5px 12px; clip-path: var(--clip-btn); font-weight: 800; letter-spacing: 0.6px;"></span>
+                        <button class="btn-blue" onclick="logoutPasscode()" style="padding: 5px 12px; font-size: 11px;">Sign Out</button>
+                    </div>
+                    <a href="#start-gate-section" class="uofl-play-pill">▶ Game Terminal</a>
                 </div>
             </div>
-
-            <!-- Authenticated Role Status Banner -->
-            <div id="start-auth-status" style="display: none; align-items: center; gap: 12px;">
-                <span id="start-role-badge" style="font-size: 11.5px; padding: 5px 14px; clip-path: var(--clip-btn); font-weight: 800; letter-spacing: 0.6px;"></span>
-                <button class="btn-blue" onclick="logoutPasscode()" style="padding: 5px 12px; font-size: 11px;">Sign Out</button>
-            </div>
-        </div>
+        </header>
 
         <!-- Master Duel Split Center Content -->
         <div class="start-split-layout">
@@ -7884,6 +7950,266 @@
                         "code": "FIT-148",
                         "legacyId": "Barrier_012",
                         "isAlt": false
+            }
+        ];
+
+        // =====================================================================
+        // --- PASSCODE GATE ENGINE (ADMIN VS GENERIC PLAYER) ---
+        // =====================================================================
+        const ADMIN_CODES = ['uofladmin', 'uofladmin2026', 'admin'];
+        const PLAYER_CODES = ['legends', 'playuofl', 'uofl', 'fractures'];
+
+        let currentAccessRole = null; // 'admin' or 'player'
+
+        function initPasscodeGate() {
+            // Check session storage
+            let savedRole = null; try { savedRole = sessionStorage.getItem('uofl_auth_role'); } catch(e) {}
+            if (savedRole === 'admin' || savedRole === 'player') {
+                applyAccessRole(savedRole);
+            } else {
+                showPasscodeGate();
+            }
+        }
+
+        function showPasscodeGate() {
+            currentAccessRole = null;
+            isAdminModeActive = false;
+            try { sessionStorage.removeItem('uofl_auth_role'); } catch(e) {}
+
+            const gateSec = document.getElementById('start-gate-section');
+            const authSec = document.getElementById('start-auth-status');
+            const menuSec = document.getElementById('start-menu-buttons-container');
+            const backendBtn = document.getElementById('nav-backend-btn');
+            const errBox = document.getElementById('start-passcode-error');
+            const input = document.getElementById('start-passcode-input');
+
+            if (gateSec) gateSec.style.display = 'flex';
+            if (authSec) authSec.style.display = 'none';
+            if (menuSec) menuSec.style.display = 'none';
+            if (backendBtn) backendBtn.style.display = 'none';
+            const cardEditorBtn = document.getElementById('start-card-editor-btn');
+            if (cardEditorBtn) cardEditorBtn.style.display = 'none';
+            const pvpBtn = document.getElementById('start-pvp-btn');
+            if (pvpBtn) pvpBtn.style.display = 'none';
+            if (errBox) errBox.style.display = 'none';
+            if (input) {
+                input.value = '';
+                setTimeout(() => input.focus(), 100);
+            }
+        }
+
+        function submitStartPasscode() {
+            const input = document.getElementById('start-passcode-input');
+            const errBox = document.getElementById('start-passcode-error');
+            if (!input) return;
+
+            const code = input.value.trim().toLowerCase();
+            if (!code) {
+                if (errBox) {
+                    errBox.innerText = 'Please enter a passcode to continue.';
+                    errBox.style.display = 'block';
+                }
+                return;
+            }
+
+            if (ADMIN_CODES.includes(code)) {
+                // Admin Code Entered
+                applyAccessRole('admin');
+            } else if (PLAYER_CODES.includes(code)) {
+                // Generic Player Code Entered
+                applyAccessRole('player');
+            } else {
+                if (errBox) {
+                    errBox.innerText = 'Invalid passcode. Please enter a valid access code.';
+                    errBox.style.display = 'block';
+                }
+                input.style.borderColor = '#ff5252';
+            }
+        }
+
+        function applyAccessRole(role) {
+            currentAccessRole = role;
+            try { sessionStorage.setItem('uofl_auth_role', role); } catch(e) {}
+
+            const gateSec = document.getElementById('start-gate-section');
+            const authSec = document.getElementById('start-auth-status');
+            const menuSec = document.getElementById('start-menu-buttons-container');
+            const roleBadge = document.getElementById('start-role-badge');
+            const backendBtn = document.getElementById('nav-backend-btn');
+
+            if (gateSec) gateSec.style.display = 'none';
+            if (authSec) authSec.style.display = 'flex';
+            if (menuSec) menuSec.style.display = 'flex';
+
+            const cardEditorBtn = document.getElementById('start-card-editor-btn');
+
+            if (role === 'admin') {
+                isAdminModeActive = true;
+                if (roleBadge) {
+                    roleBadge.innerText = '👑 Administrator Access (Backend Enabled)';
+                    roleBadge.style.background = 'rgba(255, 215, 0, 0.15)';
+                    roleBadge.style.color = '#ffd700';
+                    roleBadge.style.border = '1px solid #ffd700';
+                }
+                // Show Backend Button in Top Nav, Card Editor button, and PvP Arena button on Start Screen
+                if (backendBtn) backendBtn.style.display = 'inline-block';
+                if (cardEditorBtn) cardEditorBtn.style.display = 'inline-flex';
+                const pvpBtn = document.getElementById('start-pvp-btn');
+                if (pvpBtn) pvpBtn.style.display = 'inline-flex';
+            } else {
+                isAdminModeActive = false;
+                if (roleBadge) {
+                    const handle = (typeof sbCurrentProfile !== 'undefined' && sbCurrentProfile && (sbCurrentProfile.display_name || sbCurrentProfile.username))
+                        || (typeof sbCurrentUser !== 'undefined' && sbCurrentUser && sbCurrentUser.email ? sbCurrentUser.email.split('@')[0] : null);
+                    roleBadge.innerText = handle ? `🌌 Duelist: @${handle}` : 'Access Granted (Player Mode)';
+                    roleBadge.style.background = 'rgba(46, 125, 50, 0.15)';
+                    roleBadge.style.color = '#81c784';
+                    roleBadge.style.border = '1px solid #2e7d32';
+                }
+                // Hide Backend Button in Top Nav and Card Editor (Admin Only)
+                if (backendBtn) backendBtn.style.display = 'none';
+                const cardEditorBtn = document.getElementById('start-card-editor-btn');
+                if (cardEditorBtn) cardEditorBtn.style.display = 'none';
+                // PvP Arena button is accessible to players for dueling
+                const pvpBtn = document.getElementById('start-pvp-btn');
+                if (pvpBtn) pvpBtn.style.display = 'inline-flex';
+            }
+        }
+
+        async function logoutPasscode() {
+            if (typeof sbClient !== 'undefined' && sbClient && sbCurrentUser) {
+                try { await sbClient.auth.signOut(); } catch(e) {}
+            }
+            showPasscodeGate();
+        }
+
+        var startGateMode = 'signin';
+        function switchStartGateMode(mode) {
+            startGateMode = mode;
+            const tabIn = document.getElementById('start-gate-tab-signin');
+            const tabUp = document.getElementById('start-gate-tab-signup');
+            const userWrap = document.getElementById('start-gate-username-wrap');
+            const submitBtn = document.getElementById('start-gate-submit-btn');
+            const errBox = document.getElementById('start-passcode-error');
+            if (errBox) errBox.style.display = 'none';
+
+            if (mode === 'signup') {
+                if (tabIn) tabIn.className = 'btn-gray';
+                if (tabUp) tabUp.className = 'btn-green';
+                if (userWrap) userWrap.style.display = 'block';
+                if (submitBtn) submitBtn.innerHTML = 'Create Account &amp; Enter Universe ▶';
+            } else {
+                if (tabIn) tabIn.className = 'btn-green';
+                if (tabUp) tabUp.className = 'btn-gray';
+                if (userWrap) userWrap.style.display = 'none';
+                if (submitBtn) submitBtn.innerHTML = 'Sign In &amp; Enter Universe ▶';
+            }
+        }
+
+        async function submitStartCloudAuth() {
+            const client = initSupabaseClient();
+            const errBox = document.getElementById('start-passcode-error');
+            const showGateMsg = (msg, isOk = false) => {
+                if (!errBox) return;
+                errBox.style.display = 'block';
+                errBox.style.color = isOk ? '#00e676' : '#ff5252';
+                errBox.innerText = msg;
+            };
+
+            if (!client) {
+                showGateMsg('Cloud service could not initialize. Please check your connection.');
+                return;
+            }
+
+            const email = (document.getElementById('start-gate-email')?.value || '').trim();
+            const password = document.getElementById('start-gate-password')?.value || '';
+            const username = (document.getElementById('start-gate-username')?.value || '').trim();
+
+            if (!email || password.length < 6) {
+                showGateMsg('Please enter a valid email address and a password (6+ characters).');
+                return;
+            }
+
+            const btn = document.getElementById('start-gate-submit-btn');
+            if (btn) btn.disabled = true;
+            showGateMsg(startGateMode === 'signup' ? 'Creating your Duelist account...' : 'Signing in to Multiverse...', true);
+
+            try {
+                if (startGateMode === 'signup') {
+                    const { data, error } = await client.auth.signUp({
+                        email,
+                        password,
+                        options: {
+                            data: { username: username || email.split('@')[0] }
+                        }
+                    });
+                    if (error) throw error;
+                    if (data && data.user) {
+                        applyAccessRole('player');
+                    } else {
+                        showGateMsg('Account created! Please sign in.', true);
+                    }
+                } else {
+                    const { data, error } = await client.auth.signInWithPassword({ email, password });
+                    if (error) throw error;
+                    if (data && data.user) {
+                        applyAccessRole('player');
+                    }
+                }
+            } catch (err) {
+                showGateMsg(err.message || 'Authentication failed. Please check your credentials.');
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+
+        
+        // =====================================================================
+        
+        // =====================================================================
+        // --- SPLASH CHARACTER ART SHOWCASE ENGINE ---
+        // =====================================================================
+        const SPLASH_HEROES = [
+            {
+                key: 'bass',
+                name: 'Bass // Harmonic Striker',
+                color: 'var(--fantasy-gold)',
+                realm: 'Fantasy (Yellow)',
+                webp: 'Assets/Characters/Yellow_Bass_main.webp',
+                png: 'Assets/Characters/Yellow_Bass_main.png'
+            },
+            {
+                key: 'jackson',
+                name: 'Jackson // Lightbringer',
+                color: '#fff',
+                realm: 'Magic (White / Neutral)',
+                webp: 'Assets/Characters/White_jackson_main.webp',
+                png: 'Assets/Characters/White_jackson_main.png'
+            },
+            {
+                key: 'ramses',
+                name: 'Ramses // Crimson Phantasm',
+                color: 'var(--crystal-red)',
+                realm: 'Tech (Red)',
+                webp: 'Assets/Characters/Red_ramses_main.webp',
+                png: 'Assets/Characters/Red_ramses_main.png'
+            },
+            {
+                key: 'ghost',
+                name: 'Gh0st // Simulated Partner',
+                color: 'var(--tech-cyan)',
+                realm: 'Tech AI Assistant',
+                webp: 'Assets/Support_Assets/Gh0st_Full.webp',
+                png: 'Assets/Support_Assets/Gh0st_Full.png'
+            },
+            {
+                key: 'crest',
+                name: 'Universe of Legends Crest',
+                color: 'var(--fantasy-gold)',
+                realm: 'Arcane Magitek Crest',
+                webp: 'Assets/Color_Logo_Tight.webp',
+                png: 'Assets/Color_Logo.png'
             }
         ];
 
