@@ -219,12 +219,34 @@ async function loadWebsiteCardDatabase() {
 
 function handleWebCardImgError(img) {
     if (!img) return;
-    if (!img.dataset.triedPng && img.src.includes('.webp')) {
-        img.dataset.triedPng = '1';
-        img.src = img.src.replace('.webp', '.png');
+    const src = img.getAttribute('src') || img.src || '';
+    const step = parseInt(img.dataset.webFallbackStep || '0', 10);
+    const candidates = [];
+    if (src.includes('.webp')) candidates.push(src.replace('.webp', '.png'));
+    else if (src.includes('.png')) candidates.push(src.replace('.png', '.webp'));
+
+    const m = src.match(/FIT-\d+(?:-\d+)?/i);
+    if (m && typeof webCardCatalog !== 'undefined' && Array.isArray(webCardCatalog)) {
+        const card = webCardCatalog.find(c => String(c.id || '').toUpperCase() === m[0].toUpperCase());
+        if (card && card.legacyId) {
+            candidates.push(`Card_Images/${card.legacyId}.webp`);
+            candidates.push(`Card_Images/${card.legacyId}.png`);
+            if (/_\d+$/.test(card.legacyId)) {
+                const base = card.legacyId.replace(/_\d+$/, '');
+                candidates.push(`Card_Images/${base}.webp`);
+                candidates.push(`Card_Images/${base}.png`);
+            }
+        }
+    }
+    const unique = [];
+    candidates.forEach(u => { if (u && !unique.includes(u) && !src.endsWith(u)) unique.push(u); });
+    if (step < unique.length) {
+        img.dataset.webFallbackStep = String(step + 1);
+        img.src = unique[step];
         return;
     }
-    img.src = 'Assets/Regular_Card_Back.png';
+    img.onerror = null;
+    img.src = 'Assets/Regular_Card_Back.webp';
 }
 
 function renderWebsiteCardDb() {

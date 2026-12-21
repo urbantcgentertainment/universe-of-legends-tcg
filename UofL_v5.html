@@ -3685,13 +3685,11 @@
             text-shadow: 0 0 14px rgba(255, 215, 0, 0.8);
         }
         .dice-rolling {
-            animation: diceTumble 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation: diceStationaryPulse 0.36s ease-in-out infinite alternate;
         }
-        @keyframes diceTumble {
-            0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(0.65); }
-            35% { transform: rotateX(540deg) rotateY(360deg) rotateZ(180deg) scale(1.18) translateY(-24px); }
-            70% { transform: rotateX(900deg) rotateY(720deg) rotateZ(310deg) scale(1.06) translateY(-8px); }
-            100% { transform: rotateX(1080deg) rotateY(1080deg) rotateZ(360deg) scale(1) translateY(0); }
+        @keyframes diceStationaryPulse {
+            0% { box-shadow: 0 0 18px rgba(0, 229, 255, 0.45), inset 0 0 14px rgba(0, 229, 255, 0.18); border-color: #00e5ff; }
+            100% { box-shadow: 0 0 32px rgba(255, 215, 0, 0.65), inset 0 0 22px rgba(255, 215, 0, 0.22); border-color: #ffd700; }
         }
         #reaction-modal .modal-content {
             width: 92vw !important;
@@ -4062,8 +4060,9 @@
     <style id="uofl-img0904-board-layout-css">
         /* IMG_0904 Board Layout: Play Zone rotation wings + 2 underneath stack slot peeks */
         .play-zone.snap-stack {
-            border: 1.5px dashed rgba(255, 215, 0, 0.28) !important;
-            border-radius: 10px !important;
+            border: none !important;
+            box-shadow: none !important;
+            border-radius: 0 !important;
             background: transparent !important;
             overflow: visible !important;
         }
@@ -11230,9 +11229,20 @@ Ensure that:
             const client = (typeof initSupabaseClient === 'function') ? initSupabaseClient() : null;
             if (client) {
                 try {
-                    const { data: sessionData } = await client.auth.getSession();
-                    const activeUser = (sessionData && sessionData.session && sessionData.session.user) || sbCurrentUser;
-                    if (activeUser) {
+                    let { data: sessionData } = await client.auth.getSession();
+                    if (!sessionData || !sessionData.session || !sessionData.session.access_token) {
+                        try {
+                            const refreshed = await client.auth.refreshSession();
+                            if (refreshed && refreshed.data && refreshed.data.session) {
+                                sessionData = refreshed.data;
+                            }
+                        } catch (re) {}
+                    }
+                    const liveSession = sessionData && sessionData.session;
+                    const activeUser = liveSession && liveSession.user ? liveSession.user : null;
+                    if (!activeUser && sbCurrentUser) {
+                        supabaseErrorMsg = "Your cloud sign-in session expired. Please click Account → Sign In again to re-sync to Supabase.";
+                    } else if (activeUser) {
                         sbCurrentUser = activeUser;
                         await ensureSupabaseProfileExists(client, activeUser);
 
@@ -11470,24 +11480,45 @@ Ensure that:
         // --- SMART MULTI-FALLBACK IMAGE RESOLVER ---
                 // --- SMART WEBP / PNG DUAL RESOLVER WITH SVG FALLBACK ---
         function handleCardImageError(imgElement, card) {
-            if (!imgElement || !imgElement.src) return;
-            const currentSrc = imgElement.src;
+            if (!imgElement) return;
+            const currentSrc = imgElement.src || '';
+            const step = parseInt(imgElement.dataset.imgFallbackStep || '0', 10);
+            const candidates = [];
 
-            // 1. If .webp failed, fall back to .png
-            if (currentSrc.includes('.webp') && !imgElement.dataset.triedPng) {
-                imgElement.dataset.triedPng = 'true';
-                imgElement.src = currentSrc.replace('.webp', '.png');
+            const fitId = (card && (card.id || card.code)) ? String(card.id || card.code).trim() : '';
+            const legId = (card && card.legacyId) ? String(card.legacyId).trim() : '';
+
+            if (currentSrc.includes('.webp')) candidates.push(currentSrc.replace('.webp', '.png'));
+            else if (currentSrc.includes('.png')) candidates.push(currentSrc.replace('.png', '.webp'));
+
+            if (fitId) {
+                candidates.push(`Card_Images/${fitId}.webp`);
+                candidates.push(`Card_Images/${fitId}.png`);
+            }
+            if (legId) {
+                candidates.push(`Card_Images/${legId}.webp`);
+                candidates.push(`Card_Images/${legId}.png`);
+                if (/_\d+$/.test(legId)) {
+                    const baseLeg = legId.replace(/_\d+$/, '');
+                    candidates.push(`Card_Images/${baseLeg}.webp`);
+                    candidates.push(`Card_Images/${baseLeg}.png`);
+                }
+            }
+
+            // Deduplicate and skip already-current URL
+            const unique = [];
+            candidates.forEach(u => {
+                if (u && !unique.includes(u) && !currentSrc.endsWith(u)) unique.push(u);
+            });
+
+            if (step < unique.length) {
+                imgElement.dataset.imgFallbackStep = String(step + 1);
+                imgElement.src = unique[step];
                 return;
             }
 
-            // 2. If .png failed, attempt loading .webp
-            if (currentSrc.includes('.png') && !imgElement.dataset.triedWebp) {
-                imgElement.dataset.triedWebp = 'true';
-                imgElement.src = currentSrc.replace('.png', '.webp');
-                return;
-            }
-
-            // 3. Final fallback to styled SVG
+            // Final fallback to styled SVG
+            imgElement.onerror = null;
             imgElement.src = getCardSvg(card);
         }
 
@@ -12082,7 +12113,7 @@ Ensure that:
                     titleEl.style.color = '#94a3b8';
                     titleEl.innerText = 'Rolling Die...';
                 }
-                if (subEl) subEl.innerText = `Tumbling ${sides}-sided die across the playmat...`;
+                if (subEl) subEl.innerText = `Randomizing 1d${sides} result...`;
                 if (rerollBtn) {
                     rerollBtn.innerText = `↻ Roll 1d${sides} Again`;
                     rerollBtn.onclick = () => rollDice(sides);
@@ -12096,6 +12127,7 @@ Ensure that:
 
                 rngAnimTimer = setTimeout(() => {
                     clearInterval(rngIntervalTimer);
+                    diceEl.className = 'dice-3d';
                     diceEl.innerText = roll;
                     if (titleEl) {
                         titleEl.style.color = (roll === sides) ? '#00e676' : (roll === 1 ? '#ff5252' : '#ffd700');
@@ -15578,7 +15610,7 @@ function spawnToken(tokenKey = 'shield') {
 
                 energyCardsHtml += `
                     <div class="${sparkClass}" onclick="event.stopPropagation(); selectFieldCardForInspection(this, ${JSON.stringify(cardObj).replace(/"/g, '&quot;')})" style="width: 54px; height: 76px; ${sparkBorder} border-radius: 4px; overflow: hidden; background: #121e16; flex-shrink: 0; margin-left: ${e > 0 ? '-18px' : '0'}; transform: rotate(${(e - displayCount/2) * 2.5}deg); z-index: ${e + 1}; position: relative; cursor: pointer;" title="${cardObj.name} (${cardObj.type || 'Card'})${hasSpark ? ' ⚡ SPARK ABILITY' : ''}">
-                        <img src="${cardImgUrl}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.onerror=null; this.src='${svgUri}';">
+                        <img src="${cardImgUrl}" style="width: 100%; height: 100%; object-fit: cover;" onerror="handleCardImageError(this, catalog.find(c=>c.id==='${cardObj.id || ''}') || {id:'${cardObj.id || ''}', legacyId:'${cardObj.legacyId || ''}', name:'${(cardObj.name || 'Energy').replace(/'/g, '')}'})">
                         ${hasSpark ? '<div style="position: absolute; top: 1px; right: 2px; background: #ffd700; color: #000; font-size: 7px; font-weight: 900; padding: 0 2px; border-radius: 2px; box-shadow: 0 0 4px #ffd700;">⚡ SPARK</div>' : ''}
                         <div style="position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.88); font-size: 7.5px; color: ${hasSpark ? '#ffd700' : '#00e676'}; padding: 1px 2px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: bold;">
                             ${cardObj.name || 'Energy'}
@@ -15622,56 +15654,64 @@ function spawnToken(tokenKey = 'shield') {
                     </div>
                 </div>
 
-                <!-- Opponent Backrow (y = 60px to 210px) -->
-                <!-- Opponent Active Barrier Zone -->
-                <div id="opp-zone-barrier" class="pvp-opp-zone" onclick="handleOpponentBarrierClick(event)" style="position: absolute; top: 60px; left: 60px; width: 220px; height: 150px; display:flex; flex-direction:column; justify-content:center; align-items:center; border: 2px solid #ff3d57; border-radius: 6px; background: rgba(255, 61, 87, 0.08); z-index: 15; cursor: pointer;">
-                    ${barrierCardHtml}
+                <!-- Opponent Backrow (Mirrored Top Row: Unknown | Universe Deck | Energy Zone | Re/Action Deck) -->
+                <div id="opp-zone-unknown" class="pvp-opp-zone" style="position: absolute; top: 58px; left: calc(50% - 660px); width: 126px; height: 150px; display:flex; flex-direction:column; align-items:center; justify-content:center; border: 1.5px solid #888; border-radius: 6px; background: linear-gradient(145deg, #1f1f2e, #13131c);">
+                    <span style="font-size:10px; color:#bbb; font-weight:bold; text-align:center;">UNKNOWN<br>(Graveyard)</span>
                 </div>
 
-                <!-- Opponent Re/Action / Void -->
-                <div id="opp-zone-reaction" class="pvp-opp-zone" style="position: absolute; top: 60px; left: 295px; width: 120px; height: 150px; display:flex; flex-direction:column; align-items:center; justify-content:center; border: 1.5px solid #7289da; border-radius: 6px; background: rgba(114, 137, 218, 0.08);">
-                    <span style="font-size:10px; color:#7289da; font-weight:bold; text-align:center;">RE/ACTION<br>DECK</span>
+                <div id="opp-zone-deck" class="pvp-opp-zone" style="position: absolute; top: 58px; left: calc(50% - 516px); width: 126px; height: 150px; display:flex; flex-direction:column; align-items:center; justify-content:center; border: 1.5px solid #ffd700; border-radius: 6px; background: #111422 url('Assets/Regular_Card_Back.png') center/cover no-repeat;">
+                    <div style="background: rgba(10, 10, 16, 0.9); border: 1px solid #ffd700; border-radius: 4px; padding: 3px 6px; font-size: 9.5px; color: #ffd700; font-weight: bold; text-align:center;">UNIVERSE<br>(Deck)</div>
                 </div>
 
-                <!-- Opponent Energy Zone with Real Cards -->
-                <div id="opp-zone-energy" class="pvp-opp-zone" style="position: absolute; top: 60px; left: calc(50% - 240px); width: 480px; height: 150px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding: 8px 12px; border: 1.5px dashed #4CAF50; border-radius: 6px; background: rgba(76, 175, 80, 0.06);">
+                <div id="opp-zone-energy" class="pvp-opp-zone" style="position: absolute; top: 58px; left: calc(50% - 368px); width: 790px; height: 150px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding: 8px 12px; border: 1.5px dashed #4CAF50; border-radius: 6px; background: rgba(76, 175, 80, 0.06);">
                     <div style="font-size:10.5px; color:#00e676; font-weight:bold; letter-spacing:0.8px; text-transform:uppercase;">
-                        ⚡ OPPONENT ENERGY ZONE &bull; ${pvpOpponentEnergy} ACTIVE CARDS
+                        ⚡ OPPONENT ENERGY ZONE (MAX 10) &bull; ${pvpOpponentEnergy} ACTIVE
                     </div>
                     <div id="opp-energy-cards-container" style="display: flex; align-items: center; justify-content: center; width: 100%; height: 95px; overflow-x: auto;">
                         ${energyCardsHtml}
                     </div>
                 </div>
 
-                <!-- Opponent Activation Area -->
-                <div id="opp-zone-activation" class="pvp-opp-zone" style="position: absolute; top: 60px; left: calc(50% + 260px); width: 140px; height: 150px; display:flex; flex-direction:column; align-items:center; justify-content:center; border: 1.5px dashed #00e5ff; border-radius: 6px; background: rgba(0, 229, 255, 0.06);">
-                    <span style="font-size:10px; color:#00e5ff; font-weight:bold; text-align:center;">THE FLOW<br>(Activation)</span>
+                <div id="opp-zone-reaction" class="pvp-opp-zone" style="position: absolute; top: 58px; left: calc(50% + 446px); width: 126px; height: 150px; display:flex; flex-direction:column; align-items:center; justify-content:center; border: 1.5px solid #7289da; border-radius: 6px; background: rgba(114, 137, 218, 0.08);">
+                    <span style="font-size:10px; color:#7289da; font-weight:bold; text-align:center;">RE/ACTION<br>DECK</span>
                 </div>
 
-                <!-- Opponent Draw Deck -->
-                <div id="opp-zone-deck" class="pvp-opp-zone" style="position: absolute; top: 60px; left: calc(50% + 420px); width: 120px; height: 150px; display:flex; flex-direction:column; align-items:center; justify-content:center; border: 1.5px solid #ffd700; border-radius: 6px; background: #111422 url('Assets/Regular_Card_Back.png') center/cover no-repeat;">
-                    <div style="background: rgba(10, 10, 16, 0.9); border: 1px solid #ffd700; border-radius: 4px; padding: 2px 6px; font-size: 10px; color: #ffd700; font-weight: bold;">Opponent Deck</div>
+                <!-- Opponent Frontrow (Mirrored Bottom Row: Circular Activation Zone | 4 Play Zones | Horizontal Barrier Zone) -->
+                <div id="opp-zone-activation" class="pvp-opp-zone" style="position: absolute; top: 230px; left: calc(50% - 655px); width: 215px; height: 215px; display:flex; flex-direction:column; align-items:center; justify-content:center; border: 2px dashed #00b4ff; border-radius: 50%; background: radial-gradient(circle, rgba(0, 180, 255, 0.12) 0%, rgba(26, 27, 40, 0.4) 65%, transparent 100%);">
+                    <span style="font-size:11px; color:#00b4ff; font-weight:bold; text-align:center; letter-spacing:0.8px; text-transform:uppercase;">ACTIVATION<br>ZONE</span>
                 </div>
 
-                <!-- Opponent Frontrow: 4 Field Combat Zones (y = 240px to 440px, strictly above center divider!) -->
-                <div id="opp-field-zone-1" class="pvp-opp-zone" style="position: absolute; top: 240px; left: calc(50% - 370px); width: 145px; height: 200px; display:flex; flex-direction:column; align-items:center; padding:4px; border: 1.5px dashed rgba(255, 61, 87, 0.6); border-radius: 6px; background: rgba(20, 15, 30, 0.65);">
-                    <span style="font-size:9.5px; color:#ff3d57; font-weight:bold; margin-bottom:2px;">OPP FIELD 1</span>
-                    <div id="opp-cards-zone-1" style="display:flex; flex-direction:column; gap:4px; width:100%; align-items:center; height: 100%;"></div>
+                <div id="opp-field-zone-1" class="pvp-opp-zone" style="position: absolute; top: 222px; left: calc(50% - 418px); width: 186px; height: 228px; display:flex; flex-direction:column; align-items:center; border: none; background: transparent; overflow: visible;">
+                    <div class="play-zone-rotation-wing" style="top: 24px; border-color: rgba(255, 95, 109, 0.42);"></div>
+                    <div class="play-zone-main-outline" style="top: 4px; border-color: rgba(255, 95, 109, 0.65); color: rgba(255, 180, 188, 0.72);">Opp Zone 1<br><span style="font-size:8px; opacity:0.75;">(2 stack slots)<br>Rotate Space</span></div>
+                    <div class="play-zone-stack-slot-1" style="top: 168px; border-color: rgba(255, 95, 109, 0.25);"></div>
+                    <div class="play-zone-stack-slot-2" style="top: 194px; border-color: rgba(255, 95, 109, 0.18);"></div>
+                    <div id="opp-cards-zone-1" style="position: relative; z-index: 12; display:flex; flex-direction:column; gap:4px; width:100%; align-items:center; height: 100%; padding-top: 8px;"></div>
+                </div>
+                <div id="opp-field-zone-2" class="pvp-opp-zone" style="position: absolute; top: 222px; left: calc(50% - 218px); width: 186px; height: 228px; display:flex; flex-direction:column; align-items:center; border: none; background: transparent; overflow: visible;">
+                    <div class="play-zone-rotation-wing" style="top: 24px; border-color: rgba(255, 95, 109, 0.42);"></div>
+                    <div class="play-zone-main-outline" style="top: 4px; border-color: rgba(255, 95, 109, 0.65); color: rgba(255, 180, 188, 0.72);">Opp Zone 2<br><span style="font-size:8px; opacity:0.75;">(2 stack slots)<br>Rotate Space</span></div>
+                    <div class="play-zone-stack-slot-1" style="top: 168px; border-color: rgba(255, 95, 109, 0.25);"></div>
+                    <div class="play-zone-stack-slot-2" style="top: 194px; border-color: rgba(255, 95, 109, 0.18);"></div>
+                    <div id="opp-cards-zone-2" style="position: relative; z-index: 12; display:flex; flex-direction:column; gap:4px; width:100%; align-items:center; height: 100%; padding-top: 8px;"></div>
+                </div>
+                <div id="opp-field-zone-3" class="pvp-opp-zone" style="position: absolute; top: 222px; left: calc(50% - 18px); width: 186px; height: 228px; display:flex; flex-direction:column; align-items:center; border: none; background: transparent; overflow: visible;">
+                    <div class="play-zone-rotation-wing" style="top: 24px; border-color: rgba(255, 95, 109, 0.42);"></div>
+                    <div class="play-zone-main-outline" style="top: 4px; border-color: rgba(255, 95, 109, 0.65); color: rgba(255, 180, 188, 0.72);">Opp Zone 3<br><span style="font-size:8px; opacity:0.75;">(2 stack slots)<br>Rotate Space</span></div>
+                    <div class="play-zone-stack-slot-1" style="top: 168px; border-color: rgba(255, 95, 109, 0.25);"></div>
+                    <div class="play-zone-stack-slot-2" style="top: 194px; border-color: rgba(255, 95, 109, 0.18);"></div>
+                    <div id="opp-cards-zone-3" style="position: relative; z-index: 12; display:flex; flex-direction:column; gap:4px; width:100%; align-items:center; height: 100%; padding-top: 8px;"></div>
+                </div>
+                <div id="opp-field-zone-4" class="pvp-opp-zone" style="position: absolute; top: 222px; left: calc(50% + 182px); width: 186px; height: 228px; display:flex; flex-direction:column; align-items:center; border: none; background: transparent; overflow: visible;">
+                    <div class="play-zone-rotation-wing" style="top: 24px; border-color: rgba(255, 95, 109, 0.42);"></div>
+                    <div class="play-zone-main-outline" style="top: 4px; border-color: rgba(255, 95, 109, 0.65); color: rgba(255, 180, 188, 0.72);">Opp Zone 4<br><span style="font-size:8px; opacity:0.75;">(2 stack slots)<br>Rotate Space</span></div>
+                    <div class="play-zone-stack-slot-1" style="top: 168px; border-color: rgba(255, 95, 109, 0.25);"></div>
+                    <div class="play-zone-stack-slot-2" style="top: 194px; border-color: rgba(255, 95, 109, 0.18);"></div>
+                    <div id="opp-cards-zone-4" style="position: relative; z-index: 12; display:flex; flex-direction:column; gap:4px; width:100%; align-items:center; height: 100%; padding-top: 8px;"></div>
                 </div>
 
-                <div id="opp-field-zone-2" class="pvp-opp-zone" style="position: absolute; top: 240px; left: calc(50% - 180px); width: 145px; height: 200px; display:flex; flex-direction:column; align-items:center; padding:4px; border: 1.5px dashed rgba(255, 61, 87, 0.6); border-radius: 6px; background: rgba(20, 15, 30, 0.65);">
-                    <span style="font-size:9.5px; color:#ff3d57; font-weight:bold; margin-bottom:2px;">OPP FIELD 2</span>
-                    <div id="opp-cards-zone-2" style="display:flex; flex-direction:column; gap:4px; width:100%; align-items:center; height: 100%;"></div>
-                </div>
-
-                <div id="opp-field-zone-3" class="pvp-opp-zone" style="position: absolute; top: 240px; left: calc(50% + 10px); width: 145px; height: 200px; display:flex; flex-direction:column; align-items:center; padding:4px; border: 1.5px dashed rgba(255, 61, 87, 0.6); border-radius: 6px; background: rgba(20, 15, 30, 0.65);">
-                    <span style="font-size:9.5px; color:#ff3d57; font-weight:bold; margin-bottom:2px;">OPP FIELD 3</span>
-                    <div id="opp-cards-zone-3" style="display:flex; flex-direction:column; gap:4px; width:100%; align-items:center; height: 100%;"></div>
-                </div>
-
-                <div id="opp-field-zone-4" class="pvp-opp-zone" style="position: absolute; top: 240px; left: calc(50% + 200px); width: 145px; height: 200px; display:flex; flex-direction:column; align-items:center; padding:4px; border: 1.5px dashed rgba(255, 61, 87, 0.6); border-radius: 6px; background: rgba(20, 15, 30, 0.65);">
-                    <span style="font-size:9.5px; color:#ff3d57; font-weight:bold; margin-bottom:2px;">OPP FIELD 4</span>
-                    <div id="opp-cards-zone-4" style="display:flex; flex-direction:column; gap:4px; width:100%; align-items:center; height: 100%;"></div>
+                <div id="opp-zone-barrier" class="pvp-opp-zone" onclick="handleOpponentBarrierClick(event)" style="position: absolute; top: 260px; left: calc(50% + 415px); width: 220px; height: 150px; display:flex; flex-direction:column; justify-content:center; align-items:center; border: 2px solid #ff3d57; border-radius: 6px; background: rgba(255, 61, 87, 0.08); z-index: 15; cursor: pointer;">
+                    ${barrierCardHtml}
                 </div>
             `;
 
@@ -18234,6 +18274,218 @@ function spawnToken(tokenKey = 'shield') {
             renderPvPDeckPreview('host');
             renderPvPDeckPreview('join');
         }
+    </script>
+
+
+    <!-- ================= THEMED APP ALERT / CONFIRM MODAL ================= -->
+    <div id="uofl-app-dialog-modal" class="modal-hidden" style="z-index: 12000;">
+        <div class="modal-content" style="max-width: 460px; width: 92vw; background: linear-gradient(180deg, #0d1324 0%, #090d19 100%); border: 2px solid #00e5ff; border-radius: 12px; box-shadow: 0 14px 50px rgba(0,0,0,0.92), 0 0 32px rgba(0, 229, 255, 0.35); padding: 20px 22px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #22304d; padding-bottom:10px; margin-bottom:14px;">
+                <span id="uofl-dialog-title" style="font-size: 15px; font-weight: 900; color: #00e5ff; letter-spacing: 0.8px; text-transform: uppercase;">✦ UNIVERSE OF LEGENDS</span>
+                <button id="uofl-dialog-x" class="btn-red" style="padding: 2px 8px; font-size: 11px;">✕</button>
+            </div>
+            <div id="uofl-dialog-message" style="font-size: 13px; line-height: 1.55; color: #e2e8f0; white-space: pre-wrap; margin-bottom: 18px; max-height: 55vh; overflow-y: auto;"></div>
+            <div id="uofl-dialog-actions" style="display:flex; justify-content:flex-end; gap:10px;">
+                <button id="uofl-dialog-cancel" class="btn-gray" style="display:none; padding: 7px 16px; font-size: 12px; font-weight: 800; border-color: #64748b; color: #cbd5e1;">Cancel</button>
+                <button id="uofl-dialog-ok" class="btn-blue" style="padding: 7px 20px; font-size: 12px; font-weight: 800; border-color: #00e5ff; color: #00e5ff;">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script id="uofl-themed-dialogs-and-history-js">
+        /* =====================================================================
+         * 1. THEMED IN-APP ALERT & CONFIRM DIALOGS (Replaces ugly browser alerts)
+         * ===================================================================== */
+        (function() {
+            const dialogQueue = [];
+            let dialogActive = false;
+
+            function flushDialogQueue() {
+                if (dialogActive || dialogQueue.length === 0) return;
+                const modal = document.getElementById('uofl-app-dialog-modal');
+                if (!modal) return;
+                dialogActive = true;
+                const item = dialogQueue.shift();
+
+                const titleEl = document.getElementById('uofl-dialog-title');
+                const msgEl = document.getElementById('uofl-dialog-message');
+                const okBtn = document.getElementById('uofl-dialog-ok');
+                const cancelBtn = document.getElementById('uofl-dialog-cancel');
+                const xBtn = document.getElementById('uofl-dialog-x');
+                const cardBox = modal.querySelector('.modal-content');
+
+                const isWarn = item.variant === 'warn' || /error|fail|violat|warning|expired|invalid|cannot/i.test(item.message);
+                const accent = isWarn ? '#ffd700' : '#00e5ff';
+                if (cardBox) cardBox.style.borderColor = accent;
+                if (titleEl) {
+                    titleEl.style.color = accent;
+                    titleEl.innerText = item.title || (isWarn ? '⚠️ UNIVERSE OF LEGENDS' : '✦ UNIVERSE OF LEGENDS');
+                }
+                if (msgEl) msgEl.innerText = String(item.message || '');
+
+                if (cancelBtn) {
+                    cancelBtn.style.display = item.isConfirm ? 'inline-flex' : 'none';
+                    cancelBtn.innerText = item.cancelText || 'Stay Here';
+                }
+                if (okBtn) {
+                    okBtn.innerText = item.okText || (item.isConfirm ? 'Yes, Leave' : 'OK');
+                    okBtn.style.borderColor = item.isConfirm ? '#ff5252' : accent;
+                    okBtn.style.color = item.isConfirm ? '#ff8a80' : accent;
+                }
+
+                const closeWith = (confirmed) => {
+                    modal.className = 'modal-hidden';
+                    dialogActive = false;
+                    try {
+                        if (confirmed && typeof item.onConfirm === 'function') item.onConfirm();
+                        if (!confirmed && typeof item.onCancel === 'function') item.onCancel();
+                    } catch (e) { console.error(e); }
+                    setTimeout(flushDialogQueue, 30);
+                };
+
+                okBtn.onclick = () => closeWith(true);
+                cancelBtn.onclick = () => closeWith(false);
+                xBtn.onclick = () => closeWith(false);
+
+                modal.className = 'modal-visible';
+            }
+
+            window.showAppAlert = function(message, title) {
+                dialogQueue.push({ isConfirm: false, message: String(message ?? ''), title: title || '' });
+                flushDialogQueue();
+            };
+
+            window.showAppConfirm = function(message, onConfirm, onCancel, opts = {}) {
+                dialogQueue.push({
+                    isConfirm: true,
+                    variant: 'warn',
+                    title: opts.title || '⚠️ CONFIRM ACTION',
+                    message: String(message ?? ''),
+                    okText: opts.okText || 'Confirm',
+                    cancelText: opts.cancelText || 'Cancel',
+                    onConfirm,
+                    onCancel
+                });
+                flushDialogQueue();
+            };
+
+            // Override browser alert so all app messages & errors use the Magitek theme
+            window._nativeAlert = window.alert;
+            window.alert = function(msg) {
+                window.showAppAlert(msg);
+            };
+        })();
+
+        /* =====================================================================
+         * 2. BROWSER BACK-BUTTON SPA NAVIGATION & GAMEPLAY EXIT WARNING
+         * ===================================================================== */
+        (function() {
+            let isHandlingPopstate = false;
+            let currentAppView = 'start';
+
+            function isGameplayViewActive() {
+                const pv = document.getElementById('playtest-view');
+                return Boolean(pv && pv.style.display && pv.style.display !== 'none');
+            }
+
+            function recordAppView(viewName) {
+                if (isHandlingPopstate) {
+                    currentAppView = viewName;
+                    return;
+                }
+                if (currentAppView === viewName && window.history.state && window.history.state.uoflView === viewName) return;
+                currentAppView = viewName;
+                try {
+                    window.history.pushState({ uoflView: viewName }, '', `#${viewName}`);
+                } catch (e) {}
+            }
+
+            function navigateToRecordedView(viewName) {
+                isHandlingPopstate = true;
+                try {
+                    if (viewName === 'builder' && typeof returnToBuilder === 'function') {
+                        returnToBuilder();
+                    } else if (viewName === 'explorer' && typeof openMultiverseExplorer === 'function') {
+                        openMultiverseExplorer();
+                    } else if (viewName === 'editor' && typeof openCardEditor === 'function') {
+                        openCardEditor();
+                    } else if (viewName === 'playtest' && typeof startPlaytest === 'function') {
+                        startPlaytest();
+                    } else if (typeof goToStartPage === 'function') {
+                        goToStartPage();
+                    }
+                    currentAppView = viewName || 'start';
+                } finally {
+                    setTimeout(() => { isHandlingPopstate = false; }, 60);
+                }
+            }
+
+            // Wrap core view-switching functions so browser history tracks every in-app page
+            function wrapViewNav(fnName, viewKey) {
+                const orig = window[fnName];
+                if (typeof orig !== 'function' || orig._uoflWrapped) return;
+                window[fnName] = function(...args) {
+                    const res = orig.apply(this, args);
+                    recordAppView(viewKey);
+                    return res;
+                };
+                window[fnName]._uoflWrapped = true;
+            }
+
+            function initSpaHistory() {
+                wrapViewNav('goToStartPage', 'start');
+                wrapViewNav('openDeckBuilder', 'builder');
+                wrapViewNav('enterDeckBuilder', 'builder');
+                wrapViewNav('returnToBuilder', 'builder');
+                wrapViewNav('startPlaytest', 'playtest');
+                wrapViewNav('launchPvPArenaLocal', 'playtest');
+                wrapViewNav('openMultiverseExplorer', 'explorer');
+                wrapViewNav('openCardEditor', 'editor');
+
+                try {
+                    window.history.replaceState({ uoflView: 'start' }, '', window.location.pathname + window.location.search + '#start');
+                } catch (e) {}
+
+                window.addEventListener('popstate', (ev) => {
+                    const targetView = (ev.state && ev.state.uoflView) ? ev.state.uoflView : 'start';
+                    // If user is currently in a gameplay area (Playtest / PvP / AI), warn first!
+                    if (isGameplayViewActive() && targetView !== 'playtest') {
+                        try {
+                            window.history.pushState({ uoflView: 'playtest' }, '', '#playtest');
+                        } catch (e) {}
+                        window.showAppConfirm(
+                            'Are you sure you want to leave the current match / playtest area? Any unsaved board state or active duel will be ended.',
+                            () => {
+                                if (typeof isOnlinePvPActive !== 'undefined' && isOnlinePvPActive) {
+                                    if (typeof pvpConnection !== 'undefined' && pvpConnection && pvpConnection.open) {
+                                        try { sendPvPPacket({ type: 'SURRENDER' }); pvpConnection.close(); } catch (e) {}
+                                    }
+                                    isOnlinePvPActive = false;
+                                }
+                                navigateToRecordedView(targetView);
+                            },
+                            null,
+                            { title: '⚠️ LEAVE GAMEPLAY AREA?', okText: 'Yes, Leave Match', cancelText: 'Stay in Match' }
+                        );
+                        return;
+                    }
+                    navigateToRecordedView(targetView);
+                });
+
+                window.addEventListener('beforeunload', (ev) => {
+                    if (isGameplayViewActive()) {
+                        ev.preventDefault();
+                        ev.returnValue = '';
+                    }
+                });
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initSpaHistory);
+            } else {
+                initSpaHistory();
+            }
+        })();
     </script>
 
 </body>

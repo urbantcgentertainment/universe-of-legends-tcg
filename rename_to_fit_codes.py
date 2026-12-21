@@ -105,7 +105,8 @@ RENAME_MAP = {
     "Anchor_007": "FIT-094",
     "Re_Action_040": "FIT-095",
     "Re_Action_039": "FIT-096",
-    "Re_Action_026": "FIT-129",
+    "Re_Action_026": "FIT-097",
+    "Re_Action_026_2": "FIT-129",
     "Re_Action_003": "FIT-098",
     "Re_Action_005": "FIT-099",
     "Re_Action_006": "FIT-100",
@@ -168,16 +169,19 @@ def main():
         print(f"Error: Directory '{args.dir}' not found.")
         return
 
+    existing_files = {fn.lower(): fn for fn in os.listdir(args.dir)}
     renamed = 0
     for old_base, new_code in RENAME_MAP.items():
         for ext in [".webp", ".png", ".jpg", ".jpeg"]:
-            old_path = os.path.join(args.dir, old_base + ext)
-            new_path = os.path.join(args.dir, new_code + ext)
-            if os.path.exists(old_path):
-                if os.path.exists(new_path) and old_path != new_path:
-                    print(f"SKIP (target exists): {old_base}{ext} -> {new_code}{ext}")
+            key = (old_base + ext).lower()
+            if key in existing_files:
+                actual_name = existing_files[key]
+                old_path = os.path.join(args.dir, actual_name)
+                new_path = os.path.join(args.dir, new_code + ext)
+                if os.path.exists(new_path) and old_path.lower() != new_path.lower():
+                    print(f"SKIP (target exists): {actual_name} -> {new_code}{ext}")
                     continue
-                print(f"{'[DRY RUN] ' if args.dry_run else ''}{old_base}{ext} -> {new_code}{ext}")
+                print(f"{'[DRY RUN] ' if args.dry_run else ''}{actual_name} -> {new_code}{ext}")
                 if not args.dry_run:
                     os.rename(old_path, new_path)
                 renamed += 1
