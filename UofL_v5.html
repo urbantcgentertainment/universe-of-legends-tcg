@@ -11681,8 +11681,9 @@ Ensure that:
                 dImg.dataset.triedWebp = '';
                 dImg.dataset.triedLower = '';
                 dImg.dataset.triedRoot = '';
-                dImg.src = 'Assets/Regular_Card_Back.png';
+                dImg.dataset.imgFallbackStep = '0';
                 dImg.onerror = () => handleCardBackImgError(dImg);
+                dImg.src = 'Assets/Regular_Card_Back.png';
             }
             document.getElementById('detail-name').innerText = 'Universe of Legends';
             document.getElementById('detail-type').innerText = 'Type: ---';
@@ -11694,11 +11695,14 @@ Ensure that:
 
         // --- DETAIL VIEW ---
         function updateDetailView(card) {
+            if (!card) return;
             const dImg = document.getElementById('detail-image');
             if (dImg) {
                 applyCardPerspective(dImg, card);
-                dImg.src = card.url;
+                dImg.dataset.imgFallbackStep = '0';
                 dImg.onerror = () => handleCardImageError(dImg, card);
+                const fitCode = (card.code && /^FIT-/i.test(card.code)) ? card.code : (card.id || '');
+                dImg.src = card.url || (fitCode ? `Card_Images/${fitCode}.webp` : 'Assets/Regular_Card_Back.webp');
             }
             document.getElementById('detail-name').innerText = card.name || 'Select a Card';
             document.getElementById('detail-type').innerText = `Type: ${card.type || '---'}`;
@@ -13021,11 +13025,14 @@ function renderPlaytestBarrier() {
         }
 
         function updatePlaytestDetailView(card) {
+            if (!card) return;
             const pImg = document.getElementById('playtest-detail-image');
             if (pImg) {
                 applyCardPerspective(pImg, card);
-                pImg.src = card.url;
+                pImg.dataset.imgFallbackStep = '0';
                 pImg.onerror = () => handleCardImageError(pImg, card);
+                const fitCode = (card.code && /^FIT-/i.test(card.code)) ? card.code : (card.id || '');
+                pImg.src = card.url || (fitCode ? `Card_Images/${fitCode}.webp` : 'Assets/Regular_Card_Back.webp');
             }
             document.getElementById('playtest-detail-name').innerText = card.name || 'Hover a Card';
             document.getElementById('playtest-detail-type').innerText = `Type: ${card.type || '---'}`;
