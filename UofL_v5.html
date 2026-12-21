@@ -4717,7 +4717,7 @@
                 <button class="btn-blue" onclick="goToStartPage()" style="padding: 4px 8px; font-size: 11px; background: #232533; border: 1px solid #555;">Menu</button>
                 
                 <button class="btn-blue" onclick="drawCard()" style="padding: 4px 9px; font-size: 11px;">🎴 Draw</button>
-                <button class="btn-green" onclick="drawStartingHand()" style="padding: 4px 9px; font-size: 11px;">🖐 Hand (7)</button>
+                <button class="btn-green" onclick="drawStartingHand()" title="Draw 7-card Starting Hand" style="padding: 4px 9px; font-size: 11px;">🖐 Draw 7</button>
                 <button class="btn-blue" onclick="readyAllCards()" style="padding: 4px 9px; font-size: 11px;">🔄 Ready All</button>
 
                 
@@ -8597,7 +8597,7 @@
             });
 
             const altCards = nonBarrierCatalog.filter(c =>
-                c.isAlt === true || /-\d+$/.test(c.code || c.id || '') || /\(alt\)/i.test(c.name || '')
+                c.isAlt === true || /-\d+-\d+$/.test(c.code || c.id || '') || /\(alt\)/i.test(c.name || '')
             );
             const rarePool = altCards.length > 0 ? altCards : nonBarrierCatalog.filter(c => {
                 const t = (c.type || '').toLowerCase();
@@ -10510,6 +10510,9 @@ Ensure that:
 
 
         function goToStartPage() {
+            clearTimeout(window._uoflBannerTimeout);
+            const turnBanner = document.getElementById('turn-transition-banner');
+            if (turnBanner) turnBanner.className = '';
             closeAllBuilderModals();
             if (typeof resetSplitBoardToSoloSandbox === 'function') resetSplitBoardToSoloSandbox();
             const packView = document.getElementById('pack-opening-view');
@@ -10637,7 +10640,16 @@ Ensure that:
                         const rawImg = cleanRow[imgIdx].replace(/^["']|["']$/g, '');
                         const m = rawImg.match(/(FIT-\d+(?:-\d+)?|Unit_\d+(?:_\d+)?|Barrier_\d+|Item_\d+(?:_\d+)?|Anchor_\d+|Re_Action_\d+(?:_\d+)?)/);
                         if (m) {
-                            existing.url = `Card_Images/${m[1]}.webp`;
+                            const matchedId = m[1];
+                            const fitCode = cardCode || existing.code || existing.id || '';
+                            if (/^FIT-\d+/i.test(matchedId)) {
+                                existing.url = `Card_Images/${matchedId}.webp`;
+                            } else if (/^FIT-\d+/i.test(fitCode)) {
+                                if (!existing.legacyId) existing.legacyId = matchedId;
+                                existing.url = `Card_Images/${fitCode}.webp`;
+                            } else {
+                                existing.url = `Card_Images/${matchedId}.webp`;
+                            }
                         }
                     }
                     updatedCount++;
@@ -10987,20 +10999,27 @@ Ensure that:
             reactionDeck = [];
             barrierDeck = [];
 
-            if (Array.isArray(data.barriers)) {
-                data.barriers.forEach(id => {
-                    const found = catalog.find(c => c.id === id || c.code === id || c.legacyId === id || c.name === id);
-                    if (found) barrierDeck.push({ ...found });
-                });
-            }
-
             const resolveCardEntry = (entry) => {
                 if (!entry) return null;
-                if (typeof entry === 'object' && entry.name) {
-                    return catalog.find(c => c.id === entry.id || c.name.toLowerCase() === entry.name.toLowerCase()) || entry;
+                if (typeof entry === 'object' && (entry.id || entry.code || entry.legacyId || entry.name)) {
+                    const eId = (entry.id || '').toLowerCase();
+                    const eCode = (entry.code || '').toLowerCase();
+                    const eLeg = (entry.legacyId || '').toLowerCase();
+                    const eName = (entry.name || '').toLowerCase();
+                    return catalog.find(c =>
+                        (eId && ((c.id && c.id.toLowerCase() === eId) || (c.legacyId && c.legacyId.toLowerCase() === eId))) ||
+                        (eCode && ((c.code && c.code.toLowerCase() === eCode) || (c.id && c.id.toLowerCase() === eCode))) ||
+                        (eLeg && c.legacyId && c.legacyId.toLowerCase() === eLeg) ||
+                        (eName && c.name && c.name.toLowerCase() === eName)
+                    ) || entry;
                 }
                 const key = String(entry).trim().toLowerCase();
-                return catalog.find(c => (c.id && c.id.toLowerCase() === key) || (c.name && c.name.toLowerCase() === key));
+                return catalog.find(c =>
+                    (c.id && c.id.toLowerCase() === key) ||
+                    (c.code && c.code.toLowerCase() === key) ||
+                    (c.legacyId && c.legacyId.toLowerCase() === key) ||
+                    (c.name && c.name.toLowerCase() === key)
+                );
             };
 
             if (Array.isArray(data.barriers)) {
@@ -11368,6 +11387,16 @@ Ensure that:
             const modal = document.getElementById('backend-modal');
             const input = document.getElementById('backend-webapp-url-input');
             if (input) input.value = getBackendWebappUrl() || '';
+            const badge = document.getElementById('admin-status-badge');
+            const adminLockRow = document.getElementById('save-deck-admin-lock-row');
+            if (isAdminModeActive) {
+                if (badge) {
+                    badge.innerText = "Admin Unlocked";
+                    badge.style.background = "#2e7d32";
+                    badge.style.color = "#fff";
+                }
+                if (adminLockRow) adminLockRow.style.display = 'block';
+            }
             if (typeof renderBackendDecksTable === 'function') renderBackendDecksTable();
             if (modal) modal.className = 'modal-visible';
         }
@@ -16427,7 +16456,8 @@ function spawnToken(tokenKey = 'shield') {
             const cloudHint = document.getElementById('save-cloud-auth-hint');
 
             if (sbCurrentUser) {
-                const label = (sbCurrentProfile && (sbCurrentProfile.display_name || sbCurrentProfile.username)) || sbCurrentUser.email.split('@')[0];
+                const meta = sbCurrentUser.user_metadata || {};
+                const label = (sbCurrentProfile && (sbCurrentProfile.display_name || sbCurrentProfile.username)) || meta.display_name || meta.username || sbCurrentUser.email.split('@')[0];
                 const roleBadge = document.getElementById('start-role-badge');
                 if (roleBadge && currentAccessRole !== 'admin') {
                     roleBadge.innerText = `🌌 Duelist: @${label}`;
@@ -17370,7 +17400,7 @@ function spawnToken(tokenKey = 'shield') {
                 try {
                     const { data, error } = await client
                         .from('universes')
-                        .select('*, profiles(username, display_name)')
+                        .select('*, profiles!universes_user_id_fkey(username, display_name)')
                         .eq('is_public', true)
                         .order('updated_at', { ascending: false })
                         .limit(80);

@@ -303,7 +303,7 @@
                             const codeVal = codeIdx !== -1 ? (row[codeIdx] || '').trim() : '';
                             const altVal = altIdx !== -1 ? (row[altIdx] || '').trim() : '';
                             const existing = packPoolCards.find(c => (codeVal && (c.code === codeVal || c.id === codeVal)) || c.name.toLowerCase() === name.toLowerCase());
-                            if (existing && (altVal || /-\d+$/.test(codeVal))) {
+                            if (existing && (altVal || /-\d+-\d+$/.test(codeVal))) {
                                 existing.isAlt = true;
                             }
                         }
@@ -316,10 +316,12 @@
             if (poolEl) poolEl.innerText = `${altPool.length} Alt Card${altPool.length === 1 ? '' : 's'}`;
         }
 
+        function isAltWebCard(c) {
+            return Boolean(c && (c.isAlt === true || /-\d+-\d+$/.test(c.code || c.id || '') || /\(alt\)/i.test(c.name || '')));
+        }
+
         function getAltRarePool() {
-            const alts = packPoolCards.filter(c =>
-                c.isAlt === true || /-\d+$/.test(c.code || c.id || '') || /\(alt\)/i.test(c.name || '')
-            );
+            const alts = packPoolCards.filter(isAltWebCard);
             if (alts.length > 0) return alts;
             return packPoolCards.filter(c => {
                 const t = (c.type || '').toLowerCase();
@@ -331,20 +333,21 @@
             if (!packPoolCards.length) return;
             const nonBarrierNonAlt = packPoolCards.filter(c => {
                 const t = (c.type || '').toLowerCase();
-                const isAlt = c.isAlt === true || /-\d+$/.test(c.code || c.id || '') || /\(alt\)/i.test(c.name || '');
-                return !t.includes('barrier') && !isAlt;
+                return !t.includes('barrier') && !isAltWebCard(c);
             });
+            const generalPool = nonBarrierNonAlt.length ? nonBarrierNonAlt : packPoolCards.filter(c => !(c.type || '').toLowerCase().includes('barrier'));
             const altRarePool = getAltRarePool();
+            if (!generalPool.length || !altRarePool.length) return;
 
             currentPackPulls = [];
             for (let i = 0; i < 6; i++) {
-                currentPackPulls.push(nonBarrierNonAlt[Math.floor(Math.random() * nonBarrierNonAlt.length)]);
+                currentPackPulls.push(generalPool[Math.floor(Math.random() * generalPool.length)]);
             }
             const rareCard = altRarePool[Math.floor(Math.random() * altRarePool.length)];
             currentPackPulls.push(rareCard);
 
             packOpenedCount++;
-            if (rareCard && (rareCard.isAlt || /-\d+$/.test(rareCard.code || rareCard.id || ''))) {
+            if (rareCard && isAltWebCard(rareCard)) {
                 packAltsPulled++;
             }
             document.getElementById('pack-stat-opened').innerText = packOpenedCount;
@@ -395,6 +398,7 @@
     </script>
 
     <style>
+        .pack-slot.alt-rare-glow .pack-face-back,
         .pack-card-slot.alt-rare-glow .pack-card-front {
             box-shadow: 0 0 24px rgba(255, 215, 0, 0.75), 0 0 42px rgba(0, 229, 255, 0.45) !important;
             border: 2px solid #ffd700 !important;
@@ -477,10 +481,11 @@
                     window.revealAllWebPackCards = function() {
                         origReveal();
                         playChime(true);
-                        const rareEl = document.querySelector('#pack-cards-grid .pack-card-slot:last-child, #web-pack-grid .pack-card-slot:last-child');
+                        const rareEl = document.querySelector('#pack-cards-grid .pack-slot:last-child, #pack-cards-grid .pack-card-slot:last-child, #web-pack-grid .pack-card-slot:last-child');
                         if (rareEl) {
                             rareEl.classList.add('alt-rare-glow');
-                            const label = (rareEl.innerText || '').trim().split('\n')[0] || 'Alt Rare Card';
+                            const labelEl = rareEl.querySelector('.pack-card-label');
+                            const label = ((labelEl ? labelEl.innerText : rareEl.innerText) || '').trim().split('\n')[0] || 'Alt Rare Card';
                             if (label && sessionPulls[sessionPulls.length - 1] !== label) {
                                 sessionPulls.push(label);
                                 const list = document.getElementById('pack-pull-history-list');

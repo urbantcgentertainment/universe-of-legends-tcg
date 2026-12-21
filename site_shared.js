@@ -341,7 +341,7 @@ async function loadRecentPublicUniverses() {
     try {
         const { data, error } = await webSbClient
             .from('universes')
-            .select('id, title, realm_focus, main_count, likes_count, profiles(username, display_name)')
+            .select('id, title, realm_focus, main_count, likes_count, profiles!universes_user_id_fkey(username, display_name)')
             .eq('is_public', true)
             .order('updated_at', { ascending: false })
             .limit(4);
