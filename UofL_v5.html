@@ -3841,6 +3841,346 @@
             document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"><\/script>');
         }
     </script>
+
+    <style id="uofl-v5-alpha-upgrade-styles">
+        /* Drag-to-reorder hand */
+        #hand .play-card, #hand .card, #hand > * {
+            transition: transform 0.14s ease, box-shadow 0.14s ease, margin 0.14s ease;
+        }
+        #hand .hand-drag-over-left {
+            box-shadow: -4px 0 0 0 #00e5ff, 0 0 18px rgba(0, 229, 255, 0.55) !important;
+            transform: translateY(-10px) scale(1.03);
+        }
+        #hand .hand-drag-over-right {
+            box-shadow: 4px 0 0 0 #00e5ff, 0 0 18px rgba(0, 229, 255, 0.55) !important;
+            transform: translateY(-10px) scale(1.03);
+        }
+        #hand .hand-dragging {
+            opacity: 0.55;
+        }
+
+        /* Turn transition banner */
+        #turn-transition-banner {
+            position: fixed;
+            top: 22%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.92);
+            z-index: 9500;
+            pointer-events: none;
+            opacity: 0;
+            padding: 16px 42px;
+            border-radius: 12px;
+            font-size: 26px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            text-align: center;
+            transition: opacity 0.28s ease, transform 0.28s ease;
+            box-shadow: 0 12px 45px rgba(0,0,0,0.85);
+            backdrop-filter: blur(8px);
+        }
+        #turn-transition-banner.banner-show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+        #turn-transition-banner.banner-myturn {
+            background: linear-gradient(135deg, rgba(16, 30, 56, 0.94), rgba(0, 120, 160, 0.92));
+            border: 2px solid #ffd700;
+            color: #ffd700;
+            text-shadow: 0 0 18px rgba(255, 215, 0, 0.6);
+        }
+        #turn-transition-banner.banner-oppturn {
+            background: linear-gradient(135deg, rgba(35, 16, 28, 0.94), rgba(100, 24, 48, 0.9));
+            border: 2px solid #ff5f6d;
+            color: #ffd1d6;
+            text-shadow: 0 0 14px rgba(255, 95, 109, 0.55);
+        }
+        #turn-transition-banner.banner-solo {
+            background: linear-gradient(135deg, rgba(14, 24, 44, 0.94), rgba(24, 78, 120, 0.9));
+            border: 2px solid #00e5ff;
+            color: #00e5ff;
+            text-shadow: 0 0 16px rgba(0, 229, 255, 0.55);
+        }
+
+        /* Turn clock pill */
+        #turn-clock-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(10, 16, 30, 0.92);
+            border: 1px solid #334155;
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 11px;
+            font-weight: 800;
+            color: #e2e8f0;
+            white-space: nowrap;
+        }
+        #turn-clock-pill .turn-num {
+            color: #ffd700;
+        }
+        #turn-clock-pill .turn-timer {
+            font-family: monospace;
+            color: #00e5ff;
+        }
+
+        /* Top-card visibility badge on deck */
+        #deck-top-preview-badge {
+            position: absolute;
+            top: 4px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 4;
+            width: 92%;
+            background: rgba(6, 10, 20, 0.92);
+            border: 1px solid #00e5ff;
+            border-radius: 4px;
+            padding: 2px 4px;
+            font-size: 9px;
+            font-weight: 800;
+            color: #00e5ff;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            pointer-events: none;
+            display: none;
+        }
+
+        /* Action log polish */
+        #action-log-sidebar.log-collapsed {
+            width: 38px !important;
+            min-width: 38px !important;
+            overflow: hidden;
+        }
+        #action-log-sidebar.log-collapsed #action-log-list,
+        #action-log-sidebar.log-collapsed .action-log-title,
+        #action-log-sidebar.log-collapsed #btn-undo-action {
+            display: none !important;
+        }
+        .log-entry.log-cat-turn { border-left: 3px solid #ffd700 !important; background: rgba(255, 215, 0, 0.08) !important; }
+        .log-entry.log-cat-combat { border-left: 3px solid #ef4444 !important; background: rgba(239, 68, 68, 0.08) !important; }
+        .log-entry.log-cat-deck { border-left: 3px solid #00e5ff !important; background: rgba(0, 229, 255, 0.07) !important; }
+        .log-entry.log-cat-sync { border-left: 3px solid #22c55e !important; background: rgba(34, 197, 94, 0.07) !important; }
+        .log-entry.log-cat-guard { border-left: 3px solid #a855f7 !important; background: rgba(168, 85, 247, 0.08) !important; }
+        .log-turn-divider {
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #ffd700;
+            background: rgba(255, 215, 0, 0.12);
+            border: 1px solid rgba(255, 215, 0, 0.35);
+            border-radius: 4px;
+            padding: 2px 6px;
+            margin: 6px 0 3px;
+            text-align: center;
+        }
+
+        /* PvP Reconnect banner */
+        #pvp-reconnect-banner {
+            display: none;
+            position: fixed;
+            top: 56px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9400;
+            background: rgba(127, 29, 29, 0.96);
+            border: 2px solid #f87171;
+            border-radius: 10px;
+            padding: 10px 18px;
+            color: #fee2e2;
+            font-size: 12px;
+            font-weight: 700;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Deck preview strip in PvP Lobby */
+        .pvp-deck-preview-strip {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: -6px 0 12px;
+            padding: 8px 10px;
+            background: rgba(8, 12, 22, 0.85);
+            border: 1px solid #26304a;
+            border-radius: 7px;
+            min-height: 54px;
+        }
+        .pvp-deck-preview-stack {
+            display: flex;
+            align-items: center;
+            padding-left: 4px;
+        }
+        .pvp-deck-preview-stack img {
+            width: 34px;
+            height: 48px;
+            object-fit: cover;
+            border-radius: 4px;
+            border: 1px solid rgba(255,215,0,0.55);
+            margin-left: -10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.7);
+            background: #111827;
+        }
+        .pvp-deck-preview-stack img:first-child { margin-left: 0; }
+        .pvp-deck-preview-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            font-size: 11px;
+            color: #cbd5e1;
+        }
+        .pvp-deck-preview-meta strong {
+            color: #ffd700;
+            font-size: 11.5px;
+        }
+
+        /* Stream / Spectator HUD Mode */
+        body.stream-hud-active #playtest-detail-sidebar,
+        body.stream-hud-active #tokenSpawnDropdown,
+        body.stream-hud-active #playToolsDropdown,
+        body.stream-hud-active #bgSelector {
+            display: none !important;
+        }
+        body.stream-hud-active #turn-clock-pill {
+            font-size: 14px;
+            padding: 5px 14px;
+            border-color: #ffd700;
+        }
+        body.stream-hud-active #pvp-hud-turn-badge {
+            font-size: 14px !important;
+            padding: 5px 14px !important;
+        }
+        body.stream-hud-active #deck-counter {
+            font-size: 13px !important;
+        }
+    </style>
+
+
+    <style id="uofl-img0904-board-layout-css">
+        /* IMG_0904 Board Layout: Play Zone rotation wings + 2 underneath stack slot peeks */
+        .play-zone.snap-stack {
+            border: 1.5px dashed rgba(255, 215, 0, 0.28) !important;
+            border-radius: 10px !important;
+            background: transparent !important;
+            overflow: visible !important;
+        }
+        .play-zone-rotation-wing {
+            position: absolute;
+            top: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 176px;
+            height: 126px;
+            border: 2px solid rgba(255, 255, 255, 0.42);
+            border-radius: 8px;
+            pointer-events: none;
+            z-index: 1;
+            box-sizing: border-box;
+        }
+        .play-zone-main-outline {
+            position: absolute;
+            top: 4px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 168px;
+            border: 2px solid rgba(255, 255, 255, 0.65);
+            border-radius: 7px;
+            background: rgba(255, 255, 255, 0.04);
+            pointer-events: none;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 6px;
+            box-sizing: border-box;
+            color: rgba(226, 232, 240, 0.65);
+            font-size: 9.5px;
+            font-weight: 700;
+            line-height: 1.25;
+        }
+        .play-zone-stack-slot-1 {
+            position: absolute;
+            top: 168px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 26px;
+            background: rgba(203, 213, 225, 0.22);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-top: none;
+            border-radius: 0 0 6px 6px;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .play-zone-stack-slot-2 {
+            position: absolute;
+            top: 194px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 26px;
+            background: rgba(148, 163, 184, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-top: none;
+            border-radius: 0 0 6px 6px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        /* Match IMG_0904 in PvP split arena too */
+        .pvp-split-active #mid-zone-1 { top: 550px !important; left: calc(50% - 418px) !important; width: 186px !important; height: 224px !important; }
+        .pvp-split-active #mid-zone-2 { top: 550px !important; left: calc(50% - 218px) !important; width: 186px !important; height: 224px !important; }
+        .pvp-split-active #mid-zone-3 { top: 550px !important; left: calc(50% - 18px) !important; width: 186px !important; height: 224px !important; }
+        .pvp-split-active #mid-zone-4 { top: 550px !important; left: calc(50% + 182px) !important; width: 186px !important; height: 224px !important; }
+
+        .pvp-split-active #zone-top-left {
+            top: 550px !important;
+            left: calc(50% - 660px) !important;
+            width: 215px !important;
+            height: 145px !important;
+        }
+        .pvp-split-active #zone-activation {
+            top: 550px !important;
+            left: calc(50% + 415px) !important;
+            width: 215px !important;
+            height: 215px !important;
+            border-radius: 50% !important;
+        }
+        .pvp-split-active #zone-mid-left,
+        .pvp-split-active .deck-btn-purple {
+            top: 800px !important;
+            left: calc(50% - 660px) !important;
+            width: 126px !important;
+            height: 165px !important;
+        }
+        .pvp-split-active #bottom-fan-zone {
+            top: 800px !important;
+            left: calc(50% - 448px) !important;
+            width: 790px !important;
+            height: 165px !important;
+        }
+        /* Swapped to match IMG_0904: Universe (Deck) LEFT, Unknown (Graveyard) FAR RIGHT */
+        .pvp-split-active #zone-bot-right-2,
+        .pvp-split-active #draw-deck-btn {
+            top: 800px !important;
+            left: calc(50% + 372px) !important;
+            width: 126px !important;
+            height: 165px !important;
+        }
+        .pvp-split-active #zone-bot-right-1,
+        .pvp-split-active #unknown-deck-btn {
+            top: 800px !important;
+            left: calc(50% + 524px) !important;
+            width: 126px !important;
+            height: 165px !important;
+        }
+    </style>
+
 </head>
 <body>
         <!-- Portrait Mode Mobile Advisory Overlay (Dismissible) -->
@@ -3879,6 +4219,7 @@
                     <a href="index.html">Home</a>
                     <a href="discover.html">Discover</a>
                     <a href="cards.html">Card Database</a>
+                    <a href="packs.html">Pack Simulator</a>
                     <a href="products.html">Products</a>
                     <a href="news.html">News</a>
                     <a href="UofL_v5.html" class="active">Play Online</a>
@@ -3954,7 +4295,7 @@
                     </button>
 
                     <!-- 3. Pack Opening Simulator -->
-                    <button id="start-pack-btn" class="start-btn start-btn-pack" onclick="goToPackOpening()">
+                    <button id="start-pack-btn" class="start-btn start-btn-pack" onclick="window.location.href='packs.html'">
                         <span>🎁 Pack Simulator</span>
                     </button>
 
@@ -3974,6 +4315,9 @@
                         </button>
                         <button id="start-account-btn" class="btn-magitek" onclick="openSupabaseAuthModal()" style="flex: 1; padding: 6px 10px; font-size: 11px; border-color: #00e676; color: #00e676; background: rgba(0, 230, 118, 0.08);">
                             👤 Duelist Login
+                        </button>
+                        <button id="start-discord-btn" class="btn-magitek" onclick="openDiscordWidgetModal()" style="flex: 1; padding: 6px 10px; font-size: 11px; border-color: #5865f2; color: #a5b4fc; background: rgba(88, 101, 242, 0.14);">
+                            💬 Discord <span class="app-discord-count"></span>
                         </button>
                         <button id="start-settings-btn" class="btn-magitek" onclick="openSettingsModal()" style="flex: 1; padding: 6px 10px; font-size: 11px; border-color: #ffd700; color: #ffd700; background: rgba(255, 215, 0, 0.08);">
                             ⚙ Settings
@@ -4008,6 +4352,7 @@
         <div class="nav-brand">
             <button class="btn-blue" onclick="goToStartPage()" style="padding: 5px 10px; font-size: 12px; margin-right: 4px; background: #232533; border: 1px solid #444;">Home</button>
             <button class="btn-purple" onclick="goToHowToPlay()" title="Open Gh0st How to Play Guide" style="padding: 5px 8px; font-size: 11px; margin-right: 4px;">Guide</button>
+            <button id="nav-discord-btn" class="btn-purple" onclick="openDiscordWidgetModal()" title="View Online Players in Discord" style="padding: 5px 9px; font-size: 11px; margin-right: 4px; background: rgba(88, 101, 242, 0.22); border-color: #5865f2; color: #c7d2fe;">💬 Discord <span class="app-discord-count"></span></button>
             <button id="nav-explorer-btn" class="btn-blue" onclick="openMultiverseExplorer()" title="Explore Community Universes" style="padding: 5px 9px; font-size: 11px; margin-right: 4px; border-color: #00e5ff; color: #00e5ff;">🌌 Explorer</button>
             <button class="btn-blue" onclick="openSettingsModal()" title="Open Player Settings" style="padding: 5px 9px; font-size: 11px; margin-right: 6px; border-color: #ffd700; color: #ffd700; background: rgba(255,215,0,0.1);">Settings</button>
             <img src="Assets/Support_Assets/Mini_Logo.webp" alt="UL" style="height: 18px; width: auto; object-fit: contain;" onerror="handleSupportAssetError(this, 'Mini_Logo.png')">
@@ -4161,8 +4506,80 @@
                 <button class="btn-green" onclick="shufflePlaytestDeck()" style="padding: 8px 12px; font-size: 12px; font-weight: bold; justify-content: flex-start; gap: 10px;">
                     <span>🔀 Shuffle Deck</span>
                 </button>
+                <div style="border-top: 1px solid #25304a; margin: 4px 0; padding-top: 8px; display: flex; flex-direction: column; gap: 7px;">
+                    <div style="display: flex; gap: 6px; align-items: center;">
+                        <input id="deck-manage-count-input" type="number" min="1" max="10" value="4" style="width: 54px; padding: 6px; background: #070a14; border: 1px solid #334155; border-radius: 5px; color: #ffd700; font-weight: 800; text-align: center;">
+                        <button class="btn-blue" onclick="openManageTopDeckModal()" style="flex: 1; padding: 7px 10px; font-size: 11.5px; font-weight: bold; border-color: #00e5ff; color: #00e5ff; justify-content: flex-start;">
+                            <span>🃏 Manage Top X Cards (Reorder)</span>
+                        </button>
+                    </div>
+                    <div style="display: flex; gap: 6px; align-items: center;">
+                        <input id="deck-draw-x-input" type="number" min="1" max="10" value="2" style="width: 54px; padding: 6px; background: #070a14; border: 1px solid #334155; border-radius: 5px; color: #22c55e; font-weight: 800; text-align: center;">
+                        <button class="btn-green" onclick="drawXCardsFromDeck()" style="flex: 1; padding: 7px 10px; font-size: 11.5px; font-weight: bold; justify-content: flex-start;">
+                            <span>✋ Draw X Cards</span>
+                        </button>
+                    </div>
+                    <button id="toggle-top-vis-btn" class="btn-purple" onclick="toggleTopCardVisibility()" style="padding: 7px 12px; font-size: 11.5px; font-weight: bold; justify-content: flex-start; gap: 10px;">
+                        <span>👁️ Toggle Top Card Visibility (Off)</span>
+                    </button>
+                    <button class="btn-gray" onclick="giveTopCardHidden()" style="padding: 7px 12px; font-size: 11.5px; font-weight: bold; justify-content: flex-start; gap: 10px; border-color: #94a3b8; color: #e2e8f0;">
+                        <span>🎁 Give Top Card Hidden (Hand)</span>
+                    </button>
+                </div>
             </div>
         </div>
+    </div>
+
+    <!-- ================= MANAGE TOP CARDS MODAL ================= -->
+    <div id="manage-top-deck-modal" class="modal-hidden">
+        <div class="modal-content" style="max-width: 920px; width: 95vw; border-color: #ffd700; box-shadow: 0 0 45px rgba(255, 215, 0, 0.35); background: #0b0f1b;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #25304a; padding-bottom: 10px; margin-bottom: 12px;">
+                <span id="manage-top-deck-title" style="font-size: 16px; font-weight: 900; color: #ffd700;">🃏 Look &amp; Manage Top Cards</span>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn-green" onclick="saveManagedTopDeckOrder()" style="padding: 5px 14px; font-size: 11.5px; font-weight: 800;">✓ Save Order to Top</button>
+                    <button class="btn-red" onclick="closeManageTopDeckModal()" style="padding: 5px 10px; font-size: 11px;">✕ Close</button>
+                </div>
+            </div>
+            <div style="font-size: 12px; color: #cbd5e1; margin-bottom: 10px;">
+                Leftmost card is the <b>very top card</b> you will draw next. Reorder with arrows or move cards directly to Hand, Bottom of Deck, Activation, or Discard.
+            </div>
+            <div id="manage-top-deck-row" style="display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; max-height: 500px; overflow-y: auto; padding: 10px 4px;"></div>
+        </div>
+    </div>
+
+    <!-- ================= SIDE-RIFT / SIDEBOARD SWAP MODAL ================= -->
+    <div id="side-rift-modal" class="modal-hidden">
+        <div class="modal-content" style="max-width: 940px; width: 95vw; border-color: #a855f7; box-shadow: 0 0 40px rgba(168, 85, 247, 0.35); background: #0c0f1d;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #2b2f4a; padding-bottom: 10px; margin-bottom: 12px;">
+                <span style="font-size: 16px; font-weight: 900; color: #c084fc;">🔁 Side-Rift Swap (Between Games)</span>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <span id="side-rift-counts" style="font-size: 11px; color: #cbd5e1;">Main: 0 | Side-Rift: 0 / 10</span>
+                    <button class="btn-green" onclick="closeSideRiftModal()" style="padding: 5px 12px; font-size: 11.5px; font-weight: 800;">✓ Done Swapping</button>
+                </div>
+            </div>
+            <div style="font-size: 11.5px; color: #b8c4d8; margin-bottom: 12px;">
+                Click any card in your <b>Main Deck</b> to move it into your Side-Rift (up to 10 cards), or click a card in <b>Side-Rift</b> to swap it back in for Game 2 / Game 3.
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                <div style="background: rgba(15, 23, 42, 0.75); border: 1px solid #334155; border-radius: 8px; padding: 10px;">
+                    <div style="font-size: 12px; font-weight: 800; color: #ffd700; margin-bottom: 8px;">Main Deck (Click to Side Out)</div>
+                    <div id="side-rift-main-list" style="display: flex; flex-direction: column; gap: 5px; max-height: 360px; overflow-y: auto;"></div>
+                </div>
+                <div style="background: rgba(30, 18, 48, 0.75); border: 1px solid #6b21a8; border-radius: 8px; padding: 10px;">
+                    <div style="font-size: 12px; font-weight: 800; color: #c084fc; margin-bottom: 8px;">Side-Rift Pool (Click to Side In)</div>
+                    <div id="side-rift-pool-list" style="display: flex; flex-direction: column; gap: 5px; max-height: 360px; overflow-y: auto;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Turn Transition Banner & PvP Reconnect Banner -->
+    <div id="turn-transition-banner"></div>
+    <div id="pvp-reconnect-banner">
+        <span id="pvp-reconnect-text">⚠️ Connection lost to opponent.</span>
+        <button class="btn-green" onclick="attemptPvPReconnect()" style="padding: 4px 10px; font-size: 11px;">🔄 Reconnect</button>
+        <button class="btn-blue" onclick="restoreLastMatchSnapshot()" style="padding: 4px 10px; font-size: 11px;">💾 Restore Snapshot</button>
+        <button class="btn-red" onclick="document.getElementById('pvp-reconnect-banner').style.display='none'" style="padding: 4px 8px; font-size: 11px;">✕</button>
     </div>
 
     <!-- ================= DECK REVEAL MODAL (REVEAL & PLACE IN ACTIVATION) ================= -->
@@ -4306,12 +4723,23 @@
 
                 
                 <!-- Prominent PvP Turn Indicator & Pass Turn Button (Always Visible in Header) -->
-                <div id="pvp-turn-hud" style="display: none; align-items: center; gap: 8px; margin: 0 8px;">
+                <div id="turn-clock-pill" title="Current Turn & Turn Timer">
+                    <span class="turn-num" id="turn-number-label">T1</span>
+                    <span>•</span>
+                    <span class="turn-timer" id="turn-timer-label">00:00</span>
+                    <button id="solo-next-turn-btn" onclick="advanceLocalTurn()" style="background: rgba(0,229,255,0.16); border: 1px solid #00e5ff; color: #00e5ff; border-radius: 4px; padding: 1px 6px; font-size: 10px; font-weight: 800; cursor: pointer;" title="Start Next Turn">▶</button>
+                </div>
+                <div id="pvp-turn-hud" style="display: none; align-items: center; gap: 6px; margin: 0 4px;">
                     <span id="pvp-hud-turn-badge" class="pvp-turn-badge-myturn">★ YOUR TURN</span>
-                    <button id="pvp-hud-pass-btn" class="btn-green" onclick="passPvPTurn()" style="padding: 4px 12px; font-size: 11px; font-weight: bold; background: #ffd700; color: #000; border-color: #ffd700;">
+                    <button id="pvp-hud-pass-btn" class="btn-green" onclick="passPvPTurn()" style="padding: 4px 10px; font-size: 11px; font-weight: bold; background: #ffd700; color: #000; border-color: #ffd700;">
                         Pass Turn ⏩
                     </button>
+                    <button id="pvp-force-sync-btn" class="btn-blue" onclick="forcePvPBoardSync()" style="padding: 4px 9px; font-size: 10.5px; font-weight: 800; border-color: #22c55e; color: #86efac; background: rgba(34,197,94,0.12);" title="Force full board state sync with opponent">
+                        🔄 Sync
+                    </button>
                 </div>
+                <button class="btn-purple" onclick="openSideRiftModal()" style="padding: 4px 8px; font-size: 10.5px; font-weight: 700;" title="Between-Games Side-Rift Swap">🔁 Side-Rift</button>
+                <button id="stream-hud-toggle-btn" class="btn-gray" onclick="toggleStreamHudMode()" style="padding: 4px 8px; font-size: 10.5px; font-weight: 700; border-color: #64748b; color: #cbd5e1;" title="Toggle Stream / Spectator HUD">🎥 HUD</button>
 
                 <span id="deck-counter" style="font-weight: bold; color: #ffd700; font-size: 11px; white-space: nowrap; margin: 0 4px;">Main: 0</span>
 
@@ -4357,68 +4785,85 @@
             <div id="playmat" ondrop="dropOnPlaymat(event)" ondragover="allowDrop(event)" onclick="clearSelection(event)">
                 <div id="playmat-surface">
                     <div id="playmat-zones">
-                    <!-- Top-Left Barrier Zone (Horizontal Landscape Format) -->
-                    <div id="zone-top-left" class="play-zone snap-center" style="top: 50px; left: 80px; width: 225px; height: 155px; border-color: #ffd700; border-width: 2.5px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 6px; box-shadow: 0 0 0 1.5px #000, inset 0 0 15px rgba(0,0,0,0.6);">
+                    <!-- Top-Left: Barrier Zone (Horizontal Landscape Format) -->
+                    <div id="zone-top-left" class="play-zone snap-center" style="top: 34px; left: calc(50% - 660px); width: 215px; height: 145px; border-color: #ffd700; border-width: 2.5px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 6px; box-shadow: 0 0 0 1.5px #000, inset 0 0 15px rgba(0,0,0,0.6);">
                         <div style="font-size: 11px; font-weight: bold; color: #ffd700; letter-spacing: 1px; text-transform: uppercase;">Barrier Zone</div>
                         <div id="barrier-stack-indicator" style="font-size: 10px; color: #aaa;">Stack: 5</div>
                     </div>
                     
-                    <!-- Bottom-Left Re/Action Deck (Shifted down next to Energy Zone) -->
-                    <div id="zone-mid-left" class="play-zone snap-center" style="top: calc(8% + 355px); left: calc(50% - 580px); width: 140px; height: 195px; border-color: #7289da; border-width: 2.5px; box-shadow: 0 0 0 1.5px #000, inset 0 0 15px rgba(0,0,0,0.6);"></div>
+                    <!-- Bottom-Left: Re/Action Deck -->
+                    <div id="zone-mid-left" class="play-zone snap-center" style="top: 372px; left: calc(50% - 660px); width: 136px; height: 190px; border-color: #7289da; border-width: 2.5px; box-shadow: 0 0 0 1.5px #000, inset 0 0 15px rgba(0,0,0,0.6);"></div>
 
-                    <!-- 4 Field Units Combat Zones (Vertical Stack Limit of 3, Total ATK/DEF at Top) -->
-                    <div id="mid-zone-1" class="play-zone snap-stack" style="top: 8%; left: calc(50% - 370px); width: 145px; height: 330px; position: absolute;">
+                    <!-- 4 Play Zones (2 stack slots underneath + room for top card to rotate 90 deg) -->
+                    <div id="mid-zone-1" class="play-zone snap-stack" style="top: 86px; left: calc(50% - 418px); width: 186px; height: 248px; position: absolute;">
+                        <div class="play-zone-rotation-wing"></div>
+                        <div class="play-zone-main-outline">Play Zone 1<br><span style="font-size:8px; opacity:0.75;">(2 stack slots)<br>Rotate Space</span></div>
+                        <div class="play-zone-stack-slot-1"></div>
+                        <div class="play-zone-stack-slot-2"></div>
                         <div id="stats-mid-zone-1" class="zone-combat-stats" style="position: absolute; top: -30px; left: 50%; transform: translateX(-50%); background: rgba(18, 20, 30, 0.95); border: 2px solid #ffd700; border-radius: 6px; padding: 2px 8px; display: none; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.8); z-index: 50; white-space: nowrap; pointer-events: none;"></div>
                     </div>
-                    <div id="mid-zone-2" class="play-zone snap-stack" style="top: 8%; left: calc(50% - 180px); width: 145px; height: 330px; position: absolute;">
+                    <div id="mid-zone-2" class="play-zone snap-stack" style="top: 86px; left: calc(50% - 218px); width: 186px; height: 248px; position: absolute;">
+                        <div class="play-zone-rotation-wing"></div>
+                        <div class="play-zone-main-outline">Play Zone 2<br><span style="font-size:8px; opacity:0.75;">(2 stack slots)<br>Rotate Space</span></div>
+                        <div class="play-zone-stack-slot-1"></div>
+                        <div class="play-zone-stack-slot-2"></div>
                         <div id="stats-mid-zone-2" class="zone-combat-stats" style="position: absolute; top: -30px; left: 50%; transform: translateX(-50%); background: rgba(18, 20, 30, 0.95); border: 2px solid #ffd700; border-radius: 6px; padding: 2px 8px; display: none; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.8); z-index: 50; white-space: nowrap; pointer-events: none;"></div>
                     </div>
-                    <div id="mid-zone-3" class="play-zone snap-stack" style="top: 8%; left: calc(50% + 10px); width: 145px; height: 330px; position: absolute;">
+                    <div id="mid-zone-3" class="play-zone snap-stack" style="top: 86px; left: calc(50% - 18px); width: 186px; height: 248px; position: absolute;">
+                        <div class="play-zone-rotation-wing"></div>
+                        <div class="play-zone-main-outline">Play Zone 3<br><span style="font-size:8px; opacity:0.75;">(2 stack slots)<br>Rotate Space</span></div>
+                        <div class="play-zone-stack-slot-1"></div>
+                        <div class="play-zone-stack-slot-2"></div>
                         <div id="stats-mid-zone-3" class="zone-combat-stats" style="position: absolute; top: -30px; left: 50%; transform: translateX(-50%); background: rgba(18, 20, 30, 0.95); border: 2px solid #ffd700; border-radius: 6px; padding: 2px 8px; display: none; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.8); z-index: 50; white-space: nowrap; pointer-events: none;"></div>
                     </div>
-                    <div id="mid-zone-4" class="play-zone snap-stack" style="top: 8%; left: calc(50% + 200px); width: 145px; height: 330px; position: absolute;">
+                    <div id="mid-zone-4" class="play-zone snap-stack" style="top: 86px; left: calc(50% + 182px); width: 186px; height: 248px; position: absolute;">
+                        <div class="play-zone-rotation-wing"></div>
+                        <div class="play-zone-main-outline">Play Zone 4<br><span style="font-size:8px; opacity:0.75;">(2 stack slots)<br>Rotate Space</span></div>
+                        <div class="play-zone-stack-slot-1"></div>
+                        <div class="play-zone-stack-slot-2"></div>
                         <div id="stats-mid-zone-4" class="zone-combat-stats" style="position: absolute; top: -30px; left: 50%; transform: translateX(-50%); background: rgba(18, 20, 30, 0.95); border: 2px solid #ffd700; border-radius: 6px; padding: 2px 8px; display: none; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.8); z-index: 50; white-space: nowrap; pointer-events: none;"></div>
                     </div>
 
-                    <!-- Activation Area / The Flow Zone (Upper Right Space) -->
-                    <div id="zone-activation" class="play-zone snap-center" style="top: 8%; left: calc(50% + 380px); width: 280px; height: 280px; border-radius: 50%; border: 2.5px dashed #00b4ff; box-shadow: 0 0 0 1.5px #000, inset 0 0 20px rgba(0,0,0,0.6); background: radial-gradient(circle, rgba(0, 180, 255, 0.12) 0%, rgba(26, 27, 40, 0.4) 65%, transparent 100%); display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                    <!-- Top-Right: Circular Activation Zone -->
+                    <div id="zone-activation" class="play-zone snap-center" style="top: 34px; left: calc(50% + 415px); width: 250px; height: 250px; border-radius: 50%; border: 2.5px dashed #00b4ff; box-shadow: 0 0 0 1.5px #000, inset 0 0 20px rgba(0,0,0,0.6); background: radial-gradient(circle, rgba(0, 180, 255, 0.12) 0%, rgba(26, 27, 40, 0.4) 65%, transparent 100%); display: flex; flex-direction: column; justify-content: center; align-items: center;">
                         <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 6px; opacity: 0.55; pointer-events: none;">
                             <img src="Assets/Support_Assets/Magic.webp" class="realm-emblem-glow" alt="" style="width: 22px; height: 22px; object-fit: contain;" onerror="handleSupportAssetError(this, 'Magic.png')">
                             <img src="Assets/Support_Assets/Fantasy.webp" class="realm-emblem-glow" alt="" style="width: 22px; height: 22px; object-fit: contain;" onerror="handleSupportAssetError(this, 'Fantasy.png')">
                             <img src="Assets/Support_Assets/Tech.webp" class="realm-emblem-glow" alt="" style="width: 22px; height: 22px; object-fit: contain;" onerror="handleSupportAssetError(this, 'Tech.png')">
                         </div>
-                        <div style="font-size: 13px; font-weight: bold; color: #00b4ff; letter-spacing: 1px; text-transform: uppercase;">Activation Area</div>
+                        <div style="font-size: 13px; font-weight: bold; color: #00b4ff; letter-spacing: 1px; text-transform: uppercase;">Activation Zone</div>
                         <div style="font-size: 10px; color: #aaa; margin-top: 3px; text-align: center; max-width: 170px;">Tokens &amp; Re/Actions activate here</div>
                     </div>
 
-                    <!-- Bottom Energy Fan Zone (Max 10 Cards) -->
-                    <div id="bottom-fan-zone" class="play-zone snap-fan" style="top: calc(8% + 355px); left: calc(50% - 370px); width: 715px; height: 195px; border-color: #4CAF50; border-width: 2.5px; box-shadow: 0 0 0 1.5px #000, inset 0 0 15px rgba(0,0,0,0.6); position: absolute;">
+                    <!-- Bottom-Center: Energy Zone (Max 10) -->
+                    <div id="bottom-fan-zone" class="play-zone snap-fan" style="top: 372px; left: calc(50% - 448px); width: 790px; height: 190px; border-color: #4CAF50; border-width: 2.5px; box-shadow: 0 0 0 1.5px #000, inset 0 0 15px rgba(0,0,0,0.6); position: absolute;">
                         <div id="energy-zone-watermark" style="position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); color: rgba(76, 175, 80, 0.7); font-size: 12px; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; pointer-events: none; white-space: nowrap;">
-                            ⚡ Energy Zone (Max 10 Cards) &bull; <span id="energy-count-live">0 / 10</span>
+                            ⚡ Energy Zone (Max 10) &bull; <span id="energy-count-live">0 / 10</span>
                         </div>
                     </div>
 
-                    <!-- Bottom Right: Discard / The Unknown Zone -->
-                    <div id="zone-bot-right-1" class="play-zone snap-center" style="top: calc(8% + 355px); left: calc(50% + 380px); width: 140px; height: 195px; border-color: #888;"></div>
-                    
-                    <!-- Bottom Right: Universe Deck Zone -->
-                    <div id="zone-bot-right-2" class="play-zone snap-center" oncontextmenu="openDeckContextMenu(event)" style="top: calc(8% + 355px); left: calc(50% + 540px); width: 140px; height: 195px; border-color: #ffd700;"></div>
+                    <!-- Bottom-Right (Inner): Universe (Deck) -->
+                    <div id="zone-bot-right-2" class="play-zone snap-center" oncontextmenu="openDeckContextMenu(event)" style="top: 372px; left: calc(50% + 368px); width: 136px; height: 190px; border-color: #ffd700;"></div>
+
+                    <!-- Bottom-Right (Outer / Far Right): Unknown (Graveyard) -->
+                    <div id="zone-bot-right-1" class="play-zone snap-center" style="top: 372px; left: calc(50% + 524px); width: 136px; height: 190px; border-color: #888;"></div>
                 </div>
 
-                <!-- Interactive Deck Buttons on Playmat -->
-                <div class="deck-btn deck-btn-purple" onclick="openReactionModal()" style="top: calc(8% + 355px); left: calc(50% - 580px); width: 140px; height: 195px;">
-                    <div class="btn-label">Re/Action<br>(<span id="playtest-reaction-count">0</span>)</div>
+                <!-- Interactive Re/Action Deck Button -->
+                <div class="deck-btn deck-btn-purple" onclick="openReactionModal()" style="top: 372px; left: calc(50% - 660px); width: 136px; height: 190px;">
+                    <div class="btn-label">Re/Action<br>Deck<br>(<span id="playtest-reaction-count">0</span>)</div>
                 </div>
 
-                <!-- Interactive Unknown / Discard Pile Button -->
-                <div id="unknown-deck-btn" class="deck-btn" onclick="openUnknownModal()" style="top: calc(8% + 355px); left: calc(50% + 380px); width: 140px; height: 195px; border-color: #888; background: linear-gradient(145deg, #1f1f2e, #13131c); z-index: 15;">
-                    <div class="btn-label" style="color: #bbb;">UNKNOWN<br>(<span id="unknown-count-display">0</span>)</div>
+                <!-- Interactive Universe Draw Deck (Left of Unknown, matching IMG_0904) -->
+                <div id="draw-deck-btn" class="deck-btn" onclick="drawCard()" oncontextmenu="openDeckContextMenu(event)" style="top: 372px; left: calc(50% + 368px); width: 136px; height: 190px; border: 2px solid #ffd700; border-radius: 8px; position: absolute; z-index: 15; overflow: hidden; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.8); background: #141824 url('Assets/Regular_Card_Back.png') center/cover no-repeat;">
+                    <img id="draw-deck-img" src="Assets/Regular_Card_Back.png" alt="Universe Deck" style="width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; pointer-events: none;" onerror="handleCardBackImgError(this);">
+                    <div id="deck-top-preview-badge"></div>
+                    <div class="btn-label" style="position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); background: rgba(10, 10, 16, 0.9); border: 1px solid #ffd700; border-radius: 4px; padding: 4px 8px; width: 88%; text-align: center; pointer-events: none; z-index: 2;">Universe<br>(Deck)<br><span id="deck-counter-card" style="font-size: 11px; color: #ffd700; font-weight: bold;">Main: 0</span></div>
                 </div>
 
-                <!-- Interactive Universe Draw Deck with Regular Card Back -->
-                <div id="draw-deck-btn" class="deck-btn" onclick="drawCard()" oncontextmenu="openDeckContextMenu(event)" style="top: calc(8% + 355px); left: calc(50% + 540px); width: 140px; height: 195px; border: 2px solid #ffd700; border-radius: 8px; position: absolute; z-index: 15; overflow: hidden; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.8); background: #141824 url('Assets/Regular_Card_Back.png') center/cover no-repeat;">
-                    <img id="draw-deck-img" src="Assets/Regular_Card_Back.png" alt="Draw Deck" style="width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; pointer-events: none;" onerror="handleCardBackImgError(this);">
-                    <div class="btn-label" style="position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); background: rgba(10, 10, 16, 0.9); border: 1px solid #ffd700; border-radius: 4px; padding: 4px 10px; width: 85%; text-align: center; pointer-events: none; z-index: 2;">Draw<br><span id="deck-counter-card" style="font-size: 11px; color: #ffd700; font-weight: bold;">Main: 0</span></div>
+                <!-- Interactive Unknown / Graveyard Pile Button (Far Right, matching IMG_0904) -->
+                <div id="unknown-deck-btn" class="deck-btn" onclick="openUnknownModal()" style="top: 372px; left: calc(50% + 524px); width: 136px; height: 190px; border-color: #888; background: linear-gradient(145deg, #1f1f2e, #13131c); z-index: 15;">
+                    <div class="btn-label" style="color: #bbb;">Unknown<br>(Graveyard)<br>(<span id="unknown-count-display">0</span>)</div>
                 </div>
             </div> <!-- End #playmat-surface -->
         </div> <!-- End #playmat -->
@@ -4431,7 +4876,10 @@
         <div id="action-log-sidebar">
             <div class="action-log-header">
                 <span class="action-log-title">Actions Taken</span>
-                <button id="btn-undo-action" class="btn-undo" onclick="undoLastAction()" disabled>Undo</button>
+                <div style="display:flex; align-items:center; gap:5px;">
+                    <button id="btn-undo-action" class="btn-undo" onclick="undoLastAction()" disabled>Undo</button>
+                    <button id="btn-toggle-log" onclick="toggleActionLogSidebar()" style="background:#1e293b; border:1px solid #475569; color:#cbd5e1; border-radius:4px; padding:2px 6px; font-size:10px; font-weight:800; cursor:pointer;" title="Collapse / Expand Action Log">▾</button>
+                </div>
             </div>
             <div id="action-log-list">
                 <div style="color: #666; font-size: 11px; text-align: center; margin-top: 20px;">No actions recorded yet.</div>
@@ -5203,15 +5651,17 @@
             <div style="display: flex; gap: 10px; margin-bottom: 16px; border-bottom: 1px solid #252838; padding-bottom: 8px;">
                 <button id="pvp-tab-host" class="btn-blue" onclick="switchPvPTab('host')" style="flex: 1; padding: 8px; font-size: 12.5px; font-weight: bold;">1. Host a Match</button>
                 <button id="pvp-tab-join" class="btn-purple" onclick="switchPvPTab('join')" style="flex: 1; padding: 8px; font-size: 12.5px; font-weight: bold; background: #232533; border: 1px solid #444;">2. Join a Match</button>
+                <button id="pvp-tab-discord" class="btn-purple" onclick="switchPvPTab('discord')" style="flex: 1; padding: 8px; font-size: 12.5px; font-weight: bold; background: rgba(88,101,242,0.2); border: 1px solid #5865f2; color: #c7d2fe;">3. 💬 Discord Online <span class="app-discord-count"></span></button>
             </div>
 
             <!-- HOST VIEW -->
             <div id="pvp-host-section" style="display: block;">
                 <div style="background: rgba(18, 20, 30, 0.7); border: 1px solid #2a2d40; border-radius: 8px; padding: 14px; margin-bottom: 14px;">
                     <label style="display: block; font-size: 12px; font-weight: 800; color: var(--fantasy-gold); margin-bottom: 6px;">SELECT YOUR SAVED DECK</label>
-                    <select id="pvp-host-deck-select" style="width: 100%; padding: 8px 10px; background: #0c0e15; border: 1px solid #333d5a; border-radius: 6px; color: #fff; font-size: 12px; margin-bottom: 12px;">
+                    <select id="pvp-host-deck-select" onchange="renderPvPDeckPreview('host')" style="width: 100%; padding: 8px 10px; background: #0c0e15; border: 1px solid #333d5a; border-radius: 6px; color: #fff; font-size: 12px; margin-bottom: 12px;">
                         <!-- Populated dynamically -->
                     </select>
+                    <div id="pvp-host-deck-preview" class="pvp-deck-preview-strip"></div>
 
                     <div style="display: flex; gap: 10px; align-items: center;">
                         <button class="btn-green" onclick="generatePvPRoomCode()" style="padding: 8px 16px; font-size: 12px; font-weight: bold;">Generate Room Code</button>
@@ -5239,9 +5689,10 @@
             <div id="pvp-join-section" style="display: none;">
                 <div style="background: rgba(18, 20, 30, 0.7); border: 1px solid #2a2d40; border-radius: 8px; padding: 14px; margin-bottom: 14px;">
                     <label style="display: block; font-size: 12px; font-weight: 800; color: var(--fantasy-gold); margin-bottom: 6px;">SELECT YOUR SAVED DECK</label>
-                    <select id="pvp-join-deck-select" style="width: 100%; padding: 8px 10px; background: #0c0e15; border: 1px solid #333d5a; border-radius: 6px; color: #fff; font-size: 12px; margin-bottom: 12px;">
+                    <select id="pvp-join-deck-select" onchange="renderPvPDeckPreview('join')" style="width: 100%; padding: 8px 10px; background: #0c0e15; border: 1px solid #333d5a; border-radius: 6px; color: #fff; font-size: 12px; margin-bottom: 12px;">
                         <!-- Populated dynamically -->
                     </select>
+                    <div id="pvp-join-deck-preview" class="pvp-deck-preview-strip"></div>
 
                     <label style="display: block; font-size: 12px; font-weight: 800; color: var(--tech-cyan); margin-bottom: 6px;">ENTER OPPONENT'S ROOM CODE</label>
                     <div style="display: flex; gap: 8px; align-items: center;">
@@ -5250,6 +5701,18 @@
                     </div>
                     <div id="pvp-join-status" style="font-size: 11.5px; color: #aaa; margin-top: 8px;">Enter the 6-character room code given by the match host.</div>
                 </div>
+            </div>
+
+            <!-- DISCORD ONLINE PLAYERS VIEW -->
+            <div id="pvp-discord-section" style="display: none; margin-bottom: 14px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
+                    <span style="font-size:12px; color:#c7d2fe; font-weight:700;">See who is online in Discord and ready to duel!</span>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <button class="btn-blue" onclick="copyDiscordChallengeMessage()" style="padding:5px 10px; font-size:11px; border-color:#00e5ff; color:#00e5ff;">📋 Copy Match Challenge</button>
+                        <a id="pvp-discord-join-link" href="https://discord.com/channels/1042663958114480158" target="_blank" rel="noopener noreferrer" class="btn-purple app-discord-invite-link" style="padding:5px 12px; font-size:11.5px; text-decoration:none; background:#5865F2; border-color:#5865F2; color:#fff;">💬 Open Discord Server →</a>
+                    </div>
+                </div>
+                <div id="pvp-discord-widget-mount" style="border-radius:8px; overflow:hidden; border:1px solid rgba(88,101,242,0.5); background:#0b0d17;"></div>
             </div>
 
             <!-- CONNECTED HANDSHAKE STAGE -->
@@ -7953,6 +8416,385 @@
             }
         ];
 
+        // --- BARRIER COLOR MAPPINGS ---
+        const BARRIER_COLORS = {
+    "Zulu's New Kingdom": "Green",
+    "Mali, Kingdom of Riches": "Green",
+    "Crossroads of Wealth": "Green",
+    "Crossroads of Justice": "Yellow",
+    "LA, City of Dreams": "Yellow",
+    "Crossroad of Deals": "Purple",
+    "Azalea Hall, Gateway to the Unknown": "Purple",
+    "The Sahara, Sands of Life and Death": "Red",
+    "Ancient City of Thebes": "Red",
+    "A Pirates Dream Theater": "Blue",
+    "The Sin Parar": "Blue",
+    "Crossroads of Mystery": "Purple",
+    "Crossroads of Power": "Red",
+    "Crosroads of Power": "Red",
+    "Crossroads of Wisdom": "Blue",
+    "The Wild West Junction": "Yellow"
+};
+
+        // --- STATE VARIABLES ---
+        let mainDeck = [];
+        let reactionDeck = [];
+        let barrierDeck = [];
+        const MAX_REACTION = 10;
+        const MAX_BARRIERS = 5;
+        const MAX_ENERGY = 10;
+
+        let playtestDeck = [];
+        let playtestReactionDeck = [];
+        let unknownCards = []; // Cards sent to The Unknown (discard pile)
+        let playtestBarrierDeck = [];
+        let activeBarrier = null;
+
+        let currentCategoryFilter = 'all';
+        let filterByBarriers = true;
+
+        let selectedElements = new Set();
+        let dragStartOffsets = new Map();
+        let primaryDraggedId = null;
+
+        // --- SVG CARD & TOKEN GENERATOR ---
+        function getCardSvg(card) {
+            const isH = card.isHorizontal || (card.type && card.type.includes('Barrier'));
+            const name = encodeURIComponent(card.name || 'Unknown');
+            const type = encodeURIComponent(card.type || 'Card');
+            const cost = encodeURIComponent('Cost: ' + (card.cost || '-'));
+            const stats = encodeURIComponent('ATK: ' + (card.atk || '-') + ' | DEF: ' + (card.hp || '-'));
+            const color = (card.color || 'Neutral').toUpperCase();
+
+            if (isH) {
+                return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="350" height="250" viewBox="0 0 350 250"><rect width="350" height="250" rx="10" fill="%231a1c26" stroke="%23ffd700" stroke-width="4"/><rect x="15" y="15" width="320" height="32" rx="4" fill="%23282a36"/><text x="175" y="36" fill="%23ffd700" font-size="13" font-weight="bold" text-anchor="middle" font-family="'Friz Quadrata', Georgia, serif">${name}</text><text x="25" y="68" fill="%2300b4ff" font-size="11" font-family="sans-serif">${type}</text><text x="325" y="68" fill="%2327ae60" font-size="11" font-weight="bold" text-anchor="end" font-family="sans-serif">${color}</text><rect x="15" y="80" width="320" height="155" rx="5" fill="%23111217"/><text x="175" y="155" fill="%23666" font-size="14" text-anchor="middle" font-family="sans-serif">BARRIER - ${color}</text></svg>`;
+            }
+
+            return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="250" height="350" viewBox="0 0 250 350"><rect width="250" height="350" rx="10" fill="%231a1c26" stroke="%23ffd700" stroke-width="4"/><rect x="15" y="15" width="220" height="32" rx="4" fill="%23282a36"/><text x="125" y="36" fill="%23ffd700" font-size="12" font-weight="bold" text-anchor="middle" font-family="'Friz Quadrata', Georgia, serif">${name}</text><text x="20" y="66" fill="%2300b4ff" font-size="11" font-family="sans-serif">${type}</text><text x="230" y="66" fill="%234caf50" font-size="11" font-weight="bold" text-anchor="end" font-family="'Quantify', sans-serif">${cost}</text><rect x="15" y="80" width="220" height="195" rx="5" fill="%23111217"/><text x="125" y="180" fill="%23666" font-size="13" text-anchor="middle" font-family="sans-serif">Universe of Legends</text><rect x="15" y="285" width="220" height="48" rx="5" fill="%23282a36"/><text x="125" y="315" fill="%23ff9800" font-size="12" font-weight="bold" text-anchor="middle" font-family="'Quantify', sans-serif">${stats}</text></svg>`;
+        }
+
+        // --- ACTIVE BARRIER COLOR DETECTOR ---
+        function getBarrierColorCounts() {
+            const counts = {};
+            barrierDeck.forEach(b => {
+                const col = (b.color || BARRIER_COLORS[b.name] || '').trim().toLowerCase();
+                if (col) {
+                    counts[col] = (counts[col] || 0) + 1;
+                }
+            });
+            return counts;
+        }
+
+        function getActiveBarrierColors() {
+            return new Set(Object.keys(getBarrierColorCounts()));
+        }
+
+        function isCardAllowedByBarriers(card) {
+            const cType = (card.type || '').toLowerCase();
+            // Barriers are always accessible to choose
+            if (cType.includes('barrier')) return { allowed: true };
+
+            if (!filterByBarriers || barrierDeck.length === 0) return { allowed: true };
+
+            const cColor = (card.color || '').trim().toLowerCase();
+            // Neutral / White / N/A / Colorless cards have no barrier restriction
+            if (!cColor || cColor === 'white' || cColor === 'n/a' || cColor === 'neutral' || cColor === 'colorless' || cColor === '-') {
+                return { allowed: true };
+            }
+
+            const counts = getBarrierColorCounts();
+
+            // Check for double crystal requirement (e.g. "Blue X2")
+            if (cColor.includes('x2')) {
+                const baseColor = cColor.replace('x2', '').trim();
+                const required = 2;
+                const available = counts[baseColor] || 0;
+                if (available < required) {
+                    return {
+                        allowed: false,
+                        reason: `Requires at least ${required} ${baseColor.toUpperCase()} barriers (you have ${available}).`
+                    };
+                }
+                return { allowed: true };
+            }
+
+            // Single crystal requirement
+            const baseColor = cColor.trim();
+            if (!counts[baseColor] || counts[baseColor] < 1) {
+                const allowedStr = Object.keys(counts).map(k => k.toUpperCase()).join(', ');
+                return {
+                    allowed: false,
+                    reason: `Requires a ${baseColor.toUpperCase()} barrier (your chosen barriers are [${allowedStr}]).`
+                };
+            }
+
+            return { allowed: true };
+        }
+
+        // --- INITIALIZATION ---
+        
+        // --- NAVIGATION & START PAGE ROUTING ---
+        
+        
+        // =====================================================================
+        // --- PACK OPENING SIMULATOR ENGINE (7 CARDS / PACK) ---
+        // =====================================================================
+        let currentPackCards = []; // The 7 cards generated for current pack
+        let revealedCardIndices = new Set();
+
+        function goToPackOpening() {
+            if (!currentAccessRole) {
+                alert("Please enter a valid access passcode on the start screen to continue.");
+                showPasscodeGate();
+                return;
+            }
+
+            closeSaveDeckModal();
+            closeBackendModal();
+            closeCardEditorModal();
+
+            document.getElementById('start-view').style.display = 'none';
+            document.getElementById('builder-view').style.display = 'none';
+            document.getElementById('playtest-view').style.display = 'none';
+            document.getElementById('top-nav-bar').style.display = 'none';
+            const htpView = document.getElementById('how-to-play-view');
+            if (htpView) htpView.style.display = 'none';
+            document.getElementById('pack-opening-view').style.display = 'flex';
+
+            resetPackOpening();
+        }
+
+        function resetPackOpening() {
+            currentPackCards = [];
+            revealedCardIndices.clear();
+
+            document.getElementById('booster-pack-stage').style.display = 'flex';
+            document.getElementById('cards-opened-stage').style.display = 'none';
+            document.getElementById('btn-open-another-pack').style.display = 'none';
+            document.getElementById('btn-reveal-all-pack').style.display = 'none';
+            document.getElementById('pack-card-detail-bar').style.display = 'none';
+            for (let i = 0; i < 7; i++) {
+                const s = document.getElementById(`pack-slot-${i}`);
+                if (s) s.innerHTML = '';
+            }
+        }
+
+        function openBoosterPack() {
+            if (catalog.length === 0) {
+                alert("Card catalog is empty!");
+                return;
+            }
+
+            // 1. Select 7 random cards (excluding Barrier cards):
+            // Cards 1-6: Random non-Barrier cards from general pool
+            // Card 7: Guaranteed Rare/Holo card (Legends & Anchors, excluding Barriers)
+            currentPackCards = [];
+            revealedCardIndices.clear();
+
+            const nonBarrierCatalog = catalog.filter(c => {
+                const t = (c.type || '').toLowerCase();
+                const cid = (c.id || '').toLowerCase();
+                return !t.includes('barrier') && !cid.startsWith('barrier');
+            });
+
+            const altCards = nonBarrierCatalog.filter(c =>
+                c.isAlt === true || /-\d+$/.test(c.code || c.id || '') || /\(alt\)/i.test(c.name || '')
+            );
+            const rarePool = altCards.length > 0 ? altCards : nonBarrierCatalog.filter(c => {
+                const t = (c.type || '').toLowerCase();
+                return t.includes('legend') || t.includes('anchor');
+            });
+            const generalPool = nonBarrierCatalog.filter(c => !altCards.some(r => r.id === c.id));
+
+            // Pick first 6 cards from general pool (or non-Barrier catalog if pool small)
+            const sourcePool = generalPool.length >= 6 ? generalPool : nonBarrierCatalog;
+            for (let i = 0; i < 6; i++) {
+                const randomIndex = Math.floor(Math.random() * sourcePool.length);
+                currentPackCards.push(sourcePool[randomIndex]);
+            }
+
+            // Pick 7th card from Rare pool (Legends & Anchors, no Barriers)
+            const targetRarePool = rarePool.length > 0 ? rarePool : nonBarrierCatalog;
+            const rareIndex = Math.floor(Math.random() * targetRarePool.length);
+            currentPackCards.push(targetRarePool[rareIndex]);
+
+            // 2. Transition visual stage: Pack bursts and 7 cards line up face down
+            document.getElementById('booster-pack-stage').style.display = 'none';
+            document.getElementById('cards-opened-stage').style.display = 'flex';
+            document.getElementById('btn-open-another-pack').style.display = 'inline-block';
+            document.getElementById('btn-reveal-all-pack').style.display = 'inline-block';
+
+            renderPackCardsRow();
+            playPackChimeSound(true);
+        }
+
+        function renderPackCardsRow() {
+            // Populate the 7 slots (matching MTG Arena 2-row layout!)
+            // Slot 0: Top Left
+            // Slot 1: Top Right
+            // Slot 2: Bottom Row 1
+            // Slot 3: Bottom Row 2
+            // Slot 4: Bottom Row 3
+            // Slot 5: Bottom Row 4
+            // Slot 6: Bottom Row 5 (Guaranteed RARE with golden aura glow!)
+            
+            for (let i = 0; i < 7; i++) {
+                const slot = document.getElementById(`pack-slot-${i}`);
+                if (!slot) continue;
+                slot.innerHTML = '';
+
+                const card = currentPackCards[i];
+                if (!card) continue;
+
+                const isRareSlot = (i === 6); // 7th card
+
+                const cardContainer = document.createElement('div');
+                cardContainer.className = 'pack-card-container';
+                cardContainer.id = `pack-card-${i}`;
+
+                const inner = document.createElement('div');
+                inner.className = 'pack-card-inner';
+
+                // Face Down (Front) - Regular Card Back
+                const front = document.createElement('div');
+                front.className = 'pack-card-front';
+                const backImg = document.createElement('img');
+                backImg.src = 'Assets/Regular_Card_Back.png';
+                backImg.onerror = () => handleCardBackImgError(backImg);
+                front.appendChild(backImg);
+
+                // Face Up (Back) - Actual Card Artwork
+                const back = document.createElement('div');
+                back.className = 'pack-card-back';
+                const cardImg = document.createElement('img');
+                cardImg.src = card.url;
+                cardImg.onerror = () => handleCardImageError(cardImg, card);
+                back.appendChild(cardImg);
+
+                inner.appendChild(front);
+                inner.appendChild(back);
+                cardContainer.appendChild(inner);
+
+                // Click to flip/reveal
+                cardContainer.onclick = () => revealPackCard(i);
+
+                // Hover to inspect
+                cardContainer.onmouseover = () => {
+                    if (revealedCardIndices.has(i)) {
+                        showPackCardDetail(card);
+                    }
+                };
+
+                if (isRareSlot) {
+                    const rareWrap = document.createElement('div');
+                    rareWrap.className = 'rare-slot-wrapper';
+
+                    const aura = document.createElement('div');
+                    aura.className = 'rare-slot-aura';
+                    rareWrap.appendChild(aura);
+
+                    const tag = document.createElement('div');
+                    tag.className = 'rare-slot-tag';
+                    tag.innerText = '★ RARE SLOT ★';
+                    rareWrap.appendChild(tag);
+
+                    rareWrap.appendChild(cardContainer);
+                    slot.appendChild(rareWrap);
+                } else {
+                    slot.appendChild(cardContainer);
+                }
+            }
+        }
+
+        function revealPackCard(index) {
+            const cardEl = document.getElementById(`pack-card-${index}`);
+            if (!cardEl) return;
+
+            if (!cardEl.classList.contains('is-flipped')) {
+                cardEl.classList.add('is-flipped');
+                revealedCardIndices.add(index);
+                playCardFlipSound(index === 6);
+
+                const card = currentPackCards[index];
+                showPackCardDetail(card);
+
+                // Check if all revealed
+                if (revealedCardIndices.size === currentPackCards.length) {
+                    document.getElementById('btn-reveal-all-pack').style.display = 'none';
+                    const hint = document.getElementById('pack-instruction-hint');
+                    if (hint) hint.innerHTML = '🎉 <b>Pack Complete!</b> Hover over any card to inspect abilities, or click <b>Open Another Pack</b>.';
+                }
+            } else {
+                // If already flipped, show details on click
+                showPackCardDetail(currentPackCards[index]);
+            }
+        }
+
+        function revealAllPackCards() {
+            currentPackCards.forEach((c, idx) => {
+                revealPackCard(idx);
+            });
+            document.getElementById('btn-reveal-all-pack').style.display = 'none';
+        }
+
+        function showPackCardDetail(card) {
+            if (!card) return;
+            const bar = document.getElementById('pack-card-detail-bar');
+            if (!bar) return;
+
+            document.getElementById('pack-detail-name').innerText = card.name;
+            document.getElementById('pack-detail-type').innerText = `${card.type} • Color: ${card.color || 'N/A'}`;
+            
+            const statsText = (card.atk !== '-' && card.hp !== '-') ? `ATK: ${card.atk} | DEF: ${card.hp}` : `Cost: ${card.cost}`;
+            document.getElementById('pack-detail-stats').innerText = statsText;
+            document.getElementById('pack-detail-text').innerText = card.text || 'No abilities.';
+            
+            bar.style.display = 'block';
+        }
+
+        // Web Audio synthesized sound chimes for pack opening immersion (zero external audio files needed!)
+        function playCardFlipSound(isRare = false) {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+
+                osc.type = isRare ? 'triangle' : 'sine';
+                osc.frequency.setValueAtTime(isRare ? 587.33 : 440, ctx.currentTime); // D5 or A4
+                if (isRare) {
+                    osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.25); // Sweep to A5
+                } else {
+                    osc.frequency.exponentialRampToValueAtTime(554.37, ctx.currentTime + 0.15); // Sweep to C#5
+                }
+
+                gain.gain.setValueAtTime(0.2, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + (isRare ? 0.35 : 0.2));
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + (isRare ? 0.35 : 0.2));
+            } catch(e) {}
+        }
+
+        function playPackChimeSound() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.08);
+                    gain.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.08);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + i * 0.08 + 0.25);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime + i * 0.08);
+                    osc.stop(ctx.currentTime + i * 0.08 + 0.25);
+                });
+            } catch(e) {}
+        }
+
+
         // =====================================================================
         // --- PASSCODE GATE ENGINE (ADMIN VS GENERIC PLAYER) ---
         // =====================================================================
@@ -8485,60 +9327,63 @@
             hostSelect.innerHTML = '';
             joinSelect.innerHTML = '';
 
-            const keys = Object.keys(savedDecksMap);
-            if (keys.length === 0) {
-                const opt = document.createElement('option');
-                opt.value = 'default';
-                opt.text = 'Starter Deck - Fractures in Time (40M / 10R / 5B)';
-                hostSelect.appendChild(opt);
-                const opt2 = document.createElement('option');
-                opt2.value = opt.value;
-                opt2.text = opt.text;
-                joinSelect.appendChild(opt2);
-                return;
-            }
-
-            keys.forEach(k => {
+            const keys = Object.keys(savedDecksMap || {});
+            const addGroup = (sel, label, items) => {
+                if (!items.length) return;
+                const grp = document.createElement('optgroup');
+                grp.label = label;
+                items.forEach(({ value, text }) => {
+                    const opt = document.createElement('option');
+                    opt.value = value;
+                    opt.text = text;
+                    grp.appendChild(opt);
+                });
+                sel.appendChild(grp);
+            };
+            const yourItems = keys.map(k => {
                 const d = savedDecksMap[k];
-                const opt = document.createElement('option');
-                opt.value = k;
-                opt.text = `${d.deckName} (${d.mainCount}M / ${d.reactionCount}R / 5B)`;
-                hostSelect.appendChild(opt);
-                const opt2 = document.createElement('option');
-                opt2.value = opt.value;
-                opt2.text = opt.text;
-                joinSelect.appendChild(opt2);
+                return { value: k, text: `${d.deckName} (${d.mainCount || 0}M / ${d.reactionCount || 0}R / 5B)` };
             });
+            const preconItems = [
+                { value: 'default', text: 'Precon: Fractures in Time Starter (40M / 10R / 5B)' },
+                { value: 'precon_tech', text: 'Precon: Tech Vanguard (Aggro)' },
+                { value: 'precon_magic', text: 'Precon: Arcane Flow (Control)' }
+            ];
+            [hostSelect, joinSelect].forEach(sel => {
+                addGroup(sel, 'Your Saved Decks', yourItems);
+                addGroup(sel, 'Preconstructed Decks', preconItems);
+            });
+            renderPvPDeckPreview('host');
+            renderPvPDeckPreview('join');
         }
 
         function switchPvPTab(tab) {
             const hostSec = document.getElementById('pvp-host-section');
             const joinSec = document.getElementById('pvp-join-section');
-            const hostTab = document.getElementById('pvp-tab-host');
-            const joinTab = document.getElementById('pvp-tab-join');
-            const handshakeSec = document.getElementById('pvp-handshake-section');
+            const discSec = document.getElementById('pvp-discord-section');
+            const tabHost = document.getElementById('pvp-tab-host');
+            const tabJoin = document.getElementById('pvp-tab-join');
+            const tabDisc = document.getElementById('pvp-tab-discord');
 
-            if (handshakeSec) handshakeSec.style.display = 'none';
+            if (hostSec) hostSec.style.display = (tab === 'host') ? 'block' : 'none';
+            if (joinSec) joinSec.style.display = (tab === 'join') ? 'block' : 'none';
+            if (discSec) discSec.style.display = (tab === 'discord') ? 'block' : 'none';
 
-            if (tab === 'host') {
-                if (hostSec) hostSec.style.display = 'block';
-                if (joinSec) joinSec.style.display = 'none';
-                if (hostTab) { hostTab.className = 'btn-blue'; hostTab.style.background = ''; hostTab.style.border = ''; }
-                if (joinTab) { joinTab.className = 'btn-purple'; joinTab.style.background = '#232533'; joinTab.style.border = '1px solid #444'; }
-            } else {
-                if (hostSec) hostSec.style.display = 'none';
-                if (joinSec) joinSec.style.display = 'block';
-                if (joinTab) { joinTab.className = 'btn-blue'; joinTab.style.background = ''; joinTab.style.border = ''; }
-                if (hostTab) { hostTab.className = 'btn-purple'; hostTab.style.background = '#232533'; hostTab.style.border = '1px solid #444'; }
+            if (tabHost) {
+                tabHost.style.background = (tab === 'host') ? '' : '#232533';
+                tabHost.style.borderColor = (tab === 'host') ? '' : '#444';
             }
-        }
-
-        function getSelectedPvPDeckName(isHost = true) {
-            const selId = isHost ? 'pvp-host-deck-select' : 'pvp-join-deck-select';
-            const sel = document.getElementById(selId);
-            if (!sel || !sel.value) return 'Starter Deck - Fractures in Time';
-            const k = sel.value;
-            return (savedDecksMap[k] && savedDecksMap[k].deckName) || 'Starter Deck - Fractures in Time';
+            if (tabJoin) {
+                tabJoin.style.background = (tab === 'join') ? '' : '#232533';
+                tabJoin.style.borderColor = (tab === 'join') ? '' : '#444';
+            }
+            if (tabDisc) {
+                tabDisc.style.background = (tab === 'discord') ? '#5865F2' : 'rgba(88,101,242,0.2)';
+                tabDisc.style.borderColor = '#5865F2';
+            }
+            if (tab === 'discord') {
+                mountDiscordIframe('pvp-discord-widget-mount', 380);
+            }
         }
 
         function generatePvPRoomCode() {
@@ -9061,15 +9906,40 @@ Ensure that:
                 launchPvPArenaLocal();
             } else if (data.type === 'TURN_CHANGE') {
                 pvpIsMyTurn = !pvpIsMyTurn;
+                if (typeof data.turnNumber === 'number') {
+                    uoflTurnNumber = data.turnNumber;
+                } else {
+                    uoflTurnNumber++;
+                }
+                resetTurnClock();
                 updatePvPTurnDisplay();
-                logAction(pvpIsMyTurn ? "⚔️ Opponent passed turn! It is now YOUR TURN!" : "Opponent took the turn.");
+                showTurnTransitionBanner(pvpIsMyTurn ? 'myturn' : 'oppturn', pvpIsMyTurn ? `YOUR TURN (T${uoflTurnNumber})` : `OPPONENT TURN (T${uoflTurnNumber})`);
+                logAction(pvpIsMyTurn ? `⚔️ Turn ${uoflTurnNumber}: Opponent passed turn! It is now YOUR TURN!` : `⏳ Turn ${uoflTurnNumber}: Opponent took the turn.`);
+                saveActiveMatchSnapshot();
+            } else if (data.type === 'REQUEST_BOARD_SYNC') {
+                sendPvPBoardSync();
+                logAction("🔄 [PvP Sync]: Opponent requested a full board sync — state sent.");
+            } else if (data.type === 'TOP_CARD_VIS_CHANGED') {
+                logAction(data.visible
+                    ? `👁️ [Deck Visibility]: Opponent revealed their top card (${data.cardName || 'Card'}).`
+                    : `🙈 [Deck Visibility]: Opponent hid their top card.`);
+            } else if (data.type === 'HIDDEN_CARD_TAKEN') {
+                logAction("🎁 [Hidden Card]: Opponent took the top card of their deck hidden.");
             } else if (data.type === 'SURRENDER') {
                 alert(`${pvpRemotePlayer.name} has conceded the duel! You win!`);
                 exitPvPArena();
             } else if (data.type === 'BOARD_STATE_SYNC') {
-                if (typeof data.barriers === 'number') pvpOpponentBarriers = data.barriers;
-                if (typeof data.energy === 'number') pvpOpponentEnergy = data.energy;
-                if (typeof data.handCount === 'number') pvpOpponentHandCount = data.handCount;
+                // Explicit absolute values prevent drift / desync
+                if (typeof data.barriers === 'number') pvpOpponentBarriers = Math.max(0, data.barriers);
+                if (typeof data.energy === 'number') pvpOpponentEnergy = Math.max(0, data.energy);
+                if (typeof data.handCount === 'number') pvpOpponentHandCount = Math.max(0, data.handCount);
+                if (typeof data.turnNumber === 'number' && data.turnNumber >= 1) {
+                    uoflTurnNumber = Math.max(uoflTurnNumber, data.turnNumber);
+                    updateTurnClockUI();
+                }
+                if (data.isForceSync) {
+                    logAction(`🔄 [Board Synced]: Verified absolute state (Opp Barriers: ${pvpOpponentBarriers}, Energy: ${pvpOpponentEnergy}, Hand: ${pvpOpponentHandCount}, Deck: ${data.deckCount ?? '?'}).`);
+                }
                 if (data.field) {
                     for (let i = 1; i <= 4; i++) {
                         const targetBox = document.getElementById(`opp-cards-zone-${i}`);
@@ -11038,7 +11908,7 @@ Ensure that:
 
         function logAction(description, undoFn = null) {
             const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-            actionHistory.push({ description, undoFn, time: timeStr });
+            actionHistory.push({ description, undoFn, time: timeStr, turn: (typeof uoflTurnNumber === "number" ? uoflTurnNumber : 1) });
 
             // Update UI list
             renderActionLog();
@@ -11059,11 +11929,29 @@ Ensure that:
             }
 
             logList.innerHTML = '';
+            const limit = (typeof playerSettings !== 'undefined' && playerSettings.actionLogLimit) ? playerSettings.actionLogLimit : 50;
+            const startIdx = Math.max(0, actionHistory.length - limit);
+            let lastTurnRendered = null;
             // Display latest actions on top
-            for (let i = actionHistory.length - 1; i >= 0; i--) {
+            for (let i = actionHistory.length - 1; i >= startIdx; i--) {
                 const action = actionHistory[i];
+                const t = action.turn || null;
+                if (t && t !== lastTurnRendered) {
+                    const divEl = document.createElement('div');
+                    divEl.className = 'log-turn-divider';
+                    divEl.innerText = `Turn ${t}`;
+                    logList.appendChild(divEl);
+                    lastTurnRendered = t;
+                }
                 const entry = document.createElement('div');
-                entry.className = 'log-entry';
+                const desc = String(action.description || '');
+                let cat = '';
+                if (/Turn|pass|began your turn/i.test(desc)) cat = 'log-cat-turn';
+                else if (/Attack|strike|struck|Flow|Combat|defeat/i.test(desc)) cat = 'log-cat-combat';
+                else if (/Reveal|Deck|Shuffl|Manage|Drew|Draw/i.test(desc)) cat = 'log-cat-deck';
+                else if (/Sync|Reconnect|Snapshot|PvP/i.test(desc)) cat = 'log-cat-sync';
+                else if (/Guard|Barrier|Side-Rift/i.test(desc)) cat = 'log-cat-guard';
+                entry.className = `log-entry ${cat}`.trim();
                 entry.innerHTML = `<div class="log-entry-time">${action.time}</div><div>${action.description}</div>`;
                 logList.appendChild(entry);
             }
@@ -13243,7 +14131,7 @@ function spawnToken(tokenKey = 'shield') {
                     // Subordinate cards stack underneath with a compact 22px vertical offset.
                     if (index >= 3) return;
                     element.style.left = (zoneCenterX - cardWidth / 2) + 'px';
-                    element.style.top = (zoneTop + 6 + (index * 22)) + 'px';
+                    element.style.top = (zoneTop + 4 + (index * 26)) + 'px';
                     element.style.zIndex = (index === 0 ? 38 : 30 - index);
                 }
                 else if (zone.classList.contains('snap-fan')) {
@@ -14886,17 +15774,21 @@ function spawnToken(tokenKey = 'shield') {
             }
 
             pvpIsMyTurn = !pvpIsMyTurn;
+            uoflTurnNumber++;
+            resetTurnClock();
             readyAllCards();
             updatePvPTurnDisplay();
+            showTurnTransitionBanner(pvpIsMyTurn ? 'myturn' : 'oppturn', pvpIsMyTurn ? `YOUR TURN (T${uoflTurnNumber})` : `OPPONENT TURN (T${uoflTurnNumber})`);
 
             if (pvpConnection && pvpConnection.open) {
                 sendPvPPacket({
                     type: 'TURN_CHANGE',
-                    turnPlayer: pvpIsMyTurn ? 'guest' : 'host'
+                    turnPlayer: pvpIsMyTurn ? 'guest' : 'host',
+                    turnNumber: uoflTurnNumber
                 });
             }
-
-            logAction(pvpIsMyTurn ? "You began your turn!" : "You passed turn to opponent.");
+            saveActiveMatchSnapshot();
+            logAction(pvpIsMyTurn ? `⚔️ Turn ${uoflTurnNumber}: You began your turn!` : `⏳ Turn ${uoflTurnNumber}: You passed turn to opponent.`);
         }
 
         function exitPvPArena() {
@@ -14941,13 +15833,20 @@ function spawnToken(tokenKey = 'shield') {
 
             const handCount = (document.getElementById('hand') ? document.getElementById('hand').children.length : 0);
 
-            sendPvPPacket({
+            const packet = {
                 type: 'BOARD_STATE_SYNC',
                 barriers: playtestBarrierDeck.length + (activeBarrier ? 1 : 0),
                 energy: playtestEnergyCount,
                 handCount: handCount,
+                deckCount: (typeof playtestDeck !== 'undefined' && Array.isArray(playtestDeck)) ? playtestDeck.length : 0,
+                unknownCount: (typeof playtestUnknownPile !== 'undefined' && Array.isArray(playtestUnknownPile)) ? playtestUnknownPile.length : 0,
+                turnNumber: uoflTurnNumber,
+                isForceSync: Boolean(window._nextSyncIsForced),
                 field: fieldState
-            });
+            };
+            window._nextSyncIsForced = false;
+            sendPvPPacket(packet);
+            saveActiveMatchSnapshot();
         }
 
         function broadcastLocalCardAction(actionType, cardData, zoneId) {
@@ -15718,9 +16617,55 @@ function spawnToken(tokenKey = 'shield') {
         // Initialize Supabase session listener when DOM is ready
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', initSupabaseClient);
+
         } else {
             initSupabaseClient();
         }
+
+        const APP_DISCORD_SERVER_ID = "1042663958114480158";
+        const APP_DISCORD_WIDGET_JSON = "https://discord.com/api/guilds/1042663958114480158/widget.json";
+        let appDiscordInviteUrl = "https://discord.com/channels/1042663958114480158";
+
+        function mountDiscordIframe(containerId, height = 430) {
+            const box = document.getElementById(containerId);
+            if (!box || box.dataset.mounted === '1') return;
+            box.dataset.mounted = '1';
+            box.innerHTML = `<iframe src="https://discord.com/widget?id=${APP_DISCORD_SERVER_ID}&theme=dark" width="100%" height="${height}" allowtransparency="true" frameborder="0" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"></iframe>`;
+        }
+
+        function openDiscordWidgetModal() {
+            mountDiscordIframe('app-discord-widget-mount', 430);
+            refreshAppDiscordPresence();
+            const modal = document.getElementById('discord-widget-modal');
+            if (modal) modal.className = 'modal-visible';
+        }
+
+        function closeDiscordWidgetModal() {
+            const modal = document.getElementById('discord-widget-modal');
+            if (modal) modal.className = 'modal-hidden';
+        }
+
+        async function refreshAppDiscordPresence() {
+            try {
+                const resp = await fetch(APP_DISCORD_WIDGET_JSON);
+                if (!resp.ok) return;
+                const data = await resp.json();
+                if (data.instant_invite) {
+                    appDiscordInviteUrl = data.instant_invite;
+                    document.querySelectorAll('.app-discord-invite-link').forEach(a => {
+                        a.href = data.instant_invite;
+                    });
+                }
+                if (typeof data.presence_count === 'number') {
+                    document.querySelectorAll('.app-discord-count').forEach(el => {
+                        el.innerText = `(${data.presence_count})`;
+                    });
+                    const sub = document.getElementById('discord-modal-online-sub');
+                    if (sub) sub.innerText = `🟢 ${data.presence_count} D-Rangers online now in Discord`;
+                }
+            } catch (e) {}
+        }
+        document.addEventListener('DOMContentLoaded', refreshAppDiscordPresence);
 
 
         // =====================================================================
@@ -16790,5 +17735,506 @@ function spawnToken(tokenKey = 'shield') {
         }
 
 </script>
+
+    <!-- ================= DISCORD COMMUNITY & ONLINE PLAYERS MODAL ================= -->
+    <div id="discord-widget-modal" class="modal-hidden" onclick="if(event.target===this) closeDiscordWidgetModal()">
+        <div class="modal-content" style="max-width: 460px; width: 92vw; border-color: #5865F2; box-shadow: 0 0 36px rgba(88, 101, 242, 0.38); background: #0f1322;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2a2f4a; padding-bottom: 10px; margin-bottom: 12px;">
+                <div>
+                    <div style="font-size: 16px; font-weight: 900; color: #c7d2fe;">💬 Universe of Legends Discord</div>
+                    <div id="discord-modal-online-sub" style="font-size: 11.5px; color: #4ade80; font-weight: 700;">Check who is online and available to play</div>
+                </div>
+                <button class="btn-red" onclick="closeDiscordWidgetModal()" style="padding: 4px 10px; font-size: 12px;">✕ Close</button>
+            </div>
+            <div id="app-discord-widget-mount" style="border-radius: 8px; overflow: hidden; border: 1px solid rgba(88, 101, 242, 0.45); background: #090c16; margin-bottom: 12px;"></div>
+            <div style="display: flex; gap: 8px; justify-content: space-between; align-items: center;">
+                <button class="btn-blue" onclick="if(typeof openPvPLobbyModal==='function'){closeDiscordWidgetModal(); openPvPLobbyModal();}" style="flex: 1; padding: 8px 12px; font-size: 12px; font-weight: 800;">⚔️ Open PvP Lobby</button>
+                <a href="https://discord.com/channels/1042663958114480158" target="_blank" rel="noopener noreferrer" class="btn-purple app-discord-invite-link" style="flex: 1; text-align: center; text-decoration: none; padding: 8px 12px; font-size: 12px; font-weight: 800; background: #5865F2; border-color: #5865F2; color: #fff;">💬 Join Discord →</a>
+            </div>
+        </div>
+    </div>
+
+
+    <script id="uofl-v5-alpha-upgrade-js">
+        /* =====================================================================
+         * UNIVERSE OF LEGENDS — ALPHA CLASH & POLISH UPGRADES
+         * (Manage Top Cards, Hand Drag-Reorder, Turn Clock/Banner, Force Sync,
+         *  Reconnect Snapshot, Precon Preview, Side-Rift, Stream HUD, Discord)
+         * ===================================================================== */
+        let uoflTurnNumber = 1;
+        let uoflTurnSeconds = 0;
+        let uoflTurnTimerHandle = null;
+        let uoflTopCardVisible = false;
+        let uoflManagedTopCards = [];
+        let uoflSideRiftPool = [];
+        let uoflHandDragEl = null;
+
+        // ---------- TURN CLOCK & BANNER ----------
+        function startTurnClockLoop() {
+            if (uoflTurnTimerHandle) return;
+            uoflTurnTimerHandle = setInterval(() => {
+                const pv = document.getElementById('playtest-view');
+                if (pv && pv.style.display !== 'none') {
+                    uoflTurnSeconds++;
+                    updateTurnClockUI();
+                }
+            }, 1000);
+        }
+
+        function resetTurnClock() {
+            uoflTurnSeconds = 0;
+            updateTurnClockUI();
+        }
+
+        function updateTurnClockUI() {
+            const numEl = document.getElementById('turn-number-label');
+            const timerEl = document.getElementById('turn-timer-label');
+            if (numEl) numEl.innerText = `T${uoflTurnNumber}`;
+            if (timerEl) {
+                const m = String(Math.floor(uoflTurnSeconds / 60)).padStart(2, '0');
+                const s = String(uoflTurnSeconds % 60).padStart(2, '0');
+                timerEl.innerText = `${m}:${s}`;
+            }
+        }
+
+        function showTurnTransitionBanner(mode, text) {
+            const b = document.getElementById('turn-transition-banner');
+            if (!b) return;
+            b.className = `banner-show banner-${mode}`;
+            b.innerText = text;
+            clearTimeout(window._uoflBannerTimeout);
+            window._uoflBannerTimeout = setTimeout(() => {
+                b.classList.remove('banner-show');
+            }, 1800);
+        }
+
+        function advanceLocalTurn() {
+            if (typeof isOnlinePvPActive !== 'undefined' && isOnlinePvPActive) {
+                passPvPTurn();
+                return;
+            }
+            uoflTurnNumber++;
+            resetTurnClock();
+            if (typeof readyAllCards === 'function') readyAllCards();
+            showTurnTransitionBanner('solo', `TURN ${uoflTurnNumber}`);
+            if (typeof logAction === 'function') logAction(`▶ Turn ${uoflTurnNumber} started (all cards readied).`);
+        }
+
+        // ---------- TOP CARD VISIBILITY / DRAW X / GIVE HIDDEN ----------
+        function updateDeckTopPreviewBadge() {
+            const badge = document.getElementById('deck-top-preview-badge');
+            const btn = document.getElementById('toggle-top-vis-btn');
+            if (btn) {
+                btn.innerHTML = uoflTopCardVisible
+                    ? '<span>🙈 Toggle Top Card Visibility (ON)</span>'
+                    : '<span>👁️ Toggle Top Card Visibility (Off)</span>';
+            }
+            if (!badge) return;
+            if (!uoflTopCardVisible || typeof playtestDeck === 'undefined' || playtestDeck.length === 0) {
+                badge.style.display = 'none';
+                badge.innerText = '';
+                return;
+            }
+            const top = playtestDeck[playtestDeck.length - 1];
+            badge.style.display = 'block';
+            badge.innerText = `👁 ${top.name || 'Card'}`;
+            badge.title = `Top card: ${top.name || 'Card'}`;
+        }
+
+        function toggleTopCardVisibility() {
+            uoflTopCardVisible = !uoflTopCardVisible;
+            updateDeckTopPreviewBadge();
+            const top = (typeof playtestDeck !== 'undefined' && playtestDeck.length > 0) ? playtestDeck[playtestDeck.length - 1] : null;
+            if (typeof logAction === 'function') {
+                logAction(uoflTopCardVisible
+                    ? `👁️ [Deck Visibility]: Top card is now face-up${top ? ` (${top.name})` : ''}.`
+                    : `🙈 [Deck Visibility]: Top card is now hidden.`);
+            }
+            if (typeof pvpConnection !== 'undefined' && pvpConnection && pvpConnection.open) {
+                sendPvPPacket({ type: 'TOP_CARD_VIS_CHANGED', visible: uoflTopCardVisible, cardName: top ? top.name : '' });
+            }
+        }
+
+        function drawXCardsFromDeck() {
+            if (typeof closeDeckContextModal === 'function') closeDeckContextModal();
+            const inp = document.getElementById('deck-draw-x-input');
+            const count = Math.max(1, Math.min(10, parseInt((inp && inp.value) || '2', 10) || 2));
+            let drawn = 0;
+            for (let i = 0; i < count; i++) {
+                if (typeof playtestDeck === 'undefined' || playtestDeck.length === 0) break;
+                if (typeof drawCard === 'function') { drawCard(); drawn++; }
+            }
+            updateDeckTopPreviewBadge();
+            if (typeof logAction === 'function') logAction(`✋ Drew ${drawn} card(s) from top of Main Deck.`);
+        }
+
+        function giveTopCardHidden() {
+            if (typeof closeDeckContextModal === 'function') closeDeckContextModal();
+            if (typeof playtestDeck === 'undefined' || playtestDeck.length === 0) {
+                alert('Main Universe Deck is empty!');
+                return;
+            }
+            if (typeof drawCard === 'function') drawCard();
+            updateDeckTopPreviewBadge();
+            if (typeof logAction === 'function') logAction('🎁 Took top card of deck face-down (hidden).');
+            if (typeof pvpConnection !== 'undefined' && pvpConnection && pvpConnection.open) {
+                sendPvPPacket({ type: 'HIDDEN_CARD_TAKEN' });
+            }
+        }
+
+        // ---------- MANAGE TOP CARDS MODAL ----------
+        function openManageTopDeckModal() {
+            if (typeof closeDeckContextModal === 'function') closeDeckContextModal();
+            if (typeof playtestDeck === 'undefined' || playtestDeck.length === 0) {
+                alert('Main Universe Deck is empty!');
+                return;
+            }
+            const inp = document.getElementById('deck-manage-count-input');
+            const requested = Math.max(1, Math.min(10, parseInt((inp && inp.value) || '4', 10) || 4));
+            const n = Math.min(requested, playtestDeck.length);
+            // Pop top N cards into staging array (index 0 = very top)
+            uoflManagedTopCards = [];
+            for (let i = 0; i < n; i++) {
+                uoflManagedTopCards.push(playtestDeck.pop());
+            }
+            const title = document.getElementById('manage-top-deck-title');
+            if (title) title.innerText = `🃏 Look & Manage Top ${uoflManagedTopCards.length} Card(s)`;
+            renderManageTopDeckModal();
+            const modal = document.getElementById('manage-top-deck-modal');
+            if (modal) modal.className = 'modal-visible';
+            if (typeof logAction === 'function') logAction(`🃏 Opened Manage Top ${n} Cards.`);
+        }
+
+        function renderManageTopDeckModal() {
+            const row = document.getElementById('manage-top-deck-row');
+            if (!row) return;
+            if (uoflManagedTopCards.length === 0) {
+                row.innerHTML = '<div style="color:#94a3b8; font-size:12px; padding:24px;">All cards placed! Click Close or Save Order.</div>';
+                return;
+            }
+            row.innerHTML = '';
+            uoflManagedTopCards.forEach((card, idx) => {
+                const box = document.createElement('div');
+                box.style.cssText = 'display:flex; flex-direction:column; align-items:center; gap:6px; background:rgba(16,22,38,0.95); border:1.5px solid ' + (idx === 0 ? '#ffd700' : '#334155') + '; border-radius:8px; padding:10px; width:148px;';
+                const safeName = String(card.name || 'Card').replace(/"/g, '&quot;');
+                box.innerHTML = `
+                    <div style="font-size:10px; font-weight:900; color:${idx === 0 ? '#ffd700' : '#94a3b8'};">${idx === 0 ? '★ TOP (#1)' : 'Position #' + (idx + 1)}</div>
+                    <img src="${card.url || 'Assets/Regular_Card_Back.png'}" style="width:118px; height:164px; object-fit:cover; border-radius:6px;" onerror="this.src='Assets/Regular_Card_Back.png'">
+                    <div style="font-size:11px; font-weight:700; color:#e2e8f0; text-align:center; width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${safeName}">${safeName}</div>
+                    <div style="display:flex; gap:6px; width:100%;">
+                        <button class="btn-blue" onclick="moveManagedTopCard(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} style="flex:1; padding:3px; font-size:11px;">←</button>
+                        <button class="btn-blue" onclick="moveManagedTopCard(${idx}, 1)" ${idx === uoflManagedTopCards.length - 1 ? 'disabled' : ''} style="flex:1; padding:3px; font-size:11px;">→</button>
+                    </div>
+                    <button class="btn-green" onclick="sendManagedCardTo(${idx}, 'hand')" style="width:100%; padding:3px 6px; font-size:10px;">🖐 To Hand</button>
+                    <button class="btn-purple" onclick="sendManagedCardTo(${idx}, 'bottom')" style="width:100%; padding:3px 6px; font-size:10px;">⬇ Bottom of Deck</button>
+                    <button class="btn-red" onclick="sendManagedCardTo(${idx}, 'discard')" style="width:100%; padding:3px 6px; font-size:10px;">⚰️ Discard</button>
+                `;
+                row.appendChild(box);
+            });
+        }
+
+        function moveManagedTopCard(idx, delta) {
+            const target = idx + delta;
+            if (target < 0 || target >= uoflManagedTopCards.length) return;
+            const tmp = uoflManagedTopCards[idx];
+            uoflManagedTopCards[idx] = uoflManagedTopCards[target];
+            uoflManagedTopCards[target] = tmp;
+            renderManageTopDeckModal();
+        }
+
+        function sendManagedCardTo(idx, dest) {
+            const [card] = uoflManagedTopCards.splice(idx, 1);
+            if (!card) return;
+            if (dest === 'bottom') {
+                playtestDeck.unshift(card);
+                if (typeof logAction === 'function') logAction(`⬇ Put "${card.name}" on bottom of Main Deck.`);
+            } else if (dest === 'discard') {
+                if (typeof playtestUnknownPile !== 'undefined') playtestUnknownPile.push(card);
+                if (typeof updateUnknownCounter === 'function') updateUnknownCounter();
+                if (typeof logAction === 'function') logAction(`⚰️ Sent "${card.name}" from top of deck to The Unknown.`);
+            } else if (dest === 'hand') {
+                if (typeof createCardElement === 'function') {
+                    const el = createCardElement(card);
+                    const hand = document.getElementById('hand');
+                    if (hand && el) hand.appendChild(el);
+                } else {
+                    playtestDeck.push(card);
+                    if (typeof drawCard === 'function') drawCard();
+                }
+                if (typeof logAction === 'function') logAction(`🖐 Added "${card.name}" from top of deck to Hand.`);
+            }
+            if (typeof updateDeckCounter === 'function') updateDeckCounter();
+            renderManageTopDeckModal();
+        }
+
+        function saveManagedTopDeckOrder() {
+            // Put index 0 back as the very top (end of playtestDeck array)
+            for (let i = uoflManagedTopCards.length - 1; i >= 0; i--) {
+                playtestDeck.push(uoflManagedTopCards[i]);
+            }
+            const count = uoflManagedTopCards.length;
+            uoflManagedTopCards = [];
+            const modal = document.getElementById('manage-top-deck-modal');
+            if (modal) modal.className = 'modal-hidden';
+            if (typeof updateDeckCounter === 'function') updateDeckCounter();
+            updateDeckTopPreviewBadge();
+            if (typeof logAction === 'function') logAction(`✓ Reordered top ${count} card(s) of Main Deck.`);
+        }
+
+        function closeManageTopDeckModal() {
+            if (uoflManagedTopCards.length > 0) saveManagedTopDeckOrder();
+            const modal = document.getElementById('manage-top-deck-modal');
+            if (modal) modal.className = 'modal-hidden';
+        }
+
+        // ---------- DRAG-TO-REORDER HAND ----------
+        function bindHandReorderHandlers(el) {
+            if (!el || el.dataset.handReorderBound === '1') return;
+            el.dataset.handReorderBound = '1';
+            el.setAttribute('draggable', 'true');
+            el.addEventListener('dragstart', (ev) => {
+                if (el.parentElement && el.parentElement.id === 'hand') {
+                    uoflHandDragEl = el;
+                    el.classList.add('hand-dragging');
+                    try { ev.dataTransfer.setData('text/plain', el.id || 'hand-card'); } catch (e) {}
+                }
+            });
+            el.addEventListener('dragend', () => {
+                el.classList.remove('hand-dragging');
+                document.querySelectorAll('#hand .hand-drag-over-left, #hand .hand-drag-over-right').forEach(n => {
+                    n.classList.remove('hand-drag-over-left', 'hand-drag-over-right');
+                });
+                uoflHandDragEl = null;
+            });
+            el.addEventListener('dragover', (ev) => {
+                if (!uoflHandDragEl || uoflHandDragEl === el || !el.parentElement || el.parentElement.id !== 'hand') return;
+                ev.preventDefault();
+                const rect = el.getBoundingClientRect();
+                const isLeft = ev.clientX < rect.left + rect.width / 2;
+                el.classList.toggle('hand-drag-over-left', isLeft);
+                el.classList.toggle('hand-drag-over-right', !isLeft);
+            });
+            el.addEventListener('dragleave', () => {
+                el.classList.remove('hand-drag-over-left', 'hand-drag-over-right');
+            });
+            el.addEventListener('drop', (ev) => {
+                if (!uoflHandDragEl || uoflHandDragEl === el || !el.parentElement || el.parentElement.id !== 'hand') return;
+                ev.preventDefault();
+                ev.stopPropagation();
+                const rect = el.getBoundingClientRect();
+                const isLeft = ev.clientX < rect.left + rect.width / 2;
+                el.classList.remove('hand-drag-over-left', 'hand-drag-over-right');
+                if (isLeft) el.parentElement.insertBefore(uoflHandDragEl, el);
+                else el.parentElement.insertBefore(uoflHandDragEl, el.nextSibling);
+                uoflHandDragEl = null;
+            });
+        }
+
+        function initHandReorderObserver() {
+            const hand = document.getElementById('hand');
+            if (!hand) return;
+            Array.from(hand.children).forEach(bindHandReorderHandlers);
+            const obs = new MutationObserver(() => {
+                Array.from(hand.children).forEach(bindHandReorderHandlers);
+            });
+            obs.observe(hand, { childList: true });
+        }
+
+        // ---------- PVP FORCE SYNC & RECONNECT SNAPSHOT ----------
+        function forcePvPBoardSync() {
+            if (typeof isOnlinePvPActive === 'undefined' || !isOnlinePvPActive) {
+                alert('Start an online PvP match first to sync with an opponent.');
+                return;
+            }
+            window._nextSyncIsForced = true;
+            if (typeof sendPvPBoardSync === 'function') sendPvPBoardSync();
+            if (typeof pvpConnection !== 'undefined' && pvpConnection && pvpConnection.open) {
+                sendPvPPacket({ type: 'REQUEST_BOARD_SYNC' });
+            }
+            if (typeof logAction === 'function') logAction('🔄 [Force Sync]: Sent full board state & requested opponent sync.');
+        }
+
+        function saveActiveMatchSnapshot() {
+            try {
+                const snap = {
+                    ts: Date.now(),
+                    roomCode: typeof currentPvPRoomCode !== 'undefined' ? currentPvPRoomCode : '',
+                    role: typeof currentPvPRole !== 'undefined' ? currentPvPRole : '',
+                    turnNumber: uoflTurnNumber,
+                    isMyTurn: typeof pvpIsMyTurn !== 'undefined' ? pvpIsMyTurn : true,
+                    energy: typeof playtestEnergyCount !== 'undefined' ? playtestEnergyCount : 0,
+                    barriers: (typeof playtestBarrierDeck !== 'undefined' ? playtestBarrierDeck.length : 0) + (typeof activeBarrier !== 'undefined' && activeBarrier ? 1 : 0),
+                    oppBarriers: typeof pvpOpponentBarriers !== 'undefined' ? pvpOpponentBarriers : 5,
+                    oppEnergy: typeof pvpOpponentEnergy !== 'undefined' ? pvpOpponentEnergy : 0,
+                    oppHand: typeof pvpOpponentHandCount !== 'undefined' ? pvpOpponentHandCount : 0
+                };
+                sessionStorage.setItem('uofl_active_match_snapshot', JSON.stringify(snap));
+            } catch (e) {}
+        }
+
+        function restoreLastMatchSnapshot() {
+            try {
+                const raw = sessionStorage.getItem('uofl_active_match_snapshot');
+                if (!raw) { alert('No match snapshot found for this session.'); return; }
+                const snap = JSON.parse(raw);
+                uoflTurnNumber = snap.turnNumber || 1;
+                if (typeof pvpOpponentBarriers !== 'undefined') pvpOpponentBarriers = snap.oppBarriers;
+                if (typeof pvpOpponentEnergy !== 'undefined') pvpOpponentEnergy = snap.oppEnergy;
+                if (typeof pvpOpponentHandCount !== 'undefined') pvpOpponentHandCount = snap.oppHand;
+                updateTurnClockUI();
+                if (typeof renderOpponentBoardView === 'function') renderOpponentBoardView();
+                if (typeof logAction === 'function') logAction(`💾 [Snapshot Restored]: Restored Turn ${uoflTurnNumber} state.`);
+                const b = document.getElementById('pvp-reconnect-banner');
+                if (b) b.style.display = 'none';
+            } catch (e) {
+                alert('Unable to restore snapshot.');
+            }
+        }
+
+        function attemptPvPReconnect() {
+            if (typeof currentPvPRoomCode !== 'undefined' && currentPvPRoomCode && typeof currentPvPRole !== 'undefined') {
+                if (currentPvPRole === 'host' && typeof initPvPPeerHost === 'function') {
+                    initPvPPeerHost(currentPvPRoomCode);
+                } else if (typeof connectToPvPRoom === 'function') {
+                    const inp = document.getElementById('pvp-join-code-input');
+                    if (inp) inp.value = currentPvPRoomCode;
+                    connectToPvPRoom();
+                }
+                const b = document.getElementById('pvp-reconnect-banner');
+                if (b) b.style.display = 'none';
+                if (typeof logAction === 'function') logAction('🔄 [Reconnect]: Attempting to reconnect to room ' + currentPvPRoomCode);
+            }
+        }
+
+        // ---------- PVP DECK VISUAL PREVIEW ----------
+        function renderPvPDeckPreview(side) {
+            const sel = document.getElementById(side === 'host' ? 'pvp-host-deck-select' : 'pvp-join-deck-select');
+            const box = document.getElementById(side === 'host' ? 'pvp-host-deck-preview' : 'pvp-join-deck-preview');
+            if (!sel || !box) return;
+            const key = sel.value;
+            let name = 'Fractures in Time Starter';
+            let meta = '40 Main • 10 Re/Action • 5 Barriers';
+            let thumbs = [];
+            if (key === 'precon_tech') {
+                name = 'Tech Vanguard (Preconstructed)';
+                meta = 'Aggro / Tempo • Fast Minions & Anchors';
+            } else if (key === 'precon_magic') {
+                name = 'Arcane Flow (Preconstructed)';
+                meta = 'Control / Re-Action • Flow Tricks';
+            } else if (typeof savedDecksMap !== 'undefined' && savedDecksMap[key]) {
+                const d = savedDecksMap[key];
+                name = d.deckName || key;
+                meta = `${d.mainCount || 0} Main • ${d.reactionCount || 0} Re/Action • 5 Barriers`;
+                const list = (d.mainCards || d.cards || []).slice(0, 4);
+                thumbs = list.map(c => (typeof c === 'object' && c.url) ? c.url : '').filter(Boolean);
+            }
+            if (thumbs.length === 0 && typeof catalog !== 'undefined' && Array.isArray(catalog)) {
+                const pool = catalog.filter(c => c && c.url && /legend/i.test(c.type || ''));
+                thumbs = pool.slice(0, 4).map(c => c.url);
+            }
+            const stackHtml = thumbs.slice(0, 4).map(u => `<img src="${u}" alt="Preview" onerror="this.src='Assets/Regular_Card_Back.png'">`).join('')
+                || `<img src="Assets/Regular_Card_Back.png" alt="Deck">`;
+            box.innerHTML = `<div class="pvp-deck-preview-stack">${stackHtml}</div><div class="pvp-deck-preview-meta"><strong>${name}</strong><span>${meta}</span></div>`;
+        }
+
+        // ---------- SIDE-RIFT SWAP MODAL ----------
+        function openSideRiftModal() {
+            renderSideRiftLists();
+            const m = document.getElementById('side-rift-modal');
+            if (m) m.className = 'modal-visible';
+        }
+        function closeSideRiftModal() {
+            const m = document.getElementById('side-rift-modal');
+            if (m) m.className = 'modal-hidden';
+            if (typeof updateDeckCounter === 'function') updateDeckCounter();
+            updateDeckTopPreviewBadge();
+        }
+        function renderSideRiftLists() {
+            const mainEl = document.getElementById('side-rift-main-list');
+            const poolEl = document.getElementById('side-rift-pool-list');
+            const cntEl = document.getElementById('side-rift-counts');
+            const deck = (typeof playtestDeck !== 'undefined' && Array.isArray(playtestDeck)) ? playtestDeck : [];
+            if (cntEl) cntEl.innerText = `Main: ${deck.length} | Side-Rift: ${uoflSideRiftPool.length} / 10`;
+            if (mainEl) {
+                mainEl.innerHTML = deck.length === 0
+                    ? '<div style="color:#64748b; font-size:11px;">No cards in Main Deck.</div>'
+                    : deck.map((c, i) => `<button onclick="swapCardToSideRift(${i})" style="text-align:left; background:#0f172a; border:1px solid #334155; color:#e2e8f0; border-radius:5px; padding:5px 8px; font-size:11px; cursor:pointer;">${c.name || 'Card'} <span style="color:#94a3b8;">(${c.type || ''})</span></button>`).join('');
+            }
+            if (poolEl) {
+                poolEl.innerHTML = uoflSideRiftPool.length === 0
+                    ? '<div style="color:#94a3b8; font-size:11px;">Click a card from Main Deck to move it here.</div>'
+                    : uoflSideRiftPool.map((c, i) => `<button onclick="swapCardFromSideRift(${i})" style="text-align:left; background:#2e1065; border:1px solid #7e22ce; color:#f3e8ff; border-radius:5px; padding:5px 8px; font-size:11px; cursor:pointer;">${c.name || 'Card'} <span style="color:#d8b4fe;">(${c.type || ''})</span></button>`).join('');
+            }
+        }
+        function swapCardToSideRift(idx) {
+            if (uoflSideRiftPool.length >= 10) { alert('Side-Rift pool is full (max 10 cards).'); return; }
+            const [c] = playtestDeck.splice(idx, 1);
+            if (!c) return;
+            uoflSideRiftPool.push(c);
+            if (typeof logAction === 'function') logAction(`🔁 [Side-Rift]: Sided out "${c.name}".`);
+            renderSideRiftLists();
+        }
+        function swapCardFromSideRift(idx) {
+            const [c] = uoflSideRiftPool.splice(idx, 1);
+            if (!c) return;
+            playtestDeck.push(c);
+            if (typeof logAction === 'function') logAction(`🔁 [Side-Rift]: Sided in "${c.name}".`);
+            renderSideRiftLists();
+        }
+
+        // ---------- ACTION LOG COLLAPSE & STREAM HUD ----------
+        function toggleActionLogSidebar() {
+            const sb = document.getElementById('action-log-sidebar');
+            const btn = document.getElementById('btn-toggle-log');
+            if (!sb) return;
+            sb.classList.toggle('log-collapsed');
+            if (btn) btn.innerText = sb.classList.contains('log-collapsed') ? '▸' : '▾';
+        }
+
+        function toggleStreamHudMode() {
+            document.body.classList.toggle('stream-hud-active');
+            const btn = document.getElementById('stream-hud-toggle-btn');
+            if (btn) {
+                const on = document.body.classList.contains('stream-hud-active');
+                btn.innerText = on ? '🎥 HUD ON' : '🎥 HUD';
+                btn.style.borderColor = on ? '#ffd700' : '#64748b';
+                btn.style.color = on ? '#ffd700' : '#cbd5e1';
+            }
+        }
+
+        // ---------- DISCORD CHALLENGE COPY ----------
+        function copyDiscordChallengeMessage() {
+            const code = (typeof currentPvPRoomCode !== 'undefined' && currentPvPRoomCode) ? currentPvPRoomCode : 'OPEN-LOBBY';
+            const base = (typeof getAppBaseUrl === 'function') ? getAppBaseUrl() : 'https://universeoflegendsdemo.netlify.app/UofL_v5.html';
+            const url = code !== 'OPEN-LOBBY' ? `${base}?room=${encodeURIComponent(code)}` : base;
+            const msg = code !== 'OPEN-LOBBY'
+                ? `⚔️ Anyone up for a Universe of Legends TCG duel? Room Code: ${code} — Join directly: ${url}`
+                : `⚔️ Looking for a Universe of Legends TCG duel! Hop into the Online Arena: ${url}`;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(msg).then(() => {
+                    alert('✓ Match challenge copied! Paste it into Discord to invite an opponent:\n\n' + msg);
+                }).catch(() => prompt('Copy this Discord challenge message:', msg));
+            } else {
+                prompt('Copy this Discord challenge message:', msg);
+            }
+        }
+
+        // Boot upgrades safely
+        document.addEventListener('DOMContentLoaded', () => {
+            startTurnClockLoop();
+            initHandReorderObserver();
+            updateTurnClockUI();
+            renderPvPDeckPreview('host');
+            renderPvPDeckPreview('join');
+        });
+        if (document.readyState !== 'loading') {
+            startTurnClockLoop();
+            initHandReorderObserver();
+            updateTurnClockUI();
+            renderPvPDeckPreview('host');
+            renderPvPDeckPreview('join');
+        }
+    </script>
+
 </body>
 </html>

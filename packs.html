@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pack Opening Simulator | Universe of Legends TCG</title>
+    <link rel="stylesheet" href="site_styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        .pack-arena {
+            background: radial-gradient(circle at 50% 35%, rgba(157, 78, 221, 0.22), rgba(6, 9, 19, 0.96) 70%);
+            border: 1.5px solid rgba(0, 229, 255, 0.3);
+            border-radius: 16px;
+            padding: 36px 24px;
+            text-align: center;
+            min-height: 460px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+        .pack-foil-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            transition: transform 0.25s ease, filter 0.25s ease;
+        }
+        .pack-foil-btn img {
+            width: min(260px, 68vw);
+            height: auto;
+            filter: drop-shadow(0 16px 36px rgba(157, 78, 221, 0.55));
+            border-radius: 12px;
+        }
+        .pack-foil-btn:hover {
+            transform: translateY(-8px) scale(1.04) rotate(-1.5deg);
+            filter: drop-shadow(0 0 28px rgba(255, 215, 0, 0.65));
+        }
+        .pack-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 14px;
+            width: 100%;
+            max-width: 1120px;
+        }
+        .pack-slot {
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        .pack-card-flip {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 2.5 / 3.5;
+            transform-style: preserve-3d;
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .pack-slot.flipped .pack-card-flip {
+            transform: rotateY(180deg);
+        }
+        .pack-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid #2a3655;
+            background: #0b1020;
+            display: flex;
+            flex-direction: column;
+        }
+        .pack-face-back {
+            transform: rotateY(180deg);
+            padding: 6px;
+            justify-content: space-between;
+        }
+        .pack-face img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+        .pack-face-back img {
+            height: calc(100% - 34px);
+            object-fit: contain;
+        }
+        .pack-slot.rare-slot .pack-face {
+            border-color: #ffd700;
+            box-shadow: 0 0 22px rgba(255, 215, 0, 0.45), 0 0 36px rgba(168, 85, 247, 0.35);
+        }
+        .pack-rare-badge {
+            font-size: 9.5px;
+            font-weight: 900;
+            letter-spacing: 0.8px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: linear-gradient(90deg, #ffd700, #f59e0b);
+            color: #090d18;
+            text-transform: uppercase;
+            align-self: center;
+        }
+        .pack-card-label {
+            font-size: 11px;
+            font-weight: 800;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: 4px;
+        }
+        .pack-stats-bar {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+            font-size: 12.5px;
+            color: #cbd5e1;
+        }
+        .pack-stats-bar span strong {
+            color: var(--fantasy-gold);
+        }
+    </style>
+</head>
+<body>
+    <div class="announcement-bar">
+        ⚡ <strong>Fractures in Time</strong> &amp; <strong>Digital Origins</strong> Open Beta Live Now!
+        <a href="UofL_v5.html">Launch Game App →</a>
+    </div>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="index.html" class="brand-link">
+                <img src="Assets/Support_Assets/Mini_Logo.webp" alt="Universe of Legends" onerror="this.src='Assets/Support_Assets/Mini_Logo.png'">
+                <span class="brand-title">UNIVERSE OF LEGENDS</span>
+            </a>
+            <nav class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="discover.html">Discover</a>
+                <a href="cards.html">Card Database</a>
+                <a href="packs.html" class="active">Pack Simulator</a>
+                <a href="products.html">Products</a>
+                <a href="news.html">News</a>
+            </nav>
+            <div class="header-cta">
+                <button id="web-club-btn" class="btn btn-green" onclick="openWebClubModal()">👤 D-Ranger Club</button>
+                <a href="UofL_v5.html" class="btn btn-gold">▶ Play Online</a>
+            </div>
+        </div>
+    </header>
+
+    <section class="section">
+        <div class="section-eyebrow">Fractures in Time &bull; Virtual Shard Pack</div>
+        <h1 class="section-title">Pack Opening Simulator</h1>
+        <p class="section-sub">Rip 7-card virtual Shard Packs—featuring 6 non-Barrier cards plus a guaranteed <strong>Alt Art Rare</strong> in the 7th slot.</p>
+
+        <div class="pack-arena">
+            <div class="pack-stats-bar">
+                <span>Packs Opened: <strong id="pack-stat-opened">0</strong></span>
+                <span>Alt Rares Pulled: <strong id="pack-stat-alts">0</strong></span>
+                <span>Alt Pool Available: <strong id="pack-stat-pool">Loading...</strong></span>
+            </div>
+
+            <div id="pack-sealed-stage">
+                <button class="pack-foil-btn" onclick="ripWebPack()" title="Click to open Shard Pack">
+                    <img src="Assets/Booster_Pack.webp" alt="Fractures in Time Shard Pack" onerror="this.src='Assets/Booster_Pack.png'">
+                </button>
+                <div style="margin-top: 14px; font-size: 13.5px; color: var(--tech-cyan); font-weight: 800;">
+                    Click the Shard Pack to Rip!
+                </div>
+            </div>
+
+            <div id="pack-opened-stage" style="display: none; width: 100%; flex-direction: column; align-items: center; gap: 18px;">
+                <div id="pack-cards-grid" class="pack-cards-grid"></div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;">
+                    <button id="pack-reveal-all-btn" class="btn btn-gold" onclick="revealAllWebPackCards()">✨ Reveal All Cards</button>
+                    <button class="btn btn-purple" onclick="ripWebPack()">🎁 Open Another Pack</button>
+                    <a href="cards.html" class="btn btn-cyan">Browse Full Database →</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-col">
+                <h4>Universe of Legends TCG</h4>
+                <p style="font-size:12.5px; color:var(--text-muted); margin:0 0 10px 0;">
+                    © 2026 UrbanTCG Entertainment LLC. Universe of Legends TCG is a trademark of UrbanTCG Entertainment LLC.
+                </p>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px;">
+                    <a href="https://www.instagram.com/universe_of_legends?bqrl=eGhzODIwbmozOG1y" target="_blank" rel="noopener noreferrer" style="color:#f472b6; font-weight:700;">Instagram</a>
+                    <a href="https://youtu.be/-nsSai2rYNY?is=fDCl9y4LNltJkZ1c" target="_blank" rel="noopener noreferrer" style="color:#ff3d57; font-weight:700;">YouTube</a>
+                    <a href="https://discord.com/channels/1042663958114480158" target="_blank" rel="noopener noreferrer" class="discord-invite-link" style="color:#818cf8; font-weight:700;">Discord</a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Explore</h4>
+                <a href="discover.html">Lore &amp; Legends</a>
+                <a href="cards.html">Card Database</a>
+                <a href="packs.html">Pack Simulator</a>
+                <a href="products.html">Products</a>
+                <a href="news.html">News &amp; Updates</a>
+                <a href="UofL_v5.html?view=howtoplay">How to Play</a>
+            </div>
+            <div class="footer-col">
+                <h4>Digital App</h4>
+                <a href="UofL_v5.html">Launch Digital Origins</a>
+                <a href="UofL_v5.html?view=builder">Deck Builder</a>
+                <a href="UofL_v5.html?view=explorer">Multiverse Explorer</a>
+                <a href="packs.html">Pack Simulator</a>
+            </div>
+            <div class="footer-col">
+                <h4>Join Our Mailing List</h4>
+                <form onsubmit="event.preventDefault(); document.getElementById('nl-msg').style.display='block'; this.reset();" style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <input type="email" required placeholder="Email address..." style="flex:1; min-width:160px; background:#0b1020; color:#fff; border:1px solid #334155; border-radius:6px; padding:7px 10px; font-size:12px;">
+                    <button type="submit" class="btn btn-cyan" style="padding:7px 12px; font-size:12px;">Subscribe</button>
+                </form>
+                <div id="nl-msg" style="display:none; font-size:11.5px; color:var(--crystal-green); margin-top:6px;">Subscribed for Universe of Legends updates!</div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- CARD DETAIL MODAL -->
+    <div id="web-card-modal" class="modal-hidden" onclick="if(event.target===this) closeWebCardModal()">
+        <div class="modal-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h3 id="wcm-name" style="margin:0; color:var(--fantasy-gold);">Card Name</h3>
+                <button class="btn btn-cyan" onclick="closeWebCardModal()" style="padding:4px 10px; font-size:11px;">✕</button>
+            </div>
+            <div style="display:grid; grid-template-columns:190px 1fr; gap:16px; align-items:start;">
+                <img id="wcm-img" src="" alt="" style="width:100%; border-radius:8px;">
+                <div>
+                    <div id="wcm-meta" style="font-size:12px; color:var(--tech-cyan); font-weight:700; margin-bottom:8px;"></div>
+                    <div id="wcm-stats" style="font-size:12.5px; color:#e2e8f0; margin-bottom:10px; font-weight:700;"></div>
+                    <p id="wcm-text" style="font-size:13px; color:#cbd5e1; margin:0; white-space:pre-line;"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- D-RANGER CLUB AUTH MODAL -->
+    <div id="web-club-modal" class="modal-hidden" onclick="if(event.target===this) closeWebClubModal()">
+        <div class="modal-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h3 style="margin:0; color:var(--crystal-green);">🌌 D-Ranger Club Account</h3>
+                <button class="btn btn-cyan" onclick="closeWebClubModal()" style="padding:4px 10px; font-size:11px;">✕</button>
+            </div>
+            <div id="web-club-logged-out">
+                <div style="display:flex; gap:8px; margin-bottom:12px;">
+                    <button id="wc-tab-in" class="btn btn-green" onclick="setWebClubMode('signin')" style="flex:1;">Existing Login</button>
+                    <button id="wc-tab-up" class="btn btn-cyan" onclick="setWebClubMode('signup')" style="flex:1;">New D-Ranger</button>
+                </div>
+                <input id="wc-username" type="text" placeholder="Duelist Handle (for new accounts)..." style="display:none; width:100%; margin-bottom:8px; background:#080c17; color:#fff; border:1px solid #334155; border-radius:6px; padding:9px;">
+                <input id="wc-email" type="email" placeholder="Email Address..." style="width:100%; margin-bottom:8px; background:#080c17; color:#fff; border:1px solid #334155; border-radius:6px; padding:9px;">
+                <input id="wc-password" type="password" placeholder="Password (6+ characters)..." style="width:100%; margin-bottom:10px; background:#080c17; color:#fff; border:1px solid #334155; border-radius:6px; padding:9px;">
+                <div id="wc-status" style="display:none; font-size:12px; margin-bottom:10px;"></div>
+                <button class="btn btn-gold" onclick="submitWebClubAuth()" style="width:100%;">Continue ▶</button>
+            </div>
+            <div id="web-club-logged-in" style="display:none;">
+                <p id="wc-profile-info" style="color:#e2e8f0; margin:0 0 14px 0;"></p>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <a href="UofL_v5.html?view=builder" class="btn btn-gold" style="flex:1;">Open Deck Builder</a>
+                    <button class="btn btn-cyan" onclick="webClubSignOut()">Sign Out</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="site_shared.js"></script>
+    <script>
+        let packPoolCards = [];
+        let packOpenedCount = 0;
+        let packAltsPulled = 0;
+        let currentPackPulls = [];
+
+        async function initWebPackSimulator() {
+            try {
+                const resp = await fetch('card_catalog.json');
+                if (resp.ok) {
+                    const list = await resp.json();
+                    if (Array.isArray(list)) {
+                        packPoolCards = list.map(c => ({ ...c, def: c.hp || c.def || '-' }));
+                    }
+                }
+            } catch (e) {}
+
+            // Overlay live Sheet updates (including newly flagged alt cards)
+            try {
+                const resp = await fetch(GOOGLE_SHEET_CSV);
+                if (resp.ok) {
+                    const text = await resp.text();
+                    const lines = text.split(/\r?\n/).filter(Boolean);
+                    if (lines.length > 1) {
+                        const headers = parseCsvLine(lines[0]).map(h => h.toLowerCase());
+                        const idx = (names) => headers.findIndex(h => names.some(n => h.includes(n)));
+                        const codeIdx = idx(['card code', 'code']);
+                        const nIdx = idx(['card name', 'name']);
+                        const altIdx = idx(['alt']);
+                        for (let i = 1; i < lines.length; i++) {
+                            const row = parseCsvLine(lines[i]);
+                            const name = row[nIdx];
+                            if (!name) continue;
+                            const codeVal = codeIdx !== -1 ? (row[codeIdx] || '').trim() : '';
+                            const altVal = altIdx !== -1 ? (row[altIdx] || '').trim() : '';
+                            const existing = packPoolCards.find(c => (codeVal && (c.code === codeVal || c.id === codeVal)) || c.name.toLowerCase() === name.toLowerCase());
+                            if (existing && (altVal || /-\d+$/.test(codeVal))) {
+                                existing.isAlt = true;
+                            }
+                        }
+                    }
+                }
+            } catch (e) {}
+
+            const altPool = getAltRarePool();
+            const poolEl = document.getElementById('pack-stat-pool');
+            if (poolEl) poolEl.innerText = `${altPool.length} Alt Card${altPool.length === 1 ? '' : 's'}`;
+        }
+
+        function getAltRarePool() {
+            const alts = packPoolCards.filter(c =>
+                c.isAlt === true || /-\d+$/.test(c.code || c.id || '') || /\(alt\)/i.test(c.name || '')
+            );
+            if (alts.length > 0) return alts;
+            return packPoolCards.filter(c => {
+                const t = (c.type || '').toLowerCase();
+                return !t.includes('barrier') && (t.includes('legend') || t.includes('anchor'));
+            });
+        }
+
+        function ripWebPack() {
+            if (!packPoolCards.length) return;
+            const nonBarrierNonAlt = packPoolCards.filter(c => {
+                const t = (c.type || '').toLowerCase();
+                const isAlt = c.isAlt === true || /-\d+$/.test(c.code || c.id || '') || /\(alt\)/i.test(c.name || '');
+                return !t.includes('barrier') && !isAlt;
+            });
+            const altRarePool = getAltRarePool();
+
+            currentPackPulls = [];
+            for (let i = 0; i < 6; i++) {
+                currentPackPulls.push(nonBarrierNonAlt[Math.floor(Math.random() * nonBarrierNonAlt.length)]);
+            }
+            const rareCard = altRarePool[Math.floor(Math.random() * altRarePool.length)];
+            currentPackPulls.push(rareCard);
+
+            packOpenedCount++;
+            if (rareCard && (rareCard.isAlt || /-\d+$/.test(rareCard.code || rareCard.id || ''))) {
+                packAltsPulled++;
+            }
+            document.getElementById('pack-stat-opened').innerText = packOpenedCount;
+            document.getElementById('pack-stat-alts').innerText = packAltsPulled;
+
+            document.getElementById('pack-sealed-stage').style.display = 'none';
+            document.getElementById('pack-opened-stage').style.display = 'flex';
+            document.getElementById('pack-reveal-all-btn').style.display = 'inline-flex';
+
+            const grid = document.getElementById('pack-cards-grid');
+            grid.innerHTML = '';
+            currentPackPulls.forEach((card, idx) => {
+                const isRare = (idx === 6);
+                const slot = document.createElement('div');
+                slot.className = 'pack-slot' + (isRare ? ' rare-slot' : '');
+                slot.innerHTML = `
+                    <div class="pack-card-flip">
+                        <div class="pack-face">
+                            <img src="Assets/Regular_Card_Back.webp" alt="Card Back" onerror="this.src='Assets/Regular_Card_Back.png'">
+                        </div>
+                        <div class="pack-face pack-face-back">
+                            ${isRare ? '<span class="pack-rare-badge">✨ ALT RARE</span>' : ''}
+                            <img src="${card.url}" alt="${card.name}" onerror="handleWebCardImgError(this)">
+                            <div class="pack-card-label" title="${card.name}">${card.code || card.id || ''} &bull; ${card.name}</div>
+                        </div>
+                    </div>
+                `;
+                slot.onclick = () => {
+                    if (!slot.classList.contains('flipped')) {
+                        slot.classList.add('flipped');
+                    } else {
+                        openWebCardModal(card);
+                    }
+                };
+                grid.appendChild(slot);
+            });
+        }
+
+        function revealAllWebPackCards() {
+            document.querySelectorAll('#pack-cards-grid .pack-slot').forEach((s, i) => {
+                setTimeout(() => s.classList.add('flipped'), i * 90);
+            });
+            const btn = document.getElementById('pack-reveal-all-btn');
+            if (btn) btn.style.display = 'none';
+        }
+
+        document.addEventListener('DOMContentLoaded', initWebPackSimulator);
+    </script>
+
+    <style>
+        .pack-card-slot.alt-rare-glow .pack-card-front {
+            box-shadow: 0 0 24px rgba(255, 215, 0, 0.75), 0 0 42px rgba(0, 229, 255, 0.45) !important;
+            border: 2px solid #ffd700 !important;
+        }
+        #pack-pull-history-box {
+            max-width: 960px;
+            margin: 18px auto 0;
+            background: rgba(11, 16, 30, 0.85);
+            border: 1px solid #26324d;
+            border-radius: 10px;
+            padding: 12px 16px;
+            color: #e2e8f0;
+            font-size: 12.5px;
+        }
+        #pack-pull-history-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .pull-history-pill {
+            background: rgba(255, 215, 0, 0.12);
+            border: 1px solid rgba(255, 215, 0, 0.45);
+            color: #ffd700;
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+    </style>
+    <script>
+        (function(){
+            const sessionPulls = [];
+            let sfxOn = true;
+            function playChime(isRare) {
+                if (!sfxOn) return;
+                try {
+                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = isRare ? 'triangle' : 'sine';
+                    osc.frequency.setValueAtTime(isRare ? 660 : 420, ctx.currentTime);
+                    if (isRare) osc.frequency.exponentialRampToValueAtTime(990, ctx.currentTime + 0.22);
+                    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+                    osc.connect(gain); gain.connect(ctx.destination);
+                    osc.start(); osc.stop(ctx.currentTime + 0.3);
+                } catch (e) {}
+            }
+            window.togglePackSfx = function() {
+                sfxOn = !sfxOn;
+                const btn = document.getElementById('pack-sfx-btn');
+                if (btn) btn.innerText = sfxOn ? '🔊 Sound: ON' : '🔇 Sound: OFF';
+            };
+            window.copyPackPullSummary = function() {
+                const text = sessionPulls.length
+                    ? '🎁 Universe of Legends Pack Simulator Pulls:\n' + sessionPulls.map((p, i) => `${i+1}. ${p}`).join('\n')
+                    : 'No rare pulls recorded yet in this session.';
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(() => alert('✓ Pull summary copied for Discord!'));
+                } else {
+                    prompt('Copy your pull summary:', text);
+                }
+            };
+            document.addEventListener('DOMContentLoaded', () => {
+                const main = document.querySelector('main') || document.body;
+                const box = document.createElement('div');
+                box.id = 'pack-pull-history-box';
+                box.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                    <strong style="color:#ffd700;">✨ Session Rare Pull History</strong>
+                    <div style="display:flex; gap:8px;">
+                        <button id="pack-sfx-btn" class="btn btn-outline" onclick="togglePackSfx()" style="padding:4px 10px; font-size:11px;">🔊 Sound: ON</button>
+                        <button class="btn btn-gold" onclick="copyPackPullSummary()" style="padding:4px 10px; font-size:11px;">📋 Copy Pull Summary</button>
+                    </div>
+                </div><div id="pack-pull-history-list"><span style="color:#94a3b8; font-size:11.5px;">Open a pack and reveal the 7th Alt Rare slot to track your pulls!</span></div>`;
+                main.appendChild(box);
+
+                const origReveal = window.revealAllWebPackCards;
+                if (typeof origReveal === 'function') {
+                    window.revealAllWebPackCards = function() {
+                        origReveal();
+                        playChime(true);
+                        const rareEl = document.querySelector('#pack-cards-grid .pack-card-slot:last-child, #web-pack-grid .pack-card-slot:last-child');
+                        if (rareEl) {
+                            rareEl.classList.add('alt-rare-glow');
+                            const label = (rareEl.innerText || '').trim().split('\n')[0] || 'Alt Rare Card';
+                            if (label && sessionPulls[sessionPulls.length - 1] !== label) {
+                                sessionPulls.push(label);
+                                const list = document.getElementById('pack-pull-history-list');
+                                if (list) list.innerHTML = sessionPulls.map(p => `<span class="pull-history-pill">${p}</span>`).join('');
+                            }
+                        }
+                    };
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

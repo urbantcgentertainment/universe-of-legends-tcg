@@ -23,6 +23,7 @@
                 <a href="index.html" class="">Home</a>
                 <a href="discover.html" class="">Discover</a>
                 <a href="cards.html" class="active">Card Database</a>
+                <a href="packs.html" class="">Pack Simulator</a>
                 <a href="products.html" class="">Products</a>
                 <a href="news.html" class="">News</a>
             </nav>
@@ -61,6 +62,8 @@
             </select>
         </div>
 
+        
+        <div style="text-align:center; margin: 10px auto 12px; max-width:1180px;"><label style="display:inline-flex; align-items:center; gap:6px; font-size:12.5px; color:#ffd700; font-weight:700; cursor:pointer; background:rgba(255,215,0,0.08); border:1px solid rgba(255,215,0,0.35); padding:5px 14px; border-radius:999px;"><input type="checkbox" id="web-db-alt-only" onchange="renderWebsiteCardDb()" style="accent-color:#ffd700;"> ✨ Alt Art Only</label></div>
         <div id="web-db-grid" class="card-db-grid">
             <div style="grid-column:1/-1; text-align:center; padding:30px; color:var(--text-muted);">Loading card database...</div>
         </div>
@@ -126,7 +129,7 @@
                 <a href="UofL_v5.html">Launch Digital Origins</a>
                 <a href="UofL_v5.html?view=builder">Deck Builder</a>
                 <a href="UofL_v5.html?view=explorer">Multiverse Explorer</a>
-                <a href="UofL_v5.html?view=pack">Pack Simulator</a>
+                <a href="packs.html">Pack Simulator</a>
             </div>
             <div class="footer-col">
                 <h4>Join Our Mailing List</h4>
@@ -168,5 +171,25 @@
     </div>
 
     <script src="site_shared.js"></script>
+
+    <script>
+        (function(){
+            const _orig = window.renderWebsiteCardDb;
+            if (typeof _orig === 'function') {
+                window.renderWebsiteCardDb = function() {
+                    _orig();
+                    const cb = document.getElementById('web-db-alt-only');
+                    if (!cb || !cb.checked) return;
+                    const grid = document.getElementById('web-db-grid');
+                    if (!grid) return;
+                    Array.from(grid.children).forEach(el => {
+                        const txt = (el.innerText || '') + ' ' + (el.innerHTML || '');
+                        const isAlt = /-0[1-9]\b|\(Alt\)/i.test(txt);
+                        el.style.display = isAlt ? '' : 'none';
+                    });
+                };
+            }
+        })();
+    </script>
 </body>
 </html>

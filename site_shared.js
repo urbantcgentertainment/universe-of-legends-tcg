@@ -384,11 +384,6 @@ async function renderDiscordIntegration() {
     document.querySelectorAll('.discord-invite-link').forEach(a => {
         a.href = DISCORD_CONFIG.inviteUrl;
     });
-    const widgetBox = document.getElementById('discord-widget-container');
-    if (widgetBox && DISCORD_CONFIG.serverId) {
-        widgetBox.innerHTML = `<iframe src="https://discord.com/widget?id=${DISCORD_CONFIG.serverId}&theme=dark" width="100%" height="420" allowtransparency="true" frameborder="0" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts" style="border-radius:12px; border:1px solid rgba(88,101,242,0.45); max-width:100%;"></iframe>`;
-        widgetBox.style.display = 'block';
-    }
     if (DISCORD_CONFIG.widgetJsonUrl) {
         try {
             const resp = await fetch(DISCORD_CONFIG.widgetJsonUrl);
