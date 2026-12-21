@@ -10585,7 +10585,7 @@ Ensure that:
             const lines = csvText.split(/\r?\n/);
             if (lines.length < 2) return;
 
-            const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+            const headers = parseCsvRowReliable(lines[0]).map(h => h.trim());
             const codeIdx = headers.findIndex(h => /card\s*code|^code$/i.test(h));
             const nameIdx = headers.findIndex(h => /card\s*name/i.test(h));
             const typeIdx = headers.findIndex(h => /card\s*type/i.test(h));
@@ -10605,8 +10605,7 @@ Ensure that:
                 const line = lines[i].trim();
                 if (!line) continue;
 
-                const row = line.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || line.split(',');
-                const cleanRow = row.map(cell => cell.trim().replace(/^"|"$/g, '').replace(/""/g, '"'));
+                const cleanRow = parseCsvRowReliable(line).map(cell => cell.trim());
 
                 const cardName = cleanRow[nameIdx];
                 if (!cardName) continue;
