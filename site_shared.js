@@ -231,7 +231,7 @@ function handleWebCardImgError(img) {
         if (card && card.legacyId) {
             candidates.push(`Card_Images/${card.legacyId}.webp`);
             candidates.push(`Card_Images/${card.legacyId}.png`);
-            if (/_\d+$/.test(card.legacyId)) {
+            if (/_\d+_\d+$/.test(card.legacyId)) {
                 const base = card.legacyId.replace(/_\d+$/, '');
                 candidates.push(`Card_Images/${base}.webp`);
                 candidates.push(`Card_Images/${base}.png`);

@@ -11513,20 +11513,21 @@ Ensure that:
             const step = parseInt(imgElement.dataset.imgFallbackStep || '0', 10);
             const candidates = [];
 
-            const fitId = (card && (card.id || card.code)) ? String(card.id || card.code).trim() : '';
+            const rawCode = card && card.code ? String(card.code).trim() : '';
+            const rawId = card && card.id ? String(card.id).trim() : '';
+            const fitId = /^FIT-/i.test(rawCode) ? rawCode : (/^FIT-/i.test(rawId) ? rawId : (rawId || rawCode));
             const legId = (card && card.legacyId) ? String(card.legacyId).trim() : '';
-
-            if (currentSrc.includes('.webp')) candidates.push(currentSrc.replace('.webp', '.png'));
-            else if (currentSrc.includes('.png')) candidates.push(currentSrc.replace('.png', '.webp'));
 
             if (fitId) {
                 candidates.push(`Card_Images/${fitId}.webp`);
                 candidates.push(`Card_Images/${fitId}.png`);
             }
+            if (currentSrc.includes('.webp')) candidates.push(currentSrc.replace('.webp', '.png'));
+            else if (currentSrc.includes('.png')) candidates.push(currentSrc.replace('.png', '.webp'));
             if (legId) {
                 candidates.push(`Card_Images/${legId}.webp`);
                 candidates.push(`Card_Images/${legId}.png`);
-                if (/_\d+$/.test(legId)) {
+                if (/_\d+_\d+$/.test(legId)) {
                     const baseLeg = legId.replace(/_\d+$/, '');
                     candidates.push(`Card_Images/${baseLeg}.webp`);
                     candidates.push(`Card_Images/${baseLeg}.png`);
