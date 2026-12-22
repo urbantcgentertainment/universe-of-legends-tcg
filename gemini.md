@@ -21,6 +21,7 @@
 
 ### Live Web, Backend & Community Links
 - **Live Netlify Demo:** https://universeoflegendsdemo.netlify.app/ (Game App: `https://universeoflegendsdemo.netlify.app/UofL_v5.html`)
+- **Admin Card Manager (Restricted):** https://universeoflegendsdemo.netlify.app/admin_cards.html
 - **Official Wix Site:** https://www.universe-of-legends-tcg.com
 - **Card Database Google Sheet (`Universe of Legends - Fractures in Time Card List`):** https://docs.google.com/spreadsheets/d/1yIp6ArxaQ-gGDVdY6EiR1RDuKzx_Np4i422sX0emmr0/edit
 - **Saved Decks Google Sheet:** https://docs.google.com/spreadsheets/d/1Z7mxql5ZswCbE927ZOIWmEbnadCA4fzIjLPyX3bqXFU/edit
@@ -45,6 +46,7 @@
 | `packs.html` | Standalone 7-card Booster Pack Simulator (click-to-flip, Reveal All, Alt Rare 7th slot with glow + Web Audio chime, Session Rare Pull History & Discord copy) |
 | `products.html` | Product showcase limited to 3 lines: *Fractures in Time Starter Sets*, *Booster Packs (Coming Soon)*, and *Official TCG Playmats (3 Designs)* |
 | `news.html` | Announcements & *Upcoming Set 2 (Title TBA)* teaser (new archetypes, brand-new card type, expanded story lore) |
+| `admin_cards.html` | Admin-only standalone Card Editor & Creator (passcode-gated, syncs to Google Sheet, exports `card_catalog.json`, converts & pushes `Card_Images/*.webp` to GitHub) |
 | `site_styles.css` | Shared site styles, card border colors (`.db-card-red`/`.db-card-blue`/`.db-card-green`/`.db-card-yellow`/`.db-card-purple`/`.db-card-white`/`.db-card-neutral`), `.db-card-code` badge |
 | `site_shared.js` | Shared header/nav config, `DISCORD_CONFIG`, `LEGEND_SPOTLIGHTS`, card catalog loader, and `handleWebCardImgError` (with `FIT-XXX` → `legacyId` fallback chain) |
 
