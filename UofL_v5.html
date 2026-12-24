@@ -9359,6 +9359,7 @@
             if (pmSurface) {
                 pmSurface.classList.toggle('tabletop-25d-tilt', Boolean(playerSettings.tabletopTilt));
             }
+            if (typeof updatePlaymatScale === 'function') updatePlaymatScale();
         }
 
         function openSettingsModal() {
@@ -12279,8 +12280,11 @@ Ensure that:
             const scaleY = (availH - 10) / baseH;
             const scale = Math.min(scaleX, scaleY, 1.0);
 
-            surface.style.transform = `scale(${scale})`;
-            surface.style.transformOrigin = 'center center';
+            const useTilt = typeof playerSettings !== 'undefined' && Boolean(playerSettings.tabletopTilt);
+            surface.style.transform = useTilt
+                ? `perspective(1400px) rotateX(8deg) scale(${scale})`
+                : `scale(${scale})`;
+            surface.style.transformOrigin = useTilt ? 'center 65%' : 'center center';
         }
 
 
