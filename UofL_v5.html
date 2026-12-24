@@ -4348,6 +4348,41 @@
             width: 126px !important;
             height: 62px !important;
         }
+        #player-barrier-pip-tracker {
+            position: absolute;
+            top: 6px;
+            left: calc(50% - 660px);
+            width: 215px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 4px 8px;
+            background: rgba(9, 13, 24, 0.92);
+            border: 1.5px solid rgba(0, 229, 255, 0.55);
+            border-radius: 6px;
+            z-index: 26;
+            pointer-events: none;
+            box-sizing: border-box;
+        }
+        .pvp-split-active #player-barrier-pip-tracker {
+            top: 522px !important;
+        }
+        .field-barrier-pip-tracker {
+            position: absolute;
+            top: 230px;
+            left: calc(50% + 415px);
+            width: 220px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 4px 8px;
+            background: rgba(9, 13, 24, 0.92);
+            border: 1.5px solid rgba(255, 61, 87, 0.65);
+            border-radius: 6px;
+            z-index: 26;
+            pointer-events: none;
+            box-sizing: border-box;
+        }
     </style>
 
 </head>
@@ -4934,6 +4969,10 @@
                 <div id="uofl-board-toast"></div>
                 <button id="docked-pass-turn-btn" onclick="advanceLocalTurn()" title="Pass / Next Turn">Pass Turn ⏩</button>
                 <div id="playmat-surface">
+                    <div id="player-barrier-pip-tracker">
+                        <strong style="color:#00e5ff; font-size:11px; letter-spacing:0.5px;">BARRIERS: <span id="ply-barrier-pip-count">5</span></strong>
+                        <div id="strip-ply-pips" class="duel-pips-row"></div>
+                    </div>
                     <div id="playmat-zones">
                     <!-- Top-Left: Barrier Zone (Horizontal Landscape Format) -->
                     <div id="zone-top-left" class="play-zone snap-center" style="top: 34px; left: calc(50% - 660px); width: 215px; height: 145px; border-color: #ffd700; border-width: 2.5px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 6px; box-shadow: 0 0 0 1.5px #000, inset 0 0 15px rgba(0,0,0,0.6);">
@@ -5042,22 +5081,6 @@
 
         <!-- Right Sidebar: Actions Taken & Undo System (Locked to Right Side of Play Area) -->
         <div id="action-log-sidebar">
-            <div id="compact-duel-status-strip">
-                <div class="duel-strip-side">
-                    <div style="display:flex; align-items:center; gap:8px; width:100%; justify-content:space-between;">
-                        <strong style="color:#ff6b81; font-size:13px; letter-spacing:0.5px;">OPP BARRIERS</strong>
-                        <div id="strip-opp-pips" class="duel-pips-row"></div>
-                    </div>
-                    <span id="strip-opp-stats" style="color:#cbd5e1; font-size:11.5px; font-weight:600;">Barriers 5 | Energy 0/10 | Hand 0</span>
-                </div>
-                <div class="duel-strip-side">
-                    <div style="display:flex; align-items:center; gap:8px; width:100%; justify-content:space-between;">
-                        <strong style="color:#00e5ff; font-size:13px; letter-spacing:0.5px;">YOU BARRIERS</strong>
-                        <div id="strip-ply-pips" class="duel-pips-row"></div>
-                    </div>
-                    <span id="strip-ply-stats" style="color:#cbd5e1; font-size:11.5px; font-weight:600;">Barriers 5 | Energy 0/10 | Deck 0</span>
-                </div>
-            </div>
             <div class="action-log-header">
                 <span class="action-log-title">Actions Taken</span>
                 <div style="display:flex; align-items:center; gap:5px;">
@@ -10210,6 +10233,11 @@ Ensure that:
         function closeCoinFlipModal() {
             const modal = document.getElementById('coin-flip-modal');
             if (modal) modal.className = 'modal-hidden';
+            if (typeof isAIModeActive !== 'undefined' && isAIModeActive && !pvpIsMyTurn && !window._aiTurnRunning) {
+                setTimeout(() => {
+                    if (isAIModeActive && !pvpIsMyTurn && !window._aiTurnRunning) runAITurn();
+                }, 450);
+            }
         }
 
         function launchPvPArena() {
@@ -14010,20 +14038,13 @@ function spawnToken(tokenKey = 'shield') {
         }
 
         function updateCompactDuelStatusStrip() {
-            const strip = document.getElementById('compact-duel-status-strip');
-            if (!strip) return;
-            const inDuel = (typeof isOnlinePvPActive !== 'undefined' && isOnlinePvPActive)
-                || (typeof isAIModeActive !== 'undefined' && isAIModeActive);
-            strip.style.display = inDuel ? 'flex' : 'none';
-            if (!inDuel) return;
-
             const oppBarriers = typeof pvpOpponentBarriers === 'number' ? pvpOpponentBarriers : 5;
-            const oppEnergy = typeof pvpOpponentEnergy === 'number' ? pvpOpponentEnergy : 0;
-            const oppHand = typeof pvpOpponentHandCount === 'number' ? pvpOpponentHandCount : 0;
-
             const plyBarriers = (typeof playtestBarrierDeck !== 'undefined' ? playtestBarrierDeck.length : 0) + (activeBarrier ? 1 : 0);
-            const plyEnergy = Array.from(document.querySelectorAll('.play-card, .token')).filter(c => c.dataset.zone === 'bottom-fan-zone').length;
-            const plyDeck = typeof playtestDeck !== 'undefined' ? playtestDeck.length : 0;
+
+            const oppCountEl = document.getElementById('opp-barrier-pip-count');
+            if (oppCountEl) oppCountEl.innerText = String(oppBarriers);
+            const plyCountEl = document.getElementById('ply-barrier-pip-count');
+            if (plyCountEl) plyCountEl.innerText = String(plyBarriers);
 
             const oppPipsEl = document.getElementById('strip-opp-pips');
             const plyPipsEl = document.getElementById('strip-ply-pips');
@@ -14037,11 +14058,6 @@ function spawnToken(tokenKey = 'shield') {
                     `<span class="duel-pip pip-ply ${i >= plyBarriers ? 'pip-broken' : ''}"></span>`
                 ).join('');
             }
-
-            const oppStatsEl = document.getElementById('strip-opp-stats');
-            const plyStatsEl = document.getElementById('strip-ply-stats');
-            if (oppStatsEl) oppStatsEl.innerText = `Barriers ${oppBarriers} | Energy ${oppEnergy}/10 | Hand ${oppHand}`;
-            if (plyStatsEl) plyStatsEl.innerText = `Barriers ${plyBarriers} | Energy ${plyEnergy}/10 | Deck ${plyDeck}`;
         }
 
         function updatePlaymatContextHint() {
@@ -15691,6 +15707,7 @@ function spawnToken(tokenKey = 'shield') {
             currentPvPRole = 'host';
 
             // Launch Split Board
+            window._aiTurnRunning = false;
             initPvPSplitBoard();
             isAIModeActive = true;
             isOnlinePvPActive = false;
@@ -15757,7 +15774,8 @@ function spawnToken(tokenKey = 'shield') {
         }
 
         function runAITurn() {
-            if (!isAIModeActive || pvpIsMyTurn) return;
+            if (!isAIModeActive || pvpIsMyTurn || window._aiTurnRunning) return;
+            window._aiTurnRunning = true;
 
             logAction(`🤖 ${pvpRemotePlayer.name} is taking their turn...`);
 
@@ -16129,6 +16147,10 @@ function spawnToken(tokenKey = 'shield') {
                     <div id="opp-cards-zone-4" style="position: relative; z-index: 12; display:flex; flex-direction:column; gap:4px; width:100%; align-items:center; height: 100%; padding-top: 8px;"></div>
                 </div>
 
+                <div class="field-barrier-pip-tracker">
+                    <strong style="color:#ff6b81; font-size:11px; letter-spacing:0.5px;">BARRIERS: <span id="opp-barrier-pip-count">${pvpOpponentBarriers}</span></strong>
+                    <div id="strip-opp-pips" class="duel-pips-row"></div>
+                </div>
                 <div id="opp-zone-barrier" class="pvp-opp-zone" onclick="handleOpponentBarrierClick(event)" style="position: absolute; top: 260px; left: calc(50% + 415px); width: 220px; height: 150px; display:flex; flex-direction:column; justify-content:center; align-items:center; border: 2px solid #ff3d57; border-radius: 6px; background: rgba(255, 61, 87, 0.08); z-index: 15; cursor: pointer;">
                     ${barrierCardHtml}
                 </div>
@@ -16166,6 +16188,7 @@ function spawnToken(tokenKey = 'shield') {
                     }
                 }
             }
+            if (typeof updateCompactDuelStatusStrip === 'function') updateCompactDuelStatusStrip();
         }
 
                 function updatePvPTurnDisplay() {
@@ -16776,6 +16799,7 @@ function spawnToken(tokenKey = 'shield') {
         }
 
         function endAITurn() {
+            window._aiTurnRunning = false;
             logAction(`★ ${pvpRemotePlayer.name} ended turn. It is now YOUR TURN!`);
             pvpIsMyTurn = true;
             readyAllCards();
