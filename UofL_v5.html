@@ -10779,7 +10779,11 @@ Ensure that:
                         parsed.forEach(c => {
                             const existing = catalog.find(orig => orig.id === c.id || orig.name === c.name);
                             if (existing) {
+                                const prevUrl = existing.url;
                                 Object.assign(existing, c);
+                                if (prevUrl && /\/FIT-\d+/i.test(prevUrl) && existing.url && !/\/FIT-\d+/i.test(existing.url)) {
+                                    existing.url = prevUrl;
+                                }
                             } else {
                                 catalog.push(c);
                             }
