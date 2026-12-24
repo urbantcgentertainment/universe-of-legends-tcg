@@ -4149,30 +4149,29 @@
         #compact-duel-status-strip {
             display: none;
             flex-direction: column;
-            gap: 6px;
-            padding: 8px 10px;
-            background: rgba(9, 13, 24, 0.95);
-            border-bottom: 1px solid #26324d;
-            font-size: 10.5px;
-            color: #cbd5e1;
+            gap: 8px;
+            padding: 10px 12px;
+            background: rgba(9, 13, 24, 0.96);
+            border-bottom: 1.5px solid #2e3b5c;
+            font-size: 12px;
+            color: #e2e8f0;
         }
         .duel-strip-side {
             display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 6px;
-            flex-wrap: wrap;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
         }
         .duel-pips-row {
             display: flex;
             align-items: center;
-            gap: 3px;
+            gap: 6px;
         }
         .duel-pip {
-            width: 10px;
-            height: 10px;
+            width: 16px;
+            height: 16px;
             border-radius: 50%;
-            border: 1px solid rgba(255,255,255,0.45);
+            border: 1.5px solid rgba(255,255,255,0.55);
             transition: opacity 0.2s, transform 0.2s;
         }
         .duel-pip.pip-opp { background: #ff3d57; box-shadow: 0 0 6px rgba(255, 61, 87, 0.7); }
@@ -4335,11 +4334,19 @@
             height: 165px !important;
         }
         .pvp-split-active #zone-bot-right-1,
+        .pvp-split-active #zone-bot-right-1,
         .pvp-split-active #unknown-deck-btn {
-            top: 800px !important;
+            top: 840px !important;
             left: calc(50% + 524px) !important;
             width: 126px !important;
-            height: 165px !important;
+            height: 130px !important;
+        }
+        .pvp-split-active #zone-remove-play,
+        .pvp-split-active #remove-play-btn {
+            top: 768px !important;
+            left: calc(50% + 524px) !important;
+            width: 126px !important;
+            height: 62px !important;
         }
     </style>
 
@@ -4595,7 +4602,7 @@
                             <span id="hub-ai-badge" style="font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px; background: rgba(0, 230, 118, 0.2); color: #00e676; border: 1px solid #00e676;">🔒 ADMIN LOCKED</span>
                         </div>
                         <div style="font-size: 11.5px; color: #cbd5e1; line-height: 1.45; margin-bottom: 14px;">
-                            Custom bot match. Choose your deck, select the AI deck and hero avatar, and pick your difficulty level (Cadet, Veteran, or Legend).
+                            Train against Gh0st in a standard, rules-accurate practice duel. Choose your deck and Gh0st's deck to test matchups and learn core gameplay.
                         </div>
                     </div>
                     <button id="hub-ai-btn" class="btn-green" onclick="closeBattleHubModal(); openAIMatchModal();" style="width: 100%; padding: 8px 12px; font-size: 12px; font-weight: 800; border-color: #00e676;">
@@ -5037,18 +5044,18 @@
         <div id="action-log-sidebar">
             <div id="compact-duel-status-strip">
                 <div class="duel-strip-side">
-                    <div style="display:flex; align-items:center; gap:6px;">
-                        <strong style="color:#ff6b81;">OPP</strong>
+                    <div style="display:flex; align-items:center; gap:8px; width:100%; justify-content:space-between;">
+                        <strong style="color:#ff6b81; font-size:13px; letter-spacing:0.5px;">OPP BARRIERS</strong>
                         <div id="strip-opp-pips" class="duel-pips-row"></div>
                     </div>
-                    <span id="strip-opp-stats" style="color:#94a3b8;">Barriers 5 | Energy 0/10 | Hand 0</span>
+                    <span id="strip-opp-stats" style="color:#cbd5e1; font-size:11.5px; font-weight:600;">Barriers 5 | Energy 0/10 | Hand 0</span>
                 </div>
                 <div class="duel-strip-side">
-                    <div style="display:flex; align-items:center; gap:6px;">
-                        <strong style="color:#00e5ff;">YOU</strong>
+                    <div style="display:flex; align-items:center; gap:8px; width:100%; justify-content:space-between;">
+                        <strong style="color:#00e5ff; font-size:13px; letter-spacing:0.5px;">YOU BARRIERS</strong>
                         <div id="strip-ply-pips" class="duel-pips-row"></div>
                     </div>
-                    <span id="strip-ply-stats" style="color:#94a3b8;">Barriers 5 | Energy 0/10 | Deck 0</span>
+                    <span id="strip-ply-stats" style="color:#cbd5e1; font-size:11.5px; font-weight:600;">Barriers 5 | Energy 0/10 | Deck 0</span>
                 </div>
             </div>
             <div class="action-log-header">
@@ -6091,46 +6098,31 @@
                 Spar against an automated computer opponent running any deck in your database. Test deck synergies, rehearse turns, and hone your combat skills.
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
+            <div style="display: flex; align-items: center; gap: 14px; background: rgba(0, 229, 255, 0.08); border: 1px solid rgba(0, 229, 255, 0.3); border-radius: 8px; padding: 10px 14px; margin-bottom: 14px;">
+                <img src="Assets/Support_Assets/Gh0st_Crop.webp" alt="Gh0st" style="width: 54px; height: 54px; border-radius: 50%; border: 2px solid #00e5ff; object-fit: cover;" onerror="this.src='Assets/Support_Assets/Gh0st_Crop.png'">
+                <div>
+                    <div style="font-size: 13px; font-weight: 900; color: #00e5ff; letter-spacing: 0.5px;">GH0ST // D-RANGER TRAINING SIMULATION</div>
+                    <div style="font-size: 11.5px; color: #cbd5e1; margin-top: 2px; line-height: 1.4;">Practice your deck and learn core <em>Universe of Legends</em> rules in a standard duel against Gh0st.</div>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px;">
                 <!-- Your Deck -->
                 <div style="background: rgba(14, 18, 28, 0.8); border: 1px solid #2a2d40; border-radius: 8px; padding: 12px;">
                     <label style="display: block; font-size: 11px; font-weight: 800; color: #ffd700; margin-bottom: 6px;">YOUR DECK</label>
                     <select id="ai-player-deck-select" style="width: 100%; padding: 7px; background: #0c0e15; border: 1px solid #333d5a; border-radius: 6px; color: #fff; font-size: 11.5px;"></select>
                 </div>
 
-                <!-- AI Deck -->
+                <!-- Gh0st's Deck -->
                 <div style="background: rgba(14, 18, 28, 0.8); border: 1px solid #2a2d40; border-radius: 8px; padding: 12px;">
-                    <label style="display: block; font-size: 11px; font-weight: 800; color: #00e5ff; margin-bottom: 6px;">AI OPPONENT DECK</label>
+                    <label style="display: block; font-size: 11px; font-weight: 800; color: #00e5ff; margin-bottom: 6px;">GH0ST'S DECK</label>
                     <select id="ai-opponent-deck-select" style="width: 100%; padding: 7px; background: #0c0e15; border: 1px solid #333d5a; border-radius: 6px; color: #fff; font-size: 11.5px;"></select>
-                </div>
-            </div>
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px;">
-                <!-- AI Hero / Avatar -->
-                <div style="background: rgba(14, 18, 28, 0.8); border: 1px solid #2a2d40; border-radius: 8px; padding: 12px;">
-                    <label style="display: block; font-size: 11px; font-weight: 800; color: #ff3d57; margin-bottom: 6px;">AI OPPONENT AVATAR</label>
-                    <select id="ai-hero-select" style="width: 100%; padding: 7px; background: #0c0e15; border: 1px solid #333d5a; border-radius: 6px; color: #fff; font-size: 11.5px;">
-                        <option value="bass">Bass (Technology Realm)</option>
-                        <option value="ramses">Ramses (Fantasy Realm)</option>
-                        <option value="jackson">Jackson (Balanced Realm)</option>
-                        <option value="gh0st">Gh0st (Simulated Partner)</option>
-                    </select>
-                </div>
-
-                <!-- AI Difficulty -->
-                <div style="background: rgba(14, 18, 28, 0.8); border: 1px solid #2a2d40; border-radius: 8px; padding: 12px;">
-                    <label style="display: block; font-size: 11px; font-weight: 800; color: #66bb6a; margin-bottom: 6px;">DIFFICULTY LEVEL</label>
-                    <select id="ai-difficulty-select" style="width: 100%; padding: 7px; background: #0c0e15; border: 1px solid #333d5a; border-radius: 6px; color: #fff; font-size: 11.5px;">
-                        <option value="cadet">Cadet (Easy — Casual On-Curve)</option>
-                        <option value="veteran" selected>Veteran (Normal — Tactical Trades)</option>
-                        <option value="legend">Legend (Hard — Aggressive Lethal Math)</option>
-                    </select>
                 </div>
             </div>
 
             <div style="text-align: center;">
                 <button class="btn-green" onclick="launchCustomAIDuel()" style="padding: 10px 28px; font-size: 13.5px; font-weight: 900; letter-spacing: 1px;">
-                    ⚔️ START AI DUEL
+                    ⚔️ START TRAINING DUEL WITH GH0ST
                 </button>
             </div>
         </div>
@@ -15608,21 +15600,16 @@ function spawnToken(tokenKey = 'shield') {
         function launchCustomAIDuel() {
             const pSel = document.getElementById('ai-player-deck-select');
             const oSel = document.getElementById('ai-opponent-deck-select');
-            const hSel = document.getElementById('ai-hero-select');
-            const dSel = document.getElementById('ai-difficulty-select');
 
             const playerDeckName = pSel ? pSel.value : 'Starter Deck - Fractures in Time';
             const aiDeckName = oSel ? oSel.value : 'Starter Deck - Fractures in Time';
-            const aiHero = hSel ? hSel.value : 'bass';
-            const diff = dSel ? dSel.value : 'veteran';
 
             isAIModeActive = true;
-            aiDifficultySetting = diff;
-            aiHeroAvatar = aiHero;
+            aiDifficultySetting = 'standard';
+            aiHeroAvatar = 'gh0st';
 
             closeAIMatchModal();
-            const heroName = aiHero === 'ramses' ? 'Ramses (AI)' : (aiHero === 'jackson' ? 'Jackson (AI)' : (aiHero === 'gh0st' ? 'Gh0st (AI)' : 'Bass (AI)'));
-            startAIPlaytestArena(playerDeckName, aiDeckName, heroName, aiHero, diff);
+            startAIPlaytestArena(playerDeckName, aiDeckName, 'Gh0st (Training AI)', 'gh0st', 'standard');
         }
 
         // --- CORE AI ARENA EXECUTION ---
@@ -15705,6 +15692,8 @@ function spawnToken(tokenKey = 'shield') {
 
             // Launch Split Board
             initPvPSplitBoard();
+            isAIModeActive = true;
+            isOnlinePvPActive = false;
             executeMatchCoinFlip(currentPvPRole === 'host');
 
             // 4. Populate AI Deck with strictly non-barrier cards
@@ -15992,7 +15981,9 @@ function spawnToken(tokenKey = 'shield') {
             const oppHalf = document.getElementById('pvp-opponent-half');
             if (!oppHalf) return;
 
-            const oppHeroImg = `Assets/Characters/${pvpRemotePlayer.hero === 'jackson' ? 'White_jackson_main.webp' : (pvpRemotePlayer.hero === 'ramses' ? 'Red_ramses_main.webp' : (pvpRemotePlayer.hero === 'gh0st' ? 'Gh0st_Full.webp' : 'Yellow_Bass_main.webp'))}`;
+            const oppHeroImg = pvpRemotePlayer.hero === 'gh0st'
+                ? 'Assets/Support_Assets/Gh0st_Crop.webp'
+                : `Assets/Characters/${pvpRemotePlayer.hero === 'jackson' ? 'White_jackson_main.webp' : (pvpRemotePlayer.hero === 'ramses' ? 'Red_ramses_main.webp' : 'Yellow_Bass_main.webp')}`;
             
             const oppBarrier = (typeof aiActiveBarrier !== 'undefined' && aiActiveBarrier) 
                 ? aiActiveBarrier 
@@ -18326,7 +18317,8 @@ function spawnToken(tokenKey = 'shield') {
         }
 
         function advanceLocalTurn() {
-            if (typeof isOnlinePvPActive !== 'undefined' && isOnlinePvPActive) {
+            if ((typeof isOnlinePvPActive !== 'undefined' && isOnlinePvPActive) ||
+                (typeof isAIModeActive !== 'undefined' && isAIModeActive)) {
                 passPvPTurn();
                 return;
             }
