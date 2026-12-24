@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How to Play | Universe of Legends TCG</title>
+    <link rel="stylesheet" href="site_styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        .rules-win-banner {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.16), rgba(0, 229, 255, 0.14));
+            border: 1.5px solid rgba(255, 215, 0, 0.5);
+            border-radius: 14px;
+            padding: 20px 24px;
+            margin-bottom: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .rules-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+        }
+        .rules-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 18px;
+        }
+        .rules-card {
+            background: var(--bg-panel);
+            border: 1px solid #24304d;
+            border-radius: 12px;
+            padding: 18px;
+        }
+        .rules-card h3 {
+            margin: 0 0 8px 0;
+            font-size: 16px;
+            color: #fff;
+        }
+        .rules-card p, .rules-card li {
+            font-size: 13.5px;
+            color: #cbd5e1;
+            line-height: 1.55;
+        }
+        .rules-card ul {
+            margin: 8px 0 0;
+            padding-left: 18px;
+        }
+        .kw-pill {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: 0.7px;
+            text-transform: uppercase;
+            padding: 3px 9px;
+            border-radius: 6px;
+            background: rgba(0, 229, 255, 0.14);
+            color: var(--tech-cyan);
+            border: 1px solid rgba(0, 229, 255, 0.35);
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div id="site-header-mount"></div>
+
+    <section class="section">
+        <div class="section-eyebrow">Official Rules &amp; Training &bull; v1.1</div>
+        <h1 class="section-title">How to Play Universe of Legends</h1>
+        <p class="section-sub">Learn the core rules in 3 minutes—no account required. Master Barriers, Energy, Stacking, and The Flow before jumping into the Digital Origins Sandbox.</p>
+
+        <!-- Win Condition Banner -->
+        <div class="rules-win-banner">
+            <div>
+                <div style="font-size:11px; font-weight:900; letter-spacing:1.4px; text-transform:uppercase; color:var(--fantasy-gold);">🏆 Win Condition</div>
+                <div style="font-size:20px; font-weight:900; color:#fff; margin:4px 0;">Break Your Opponent's 5 Barriers &amp; Land 1 Direct Strike</div>
+                <div style="font-size:13.5px; color:#cbd5e1;">Every Barrier broken flips the next one into play. Once all 5 Barriers are shattered, one final unblocked attack wins the match.</div>
+            </div>
+            <a href="UofL_v5.html?view=builder" class="btn btn-gold">▶ Try It in the Web Sandbox</a>
+        </div>
+
+        <!-- Video Tutorial -->
+        <div style="margin-bottom: 38px;">
+            <div class="section-eyebrow">Video Walkthrough</div>
+            <h2 class="section-title" style="font-size:1.55rem;">Official How to Play Tutorial</h2>
+            <div class="video-showcase-wrap">
+                <div class="video-16-9">
+                    <iframe src="https://www.youtube.com/embed/fcmYQyUy_Yk?rel=0" title="Universe of Legends TCG - How to Play" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>
+                </div>
+            </div>
+            <div style="margin-top:10px; font-size:12.5px; color:var(--text-muted);">
+                Prefer YouTube directly? <a href="https://www.youtube.com/watch?v=fcmYQyUy_Yk" target="_blank" rel="noopener noreferrer" style="color:var(--tech-cyan); font-weight:700;">Watch the Official Tutorial on YouTube →</a>
+            </div>
+        </div>
+
+        <!-- The 6 Card Types -->
+        <div style="margin-bottom: 38px;">
+            <div class="section-eyebrow">Know Your Arsenal</div>
+            <h2 class="section-title" style="font-size:1.55rem;">The 6 Card Types</h2>
+            <div class="rules-grid-3">
+                <div class="rules-card">
+                    <span class="kw-pill">1. Units</span>
+                    <h3>Minions, Legends &amp; Celestials</h3>
+                    <p>Your frontline fighters in the 4 Play Zones. <strong>Minions</strong> (up to 3 copies) form your core squad; <strong>Legends</strong> (1 copy each) lead your strategy and can equip Items; <strong>Celestials</strong> (1 copy each) command cosmic power.</p>
+                </div>
+                <div class="rules-card">
+                    <span class="kw-pill" style="color:var(--fantasy-gold); border-color:rgba(255,215,0,0.35); background:rgba(255,215,0,0.12);">2. Items</span>
+                    <h3>Gear &amp; Upgrades (Weight 0–3)</h3>
+                    <p>Equip under Legends that have open <strong>Item Slots</strong> (up to 3 slots per Legend). Each Item has a Weight (0–3) and boosts ATK, DEF, or grants new abilities.</p>
+                </div>
+                <div class="rules-card">
+                    <span class="kw-pill" style="color:#c084fc; border-color:rgba(168,85,247,0.35); background:rgba(168,85,247,0.14);">3. Anchors</span>
+                    <h3>Field Relics (Max 1 Copy)</h3>
+                    <p>Permanent artifacts placed in a Play Zone that reshape the battlefield with ongoing passive effects or activated abilities.</p>
+                </div>
+                <div class="rules-card">
+                    <span class="kw-pill">4. Actions</span>
+                    <h3>Your Turn Spells</h3>
+                    <p>Stored in your 10-card Re/Action Deck and cast from the Activation Zone during your Main Phase to swing tempo or disrupt your opponent.</p>
+                </div>
+                <div class="rules-card">
+                    <span class="kw-pill" style="color:#f472b6; border-color:rgba(244,114,182,0.35); background:rgba(244,114,182,0.14);">5. Re-Actions</span>
+                    <h3>The Flow Responses</h3>
+                    <p>Instant-speed plays cast in response to attacks or effects on <strong>The Flow</strong>. Includes at most 1 powerhouse <strong>ALPHA</strong> card per deck.</p>
+                </div>
+                <div class="rules-card">
+                    <span class="kw-pill" style="color:#4ade80; border-color:rgba(74,222,128,0.35); background:rgba(74,222,128,0.12);">6. Barriers</span>
+                    <h3>Life &amp; Deck Identity</h3>
+                    <p>5 unique horizontal Barrier cards act as both your life total and your deck-building color license. Breaking a Barrier flips the next one face up.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Deck Construction & Setup -->
+        <div style="margin-bottom: 38px;">
+            <div class="section-eyebrow">v1.1 Official Ruleset</div>
+            <h2 class="section-title" style="font-size:1.55rem;">Deck Construction &amp; Match Setup</h2>
+            <div class="rules-grid-2">
+                <div class="rules-card">
+                    <h3>Deck Building Rules</h3>
+                    <ul>
+                        <li><strong>5 Different Barriers:</strong> Choose 5 unique Barriers. Color requirements apply during deck building only: <strong>1-Crystal</strong> = 1 matching Barrier, <strong>2-Crystal</strong> = 2 matching Barriers, <strong>Gray / White</strong> = Neutral.</li>
+                        <li><strong>40–50 Card Universe Deck:</strong> Up to <strong>3 copies</strong> of any Minion or Item; max <strong>1 copy</strong> of any Legend, Celestial, or Anchor.</li>
+                        <li><strong>Up to 10-Card Re/Action Deck:</strong> Max <strong>1 copy</strong> of each card, and at most <strong>1 ALPHA</strong> Action or Re-Action per deck.</li>
+                    </ul>
+                </div>
+                <div class="rules-card">
+                    <h3>Match Start Sequence</h3>
+                    <ul>
+                        <li><strong>High Roll / Coin Toss:</strong> Determine who takes the first turn.</li>
+                        <li><strong>Barrier Reveal:</strong> Place your 5 Barriers in your Barrier Zone and reveal the top Barrier.</li>
+                        <li><strong>Draw 7 + Mulligan:</strong> Draw 7 cards (you may mulligan once), then place <strong>2 Starting Energy cards</strong> from your hand into your Energy Zone (Max 10).</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Turn Phases & Combat -->
+        <div style="margin-bottom: 38px;">
+            <div class="section-eyebrow">Turn Structure</div>
+            <h2 class="section-title" style="font-size:1.55rem;">Turn Phases, Combat &amp; The Flow</h2>
+            <div class="rules-grid-2">
+                <div class="rules-card">
+                    <h3>4 Turn Phases</h3>
+                    <ul>
+                        <li><strong>1. Draw Phase:</strong> Draw <strong>2 cards</strong> (the starting player draws <strong>1 card</strong> on Turn 1).</li>
+                        <li><strong>2. Charge Phase:</strong> Ready all rested Units &amp; Energy cards, then place up to <strong>1 card</strong> from your hand into your Energy Zone (Max 10).</li>
+                        <li><strong>3. Main Phase:</strong> Fluidly play Units, Items, Anchors, and Actions, activate abilities, and declare attacks in any order.</li>
+                        <li><strong>4. End Phase:</strong> Damage on surviving Units clears at the end of each turn.</li>
+                    </ul>
+                </div>
+                <div class="rules-card">
+                    <h3>Combat &amp; The Flow</h3>
+                    <ul>
+                        <li><strong>No Summoning Sickness:</strong> Units can attack on the same turn they are played.</li>
+                        <li><strong>Legal Targets:</strong> Rest your attacker to target a <strong>rested enemy Unit</strong> or the opponent's <strong>Barrier Zone</strong>.</li>
+                        <li><strong>The Flow (LIFO Chain):</strong> Defenders may block with a standing Unit or chain Re-Actions. Effects resolve Last-In, First-Out.</li>
+                        <li><strong>Simultaneous Combat:</strong> Units deal ATK vs. DEF simultaneously; if damage &ge; DEF, the Unit goes to <strong>The Unknown</strong>.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Keywords Glossary -->
+        <div style="margin-bottom: 38px;">
+            <div class="section-eyebrow">Quick Reference</div>
+            <h2 class="section-title" style="font-size:1.55rem;">Keywords Glossary</h2>
+            <div class="rules-grid-3">
+                <div class="rules-card"><span class="kw-pill">MOBILIZE</span><p>This Minion can stack over or under other Mobilize Minions in the same Play Zone (up to 3 cards stacked).</p></div>
+                <div class="rules-card"><span class="kw-pill">FAMILIAR</span><p>Stacks underneath a Legend to grant bonus stats or ongoing Stack Abilities while attached.</p></div>
+                <div class="rules-card"><span class="kw-pill" style="color:var(--fantasy-gold); border-color:rgba(255,215,0,0.35); background:rgba(255,215,0,0.12);">SPARK</span><p>Activates a bonus effect when this card is placed into or tapped inside your Energy Zone.</p></div>
+                <div class="rules-card"><span class="kw-pill">ARRIVE</span><p>Triggers automatically the moment this card enters play in a Play Zone.</p></div>
+                <div class="rules-card"><span class="kw-pill" style="color:#f43f5e; border-color:rgba(244,63,94,0.35); background:rgba(244,63,94,0.12);">VAPORIZE</span><p>Triggers when this card is destroyed or sent from the field to The Unknown.</p></div>
+                <div class="rules-card"><span class="kw-pill">LEVITATE</span><p>Evades ground-based blockers or grants aerial combat priority as printed on the card.</p></div>
+                <div class="rules-card"><span class="kw-pill" style="color:#c084fc; border-color:rgba(168,85,247,0.35); background:rgba(168,85,247,0.14);">FEAR</span><p>Restricts weaker opposing Units from blocking this attacker during combat.</p></div>
+                <div class="rules-card"><span class="kw-pill" style="color:#fb923c; border-color:rgba(251,146,60,0.35); background:rgba(251,146,60,0.12);">SLASH</span><p>Deals piercing combat damage or extra strike pressure against defending targets.</p></div>
+                <div class="rules-card"><span class="kw-pill" style="color:#94a3b8; border-color:rgba(148,163,184,0.35); background:rgba(148,163,184,0.12);">THE UNKNOWN</span><p>Your discard / destroyed pile. Certain Legends (like Marie) and Spark effects can revive cards from The Unknown.</p></div>
+            </div>
+        </div>
+
+        <!-- Bottom CTA -->
+        <div class="club-banner">
+            <div style="max-width: 620px;">
+                <div class="section-eyebrow" style="color: var(--tech-cyan);">Ready to Practice?</div>
+                <h2 class="section-title" style="margin-bottom: 8px;">Test Your First Universe Free</h2>
+                <p style="color: #cbd5e1; margin: 0; font-size: 14.5px;">
+                    Jump into the Digital Origins Sandbox as a guest—no account needed—or ask rules questions with fellow D-Rangers on Discord.
+                </p>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <a href="UofL_v5.html" class="btn btn-gold">▶ Try It in the Web Sandbox</a>
+                <a href="https://discord.com/invite/rPA6CQQb" target="_blank" rel="noopener noreferrer" class="btn btn-discord discord-invite-link">💬 Ask Rules Questions on Discord</a>
+            </div>
+        </div>
+    </section>
+
+    <div id="site-footer-mount"></div>
+
+    <!-- D-RANGER CLUB AUTH MODAL -->
+    <div id="web-club-modal" class="modal-hidden" onclick="if(event.target===this) closeWebClubModal()">
+        <div class="modal-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h3 style="margin:0; color:var(--crystal-green);">🌌 D-Ranger Club Account</h3>
+                <button class="modal-close-btn" onclick="closeWebClubModal()" aria-label="Close modal">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg>
+                </button>
+            </div>
+            <div id="web-club-logged-out">
+                <div style="display:flex; gap:8px; margin-bottom:12px;">
+                    <button id="wc-tab-in" class="btn btn-green" onclick="setWebClubMode('signin')" style="flex:1;">Existing Login</button>
+                    <button id="wc-tab-up" class="btn btn-cyan" onclick="setWebClubMode('signup')" style="flex:1;">New D-Ranger</button>
+                </div>
+                <input id="wc-username" type="text" placeholder="Duelist Handle (for new accounts)..." style="display:none; width:100%; margin-bottom:8px; background:#080c17; color:#fff; border:1px solid #334155; border-radius:6px; padding:9px;">
+                <input id="wc-email" type="email" placeholder="Email Address..." style="width:100%; margin-bottom:8px; background:#080c17; color:#fff; border:1px solid #334155; border-radius:6px; padding:9px;">
+                <input id="wc-password" type="password" placeholder="Password (6+ characters)..." style="width:100%; margin-bottom:10px; background:#080c17; color:#fff; border:1px solid #334155; border-radius:6px; padding:9px;">
+                <div id="wc-status" style="display:none; font-size:12px; margin-bottom:10px;"></div>
+                <button class="btn btn-gold" onclick="submitWebClubAuth()" style="width:100%;">Continue ▶</button>
+            </div>
+            <div id="web-club-logged-in" style="display:none;">
+                <p id="wc-profile-info" style="color:#e2e8f0; margin:0 0 14px 0;"></p>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <a href="UofL_v5.html?view=builder" class="btn btn-gold" style="flex:1;">Open Deck Builder</a>
+                    <button class="btn btn-cyan" onclick="webClubSignOut()">Sign Out</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="site_shared.js"></script>
+</body>
+</html>

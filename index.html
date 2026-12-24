@@ -8,54 +8,36 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-    <div class="announcement-bar">
-        ⚡ <strong>Fractures in Time</strong> &amp; <strong>Digital Origins</strong> Open Beta Live Now!
-        <a href="UofL_v5.html">Launch Game App →</a>
-    </div>
+    <div id="site-header-mount"></div>
 
-    <header class="site-header">
-        <div class="header-inner">
-            <a href="index.html" class="brand-link">
-                <img src="Assets/Support_Assets/Mini_Logo.webp" alt="Universe of Legends" onerror="this.src='Assets/Support_Assets/Mini_Logo.png'">
-                <span class="brand-title">UNIVERSE OF LEGENDS</span>
-            </a>
-            <nav class="nav-links">
-                <a href="index.html" class="active">Home</a>
-                <a href="discover.html" class="">Discover</a>
-                <a href="cards.html" class="">Card Database</a>
-                <a href="packs.html" class="">Pack Simulator</a>
-                <a href="products.html" class="">Products</a>
-                <a href="news.html" class="">News</a>
-            </nav>
-            <div class="header-cta">
-                <button id="web-club-btn" class="btn btn-green" onclick="openWebClubModal()">👤 D-Ranger Club</button>
-                <a href="UofL_v5.html" class="btn btn-gold">▶ Play Online</a>
-            </div>
-        </div>
-    </header>
-
-
+    <!-- 1. HERO SECTION (HOOK + VISUAL PROOF + 2 FOCUSED CTAS) -->
     <section class="hero-wrap">
         <div class="hero-grid">
             <div>
-                <div class="section-eyebrow">Official Trading Card Game</div>
+                <div class="section-eyebrow">Official Trading Card Game &bull; Set 1: Fractures in Time</div>
                 <h1 class="hero-h1">A Universe of <span>Possibilities</span></h1>
                 <p class="hero-lead">
-                    Universe of Legends is a fast-paced trading card game that plunges you into the role of a <strong>D-Ranger</strong>, a protector of Universes. Build your Universe with powerful Legends, Minions, and Items, harness your CDM to turn the tide of battle, and outmaneuver opponents to become the Primary Timeline.
+                    Step into the role of a <strong>D-Ranger</strong>—build your 40–50 card Universe with Legends, Minions, and Items, break your rival's 5 Barriers, and become the Primary Timeline.
                 </p>
                 <div class="hero-actions">
-                    <a href="UofL_v5.html" class="btn btn-gold">▶ Start Playing</a>
-                    <a href="UofL_v5.html?view=explorer" class="btn btn-cyan">🌌 Explore Multiverse</a>
-                    <a href="news.html" class="btn btn-purple">Latest News</a>
+                    <a href="UofL_v5.html" class="btn btn-gold">▶ Play Free Online</a>
+                    <a href="how-to-play.html" class="btn btn-cyan">📖 How to Play</a>
                 </div>
             </div>
             <div class="hero-visual">
                 <img src="Assets/Color_Logo_Tight.webp" alt="Universe of Legends Logo" class="hero-logo-main" onerror="this.src='Assets/Color_Logo.png'">
                 <img src="Assets/Support_Assets/Fractures_In_Time.webp" alt="Fractures in Time" class="hero-set-badge" onerror="this.src='Assets/Support_Assets/Fractures_In_Time.png'">
+                <div class="hero-cards-fan" aria-label="Featured Set 1 Legend Cards">
+                    <img class="hero-fan-card" src="Card_Images/FIT-062.webp" alt="Raya, Fearless Protector" onerror="this.onerror=null;this.src='Card_Images/FIT-062.png'">
+                    <img class="hero-fan-card" src="Card_Images/FIT-036.webp" alt="Bass, Protector of the Frontier" onerror="this.onerror=null;this.src='Card_Images/FIT-036.png'">
+                    <img class="hero-fan-card" src="Card_Images/FIT-056.webp" alt="Marie, Misunderstood Witch" onerror="this.onerror=null;this.src='Card_Images/FIT-056.png'">
+                    <img class="hero-fan-card" src="Card_Images/FIT-031.webp" alt="Alice, Fractured Across Realities" onerror="this.onerror=null;this.src='Card_Images/FIT-031.png'">
+                </div>
             </div>
         </div>
     </section>
 
+    <!-- 2. OFFICIAL ANIMATED SHOWCASE -->
     <section class="section" style="padding-bottom: 24px;">
         <div class="section-eyebrow">Official Animated Showcase</div>
         <h2 class="section-title">Avaloy Studios Presents: Universe of Legends</h2>
@@ -67,63 +49,178 @@
         </div>
     </section>
 
+    <!-- 3. INTERACTIVE "TRY IT FREE" TRIO -->
     <section class="section" style="padding-top: 20px;">
-        <div class="section-eyebrow">Get to Know Universe of Legends</div>
-        <h2 class="section-title">Everything in One Portal</h2>
-        <p class="section-sub">Jump straight into the digital card game app, browse the card database, or discover the lore.</p>
+        <div class="section-eyebrow">Try It Free</div>
+        <h2 class="section-title">Jump In Without an Account</h2>
+        <p class="section-sub">Open virtual Shard Packs, explore every card in Set 1, or learn the rules in 3 minutes.</p>
         <div class="tile-grid">
-            <a href="UofL_v5.html?view=howtoplay" class="portal-tile">
-                <div class="tile-icon">📖</div>
+            <a href="packs.html" class="portal-tile">
+                <div class="tile-icon">🎁</div>
                 <div>
-                    <h3 class="tile-title">Learn to Play</h3>
-                    <p class="tile-desc">New to Universe of Legends? Start your D-Ranger training with Gh0st's step-by-step guide.</p>
+                    <h3 class="tile-title">Rip a Virtual Pack</h3>
+                    <p class="tile-desc">Crack 7-card virtual Shard Packs from Fractures in Time with guaranteed Alt Art Rare pulls.</p>
                 </div>
             </a>
             <a href="cards.html" class="portal-tile">
                 <div class="tile-icon">🗂️</div>
                 <div>
-                    <h3 class="tile-title">Card Database</h3>
-                    <p class="tile-desc">Browse all 149+ Legends, Minions, Barriers, Items, Anchors, and Re/Actions with full card art.</p>
+                    <h3 class="tile-title">Browse Fractures in Time Cards</h3>
+                    <p class="tile-desc">Filter all 149 Set 1 Legends, Minions, Barriers, Items, Anchors, and Re/Actions by color and type.</p>
                 </div>
             </a>
-            <a href="UofL_v5.html?view=builder" class="portal-tile">
-                <div class="tile-icon">🛠️</div>
+            <a href="how-to-play.html" class="portal-tile">
+                <div class="tile-icon">📖</div>
                 <div>
-                    <h3 class="tile-title">Deck Builder &amp; Sandbox</h3>
-                    <p class="tile-desc">Construct 40–50 card Universes with Stacks/Table views, energy curves, and solo playtesting.</p>
+                    <h3 class="tile-title">Learn the Rules in 3 Minutes</h3>
+                    <p class="tile-desc">Read the v1.1 Quick-Start Guide—Barriers, Energy, Stacking, The Flow, and G0st's Keyword Glossary.</p>
                 </div>
             </a>
-            <a href="UofL_v5.html?view=explorer" class="portal-tile">
-                <div class="tile-icon">🌌</div>
-                <div>
-                    <h3 class="tile-title">Multiverse Explorer</h3>
-                    <p class="tile-desc">Discover community Universes, read strategy primers, clone lists, and playtest them in Sandbox.</p>
+        </div>
+    </section>
+
+    <!-- 4. LEGENDS & THREE REALMS PREVIEW -->
+    <section class="section" style="padding-top: 10px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
+            <div>
+                <div class="section-eyebrow">The Multiverse</div>
+                <h2 class="section-title" style="margin-bottom:4px;">Three Realms &amp; Featured Legends</h2>
+                <p class="section-sub" style="margin-bottom:0;">Every variant believes their timeline deserves to survive.</p>
+            </div>
+            <a href="discover.html" class="btn btn-cyan">Explore Full Lore &amp; Legends →</a>
+        </div>
+        <div class="news-grid">
+            <article class="news-card">
+                <div class="news-thumb"><img src="Assets/Characters/Yellow_Bass_main.webp" alt="Bass" style="object-position:center 20%;" onerror="this.src='Assets/Characters/Yellow_Bass_main.png'"></div>
+                <div class="news-body">
+                    <span class="news-tag" style="color:var(--tech-cyan);">Realm I &bull; Tech</span>
+                    <h3 class="news-title">The Vanguard Ascension</h3>
+                    <p class="news-desc">Bass, Raya, Jackson, and G0st wield Chronotech Devices (CDMs) to defend the Primary Timeline from collapsing rifts.</p>
                 </div>
-            </a>
-            <a href="packs.html" class="portal-tile">
-                <div class="tile-icon">🎁</div>
-                <div>
-                    <h3 class="tile-title">Pack Simulator</h3>
-                    <p class="tile-desc">Crack virtual Fractures in Time booster packs and discover rare Legends and foil variants.</p>
+            </article>
+            <article class="news-card">
+                <div class="news-thumb"><img src="Assets/Characters/Red_ramses_main.webp" alt="Ramses" style="object-position:center 20%;" onerror="this.src='Assets/Characters/Red_ramses_main.png'"></div>
+                <div class="news-body">
+                    <span class="news-tag" style="color:#c084fc;">Realm II &bull; Magic</span>
+                    <h3 class="news-title">Crossroads Mystics &amp; Sovereigns</h3>
+                    <p class="news-desc">Ramses and Marie command The Unknown, Temptation tokens, and ancient arcane power across contested crossroads.</p>
                 </div>
-            </a>
-            <a href="products.html" class="portal-tile">
-                <div class="tile-icon">🃏</div>
-                <div>
-                    <h3 class="tile-title">Starter Decks &amp; Products</h3>
-                    <p class="tile-desc">Explore physical starter decks, booster packs, and upcoming releases from UrbanTCG Entertainment.</p>
+            </article>
+            <article class="news-card">
+                <div class="news-thumb"><img src="Card_Images/FIT-031.webp" alt="Alice" style="object-position:center 20%;" onerror="this.src='Card_Images/FIT-031.png'"></div>
+                <div class="news-body">
+                    <span class="news-tag" style="color:var(--fantasy-gold);">Realm III &bull; Fantasy</span>
+                    <h3 class="news-title">Fractured Wonders &amp; Privateers</h3>
+                    <p class="news-desc">Alice, Zulu, and dimensional explorers navigate shattered realities and cosmic trials set in motion by Atlas.</p>
                 </div>
-            </a>
+            </article>
+        </div>
+    </section>
+
+    <!-- 5. PRODUCT LINEUP & DEMO ACCESS -->
+    <section class="section" style="padding-top: 10px;">
+        <div class="section-eyebrow">Collect &amp; Play</div>
+        <h2 class="section-title">Product Lineup &amp; Tabletop Demo</h2>
+        <p class="section-sub">Play digitally for free or bring Fractures in Time to your local tabletop.</p>
+        <div class="news-grid">
+            <div class="news-card">
+                <div class="news-thumb"><img src="Assets/Support_Assets/Fractures_In_Time.webp" alt="Starter Sets" style="object-fit:contain; padding:18px;" onerror="this.src='Assets/Support_Assets/Fractures_In_Time.png'"></div>
+                <div class="news-body">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                        <span class="news-tag">Available Now</span>
+                        <span class="badge-pill" style="background:rgba(0,230,118,0.14); color:#4ade80; border:1px solid rgba(74,222,128,0.4);">Starter Box</span>
+                    </div>
+                    <h3 class="news-title">Fractures in Time Starter Sets</h3>
+                    <p class="news-desc">104-card physical Starter Box with 40-card Main Universe, 10 Re/Actions, 5 Barriers, rival deck, and v1.1 Rulebook.</p>
+                    <a href="UofL_v5.html?view=builder" class="btn btn-gold" style="align-self:flex-start; padding:6px 13px; font-size:12px;">Preview in Builder →</a>
+                </div>
+            </div>
+            <div class="news-card">
+                <div class="news-thumb"><img src="Assets/Booster_Pack.webp" alt="Booster Packs" style="object-fit:contain; padding:12px;" onerror="this.src='Assets/Booster_Pack.png'"></div>
+                <div class="news-body">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                        <span class="news-tag" style="color:#c084fc;">Coming Soon</span>
+                        <span class="badge-pill" style="background:rgba(168,85,247,0.16); color:#d8b4fe; border:1px solid rgba(168,85,247,0.4);">5-Card Physical</span>
+                    </div>
+                    <h3 class="news-title">Fractures in Time Booster Packs</h3>
+                    <p class="news-desc">5-card physical Shard Packs (7 cards in the Digital Simulator) with Alt Arts and 20-pack Collector Display Boxes.</p>
+                    <a href="packs.html" class="btn btn-purple" style="align-self:flex-start; padding:6px 13px; font-size:12px;">Open Virtual Pack →</a>
+                </div>
+            </div>
+            <div class="news-card">
+                <div class="news-thumb"><img src="Assets/Playmats/Radiating_Lotus.png" alt="Official TCG Playmats" style="object-fit:cover;"></div>
+                <div class="news-body">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                        <span class="news-tag" style="color:var(--tech-cyan);">Tabletop Accessories</span>
+                        <span class="badge-pill" style="background:rgba(0,229,255,0.14); color:var(--tech-cyan); border:1px solid rgba(0,229,255,0.4);">3 Designs</span>
+                    </div>
+                    <h3 class="news-title">Official TCG Playmats</h3>
+                    <p class="news-desc">Standard 24" × 14" non-slip neoprene playmats with stitched cloth tops—test all designs live in the Sandbox.</p>
+                    <a href="UofL_v5.html" class="btn btn-cyan" style="align-self:flex-start; padding:6px 13px; font-size:12px;">Sandbox Demo →</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. DATED LATEST NEWS -->
+    <section class="section" style="padding-top: 10px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
+            <div>
+                <div class="section-eyebrow">Transmissions</div>
+                <h2 class="section-title" style="margin-bottom:0;">Latest News</h2>
+            </div>
+            <a href="news.html" class="btn btn-cyan">All Transmissions →</a>
+        </div>
+        <div class="news-grid">
+            <article class="news-card">
+                <div class="news-thumb"><img src="Assets/Booster_Pack.webp" alt="Fractures in Time" style="object-fit:contain; padding:12px;" onerror="this.src='Assets/Booster_Pack.png'"></div>
+                <div class="news-body">
+                    <div style="display:flex; justify-content:space-between; align-items:center;"><span class="news-tag">Trading Card Game</span><span class="news-date">Dec 2026</span></div>
+                    <h3 class="news-title">Fractures in Time Starter Decks Live</h3>
+                    <p class="news-desc">Step into the Primary Timeline with Set 1 featuring Bass, Ramses, Jackson, and 149 cards across Tech, Fantasy, and Magic.</p>
+                    <button type="button" class="btn btn-cyan" onclick="openHomeNewsArticle(0)" style="align-self:flex-start; padding:5px 12px; font-size:12px;">Read Transmission →</button>
+                </div>
+            </article>
+            <article class="news-card">
+                <div class="news-thumb"><img src="Assets/Support_Assets/Gh0st_Full.webp" alt="G0st AI Simulator" style="object-fit:contain; padding:10px;" onerror="this.src='Assets/Support_Assets/Gh0st_Full.png'"></div>
+                <div class="news-body">
+                    <div style="display:flex; justify-content:space-between; align-items:center;"><span class="news-tag">Digital Origins</span><span class="news-date">Dec 2026</span></div>
+                    <h3 class="news-title">G0st Training Simulation &amp; PvP Arena</h3>
+                    <p class="news-desc">Preview the Deck Builder and Multiverse Explorer as a guest, practice against G0st, or duel players live via WebRTC.</p>
+                    <button type="button" class="btn btn-cyan" onclick="openHomeNewsArticle(1)" style="align-self:flex-start; padding:5px 12px; font-size:12px;">Read Transmission →</button>
+                </div>
+            </article>
+            <article class="news-card">
+                <div class="news-thumb"><img src="Assets/Support_Assets/Fractures_In_Time.webp" alt="Upcoming Set 2" style="object-fit:contain; padding:18px;" onerror="this.src='Assets/Support_Assets/Fractures_In_Time.png'"></div>
+                <div class="news-body">
+                    <div style="display:flex; justify-content:space-between; align-items:center;"><span class="news-tag">Development Roadmap</span><span class="news-date">Dec 2026</span></div>
+                    <h3 class="news-title">Upcoming Set 2 (Title TBA)</h3>
+                    <p class="news-desc">In active development—introducing new archetypes, a brand-new card type, and expanded story lore across the Multiverse.</p>
+                    <button type="button" class="btn btn-cyan" onclick="openHomeNewsArticle(2)" style="align-self:flex-start; padding:5px 12px; font-size:12px;">Read Transmission →</button>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- 7. LIVE DISCORD + D-RANGER CLUB -->
+    <section class="section" style="padding-top:10px; padding-bottom: 12px;">
+        <div class="social-discord-banner">
+            <div>
+                <div style="font-size:11px; font-weight:900; text-transform:uppercase; letter-spacing:1.4px; color:#a5b4fc;">Official Discord Server <span id="discord-online-count" style="display:none; margin-left:8px; color:#4ade80;"></span></div>
+                <div style="font-size:20px; font-weight:900; color:#fff; margin:2px 0;">💬 Universe of Legends Community</div>
+                <div style="font-size:13.5px; color:#cbd5e1;">Find live PvP matches, share decklists, ask rules questions, and connect with fellow D-Rangers.</div>
+            </div>
+            <a href="https://discord.com/invite/rPA6CQQb" target="_blank" rel="noopener noreferrer" class="btn btn-discord discord-invite-link">💬 Join Discord Server →</a>
         </div>
     </section>
 
     <section class="section" style="padding-top: 10px;">
         <div class="club-banner">
             <div style="max-width: 640px;">
-                <div class="section-eyebrow" style="color: var(--crystal-green);">Your Key to the Multiverse</div>
+                <div class="section-eyebrow" style="color: var(--crystal-green);">Free Cloud-Save &amp; Deck Sync</div>
                 <h2 class="section-title" style="margin-bottom: 8px;">Join the D-Ranger Club</h2>
                 <p style="color: #cbd5e1; margin: 0; font-size: 14.5px;">
-                    Create a free D-Ranger Cloud Account to sync your Universes across desktop and mobile, publish strategy primers, and jump straight into Digital Origins.
+                    Ready to save your brews? Create a free D-Ranger Cloud Account to sync your Universes across desktop and mobile and join ranked PvP lobbies.
                 </p>
             </div>
             <div style="display:flex; gap:10px; flex-wrap:wrap;">
@@ -133,63 +230,32 @@
         </div>
     </section>
 
+    <div id="site-footer-mount"></div>
 
-    <section class="section" style="padding-top:10px;">
-        <div class="social-discord-banner">
-            <div>
-                <div style="font-size:11px; font-weight:900; text-transform:uppercase; letter-spacing:1.4px; color:#a5b4fc;">Official Discord Server <span id="discord-online-count" style="display:none; margin-left:8px; color:#4ade80;"></span></div>
-                <div style="font-size:20px; font-weight:900; color:#fff; margin:2px 0;">💬 Universe of Legends Community</div>
-                <div style="font-size:13.5px; color:#cbd5e1;">Find live PvP matches, share decklists, ask rules questions, and connect with fellow D-Rangers.</div>
+    <!-- HOME NEWS ARTICLE MODAL -->
+    <div id="home-news-modal" class="modal-hidden" onclick="if(event.target===this) closeHomeNewsModal()">
+        <div class="modal-box" style="max-width: 580px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <span id="hnm-tag" class="news-tag">Transmission</span>
+                <button class="modal-close-btn" onclick="closeHomeNewsModal()" aria-label="Close modal">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg>
+                </button>
             </div>
-            <a href="https://discord.com/channels/1042663958114480158" target="_blank" rel="noopener noreferrer" class="btn btn-discord discord-invite-link">💬 Join Discord Server →</a>
+            <h3 id="hnm-title" style="margin:0 0 6px 0; color:#fff; font-size:1.3rem;"></h3>
+            <div id="hnm-date" class="news-date" style="margin-bottom:12px;"></div>
+            <p id="hnm-body" style="color:#cbd5e1; font-size:14px; line-height:1.6; margin:0 0 16px 0;"></p>
+            <a id="hnm-cta" href="news.html" class="btn btn-gold">Continue →</a>
         </div>
-    </section>
-
-    <footer class="site-footer">
-        <div class="footer-inner">
-            <div class="footer-col">
-                <h4>Universe of Legends TCG</h4>
-                <p style="font-size:12.5px; color:var(--text-muted); margin:0 0 10px 0;">
-                    © 2026 UrbanTCG Entertainment LLC. Universe of Legends TCG is a trademark of UrbanTCG Entertainment LLC.
-                </p>
-                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px;">
-                    <a href="https://www.instagram.com/universe_of_legends?bqrl=eGhzODIwbmozOG1y" target="_blank" rel="noopener noreferrer" style="color:#f472b6; font-weight:700;">Instagram</a>
-                    <a href="https://youtu.be/-nsSai2rYNY?is=fDCl9y4LNltJkZ1c" target="_blank" rel="noopener noreferrer" style="color:#ff3d57; font-weight:700;">YouTube</a>
-                    <a href="https://discord.gg/YOUR_INVITE_CODE" target="_blank" rel="noopener noreferrer" class="discord-invite-link" style="color:#818cf8; font-weight:700;">Discord</a>
-                </div>
-            </div>
-            <div class="footer-col">
-                <h4>Explore</h4>
-                <a href="discover.html">Lore &amp; Legends</a>
-                <a href="cards.html">Card Database</a>
-                <a href="products.html">Products</a>
-                <a href="news.html">News &amp; Updates</a>
-                <a href="UofL_v5.html?view=howtoplay">How to Play</a>
-            </div>
-            <div class="footer-col">
-                <h4>Digital App</h4>
-                <a href="UofL_v5.html">Launch Digital Origins</a>
-                <a href="UofL_v5.html?view=builder">Deck Builder</a>
-                <a href="UofL_v5.html?view=explorer">Multiverse Explorer</a>
-                <a href="packs.html">Pack Simulator</a>
-            </div>
-            <div class="footer-col">
-                <h4>Join Our Mailing List</h4>
-                <form onsubmit="event.preventDefault(); document.getElementById('nl-msg').style.display='block'; this.reset();" style="display:flex; gap:6px; flex-wrap:wrap;">
-                    <input type="email" required placeholder="Email address..." style="flex:1; min-width:160px; background:#0b1020; color:#fff; border:1px solid #334155; border-radius:6px; padding:7px 10px; font-size:12px;">
-                    <button type="submit" class="btn btn-cyan" style="padding:7px 12px; font-size:12px;">Subscribe</button>
-                </form>
-                <div id="nl-msg" style="display:none; font-size:11.5px; color:var(--crystal-green); margin-top:6px;">Subscribed for Universe of Legends updates!</div>
-            </div>
-        </div>
-    </footer>
+    </div>
 
     <!-- D-RANGER CLUB AUTH MODAL -->
     <div id="web-club-modal" class="modal-hidden" onclick="if(event.target===this) closeWebClubModal()">
         <div class="modal-box">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
                 <h3 style="margin:0; color:var(--crystal-green);">🌌 D-Ranger Club Account</h3>
-                <button class="btn btn-cyan" onclick="closeWebClubModal()" style="padding:4px 10px; font-size:11px;">✕</button>
+                <button class="modal-close-btn" onclick="closeWebClubModal()" aria-label="Close modal">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg>
+                </button>
             </div>
             <div id="web-club-logged-out">
                 <div style="display:flex; gap:8px; margin-bottom:12px;">
@@ -213,5 +279,48 @@
     </div>
 
     <script src="site_shared.js"></script>
+    <script>
+        const HOME_NEWS_ITEMS = [
+            {
+                tag: 'Trading Card Game',
+                date: 'Published December 2026',
+                title: 'Fractures in Time Starter Decks Live',
+                body: 'Step into the Primary Timeline with Set 1: Fractures in Time! The 104-card physical Starter Box includes a 40-card Main Universe, 10 Re/Actions, 5 Barriers, a companion rival deck, and the v1.1 Pocket Rulebook—or preview every list free inside Digital Origins.',
+                ctaLabel: 'View Products →',
+                ctaHref: 'products.html'
+            },
+            {
+                tag: 'Digital Origins',
+                date: 'Published December 2026',
+                title: 'G0st Training Simulation & PvP Arena',
+                body: 'Digital Origins now lets new players preview the Deck Builder and Multiverse Explorer in Guest Mode with zero login wall. Practice core turn phases, Energy, and The Flow against G0st, or host a live WebRTC PvP match with friends.',
+                ctaLabel: 'Launch Digital Origins →',
+                ctaHref: 'UofL_v5.html'
+            },
+            {
+                tag: 'Development Roadmap',
+                date: 'Published December 2026',
+                title: 'Upcoming Set 2 (Title TBA)',
+                body: 'Set 2 is in active development at UrbanTCG Entertainment! Expect new archetypes, a brand-new card type, and expanded story lore across the Tech, Magic, and Fantasy Realms. Stay tuned to our Discord and News feed for the official reveal.',
+                ctaLabel: 'Explore Set 1 Lore →',
+                ctaHref: 'discover.html'
+            }
+        ];
+        function openHomeNewsArticle(idx) {
+            const item = HOME_NEWS_ITEMS[idx];
+            if (!item) return;
+            document.getElementById('hnm-tag').innerText = item.tag;
+            document.getElementById('hnm-title').innerText = item.title;
+            document.getElementById('hnm-date').innerText = item.date;
+            document.getElementById('hnm-body').innerText = item.body;
+            const cta = document.getElementById('hnm-cta');
+            cta.innerText = item.ctaLabel;
+            cta.href = item.ctaHref;
+            document.getElementById('home-news-modal').className = 'modal-visible';
+        }
+        function closeHomeNewsModal() {
+            document.getElementById('home-news-modal').className = 'modal-hidden';
+        }
+    </script>
 </body>
 </html>

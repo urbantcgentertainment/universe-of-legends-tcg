@@ -8,31 +8,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-    <div class="announcement-bar">
-        ⚡ <strong>Fractures in Time</strong> &amp; <strong>Digital Origins</strong> Open Beta Live Now!
-        <a href="UofL_v5.html">Launch Game App →</a>
-    </div>
-
-    <header class="site-header">
-        <div class="header-inner">
-            <a href="index.html" class="brand-link">
-                <img src="Assets/Support_Assets/Mini_Logo.webp" alt="Universe of Legends" onerror="this.src='Assets/Support_Assets/Mini_Logo.png'">
-                <span class="brand-title">UNIVERSE OF LEGENDS</span>
-            </a>
-            <nav class="nav-links">
-                <a href="index.html" class="">Home</a>
-                <a href="discover.html" class="">Discover</a>
-                <a href="cards.html" class="active">Card Database</a>
-                <a href="packs.html" class="">Pack Simulator</a>
-                <a href="products.html" class="">Products</a>
-                <a href="news.html" class="">News</a>
-            </nav>
-            <div class="header-cta">
-                <button id="web-club-btn" class="btn btn-green" onclick="openWebClubModal()">👤 D-Ranger Club</button>
-                <a href="UofL_v5.html" class="btn btn-gold">▶ Play Online</a>
-            </div>
-        </div>
-    </header>
+    <div id="site-header-mount"></div>
 
 
     <section class="section">
@@ -60,10 +36,14 @@
                 <option value="Yellow">Yellow</option>
                 <option value="White">White</option>
             </select>
+            <label class="db-alt-pill">
+                <input type="checkbox" id="web-db-alt-only" onchange="renderWebsiteCardDb()" style="accent-color:#ffd700;"> ✨ Alt Art Only
+            </label>
         </div>
 
-        
-        <div style="text-align:center; margin: 10px auto 12px; max-width:1180px;"><label style="display:inline-flex; align-items:center; gap:6px; font-size:12.5px; color:#ffd700; font-weight:700; cursor:pointer; background:rgba(255,215,0,0.08); border:1px solid rgba(255,215,0,0.35); padding:5px 14px; border-radius:999px;"><input type="checkbox" id="web-db-alt-only" onchange="renderWebsiteCardDb()" style="accent-color:#ffd700;"> ✨ Alt Art Only</label></div>
+        <div class="db-results-bar">
+            <span id="web-db-count">Loading cards...</span>
+        </div>
         <div id="web-db-grid" class="card-db-grid">
             <div style="grid-column:1/-1; text-align:center; padding:30px; color:var(--text-muted);">Loading card database...</div>
         </div>
@@ -103,51 +83,16 @@
     </div>
 
 
-    <footer class="site-footer">
-        <div class="footer-inner">
-            <div class="footer-col">
-                <h4>Universe of Legends TCG</h4>
-                <p style="font-size:12.5px; color:var(--text-muted); margin:0 0 10px 0;">
-                    © 2026 UrbanTCG Entertainment LLC. Universe of Legends TCG is a trademark of UrbanTCG Entertainment LLC.
-                </p>
-                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px;">
-                    <a href="https://www.instagram.com/universe_of_legends?bqrl=eGhzODIwbmozOG1y" target="_blank" rel="noopener noreferrer" style="color:#f472b6; font-weight:700;">Instagram</a>
-                    <a href="https://youtu.be/-nsSai2rYNY?is=fDCl9y4LNltJkZ1c" target="_blank" rel="noopener noreferrer" style="color:#ff3d57; font-weight:700;">YouTube</a>
-                    <a href="https://discord.gg/YOUR_INVITE_CODE" target="_blank" rel="noopener noreferrer" class="discord-invite-link" style="color:#818cf8; font-weight:700;">Discord</a>
-                </div>
-            </div>
-            <div class="footer-col">
-                <h4>Explore</h4>
-                <a href="discover.html">Lore &amp; Legends</a>
-                <a href="cards.html">Card Database</a>
-                <a href="products.html">Products</a>
-                <a href="news.html">News &amp; Updates</a>
-                <a href="UofL_v5.html?view=howtoplay">How to Play</a>
-            </div>
-            <div class="footer-col">
-                <h4>Digital App</h4>
-                <a href="UofL_v5.html">Launch Digital Origins</a>
-                <a href="UofL_v5.html?view=builder">Deck Builder</a>
-                <a href="UofL_v5.html?view=explorer">Multiverse Explorer</a>
-                <a href="packs.html">Pack Simulator</a>
-            </div>
-            <div class="footer-col">
-                <h4>Join Our Mailing List</h4>
-                <form onsubmit="event.preventDefault(); document.getElementById('nl-msg').style.display='block'; this.reset();" style="display:flex; gap:6px; flex-wrap:wrap;">
-                    <input type="email" required placeholder="Email address..." style="flex:1; min-width:160px; background:#0b1020; color:#fff; border:1px solid #334155; border-radius:6px; padding:7px 10px; font-size:12px;">
-                    <button type="submit" class="btn btn-cyan" style="padding:7px 12px; font-size:12px;">Subscribe</button>
-                </form>
-                <div id="nl-msg" style="display:none; font-size:11.5px; color:var(--crystal-green); margin-top:6px;">Subscribed for Universe of Legends updates!</div>
-            </div>
-        </div>
-    </footer>
+    <div id="site-footer-mount"></div>
 
     <!-- D-RANGER CLUB AUTH MODAL -->
     <div id="web-club-modal" class="modal-hidden" onclick="if(event.target===this) closeWebClubModal()">
         <div class="modal-box">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
                 <h3 style="margin:0; color:var(--crystal-green);">🌌 D-Ranger Club Account</h3>
-                <button class="btn btn-cyan" onclick="closeWebClubModal()" style="padding:4px 10px; font-size:11px;">✕</button>
+                <button class="modal-close-btn" onclick="closeWebClubModal()" aria-label="Close modal">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg>
+                </button>
             </div>
             <div id="web-club-logged-out">
                 <div style="display:flex; gap:8px; margin-bottom:12px;">

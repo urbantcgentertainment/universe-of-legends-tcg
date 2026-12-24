@@ -1,5 +1,5 @@
 const DISCORD_CONFIG = {
-    inviteUrl: "https://discord.com/channels/1042663958114480158", // Auto-updated from widget.json instant_invite if enabled
+    inviteUrl: "https://discord.com/invite/rPA6CQQb", // Auto-updated from widget.json instant_invite if enabled
     serverId: "1042663958114480158",
     widgetJsonUrl: "https://discord.com/api/guilds/1042663958114480158/widget.json"
 };
@@ -39,7 +39,7 @@ const LEGEND_SPOTLIGHTS = {
     g0st: {
         realm: "TECH • WHITE AFFINITY",
         name: "G0st, Simulated Tech Partner",
-        lore: "The sentient holographic AI partner of the D-Rangers. G0st serves as the tactical drill instructor in the Digital Simulator and evolves into the final boss (Gh0st Singularity) in Chronicles: Story Mode.",
+        lore: "The sentient holographic AI partner of the D-Rangers. G0st serves as the tactical drill instructor in the Digital Simulator, guiding new duelists through core rules and deck testing.",
         webp: "Assets/Support_Assets/Gh0st_Full.webp",
         png: "Assets/Support_Assets/Gh0st_Full.png"
     },
@@ -256,13 +256,21 @@ function renderWebsiteCardDb() {
     const q = (document.getElementById('web-db-search')?.value || '').toLowerCase().trim();
     const tF = document.getElementById('web-db-type')?.value || 'all';
     const cF = document.getElementById('web-db-color')?.value || 'all';
+    const altOnly = Boolean(document.getElementById('web-db-alt-only')?.checked);
 
     const filtered = webCards.filter(c => {
         if (tF !== 'all' && !(c.type || '').toLowerCase().includes(tF.toLowerCase())) return false;
         if (cF !== 'all' && (c.color || '').toLowerCase() !== cF.toLowerCase()) return false;
+        if (altOnly && !(c.isAlt === true || /-\d+-\d+$/.test(c.code || c.id || '') || /\(alt\)/i.test(c.name || ''))) return false;
         if (q && !`${c.code || c.id || ''} ${c.name} ${c.type} ${c.color} ${c.text}`.toLowerCase().includes(q)) return false;
         return true;
     });
+
+    const shown = filtered.slice(0, webDbLimit);
+    const countEl = document.getElementById('web-db-count');
+    if (countEl) {
+        countEl.innerText = `Showing ${shown.length} of ${filtered.length} cards`;
+    }
 
     grid.innerHTML = '';
     if (filtered.length === 0) {
@@ -271,7 +279,7 @@ function renderWebsiteCardDb() {
         return;
     }
 
-    filtered.slice(0, webDbLimit).forEach(card => {
+    shown.forEach(card => {
         const el = document.createElement('div');
         const isHoriz = card.isHorizontal || (card.type || '').toLowerCase().includes('barrier');
         const cLower = (card.color || 'neutral').trim().toLowerCase();
@@ -395,7 +403,95 @@ async function webClubSignOut() {
     if (webSbClient) await webSbClient.auth.signOut();
 }
 
+function renderSharedPortalChrome() {
+    const page = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    const isCardSub = ['cards.html', 'packs.html', 'cards', 'packs'].includes(page);
+    const activeCls = (targets) => targets.includes(page) ? 'active' : '';
+
+    const headerMount = document.getElementById('site-header-mount');
+    if (headerMount) {
+        headerMount.innerHTML = `
+            <div class="announcement-bar">
+                ⚡ <strong>Fractures in Time</strong> &amp; <strong>Digital Origins</strong> Open Beta Live Now!
+                <a href="UofL_v5.html">Launch Game App →</a>
+            </div>
+            <header class="site-header">
+                <div class="header-inner">
+                    <a href="index.html" class="brand-link">
+                        <img src="Assets/Support_Assets/Mini_Logo.webp" alt="Universe of Legends" onerror="this.src='Assets/Support_Assets/Mini_Logo.png'">
+                        <span class="brand-title">UNIVERSE OF LEGENDS</span>
+                    </a>
+                    <nav class="nav-links">
+                        <a href="index.html" class="${activeCls(['', 'index.html'])}">Home</a>
+                        <a href="how-to-play.html" class="${activeCls(['how-to-play.html', 'how-to-play'])}">How to Play</a>
+                        <div class="nav-dropdown">
+                            <button type="button" class="nav-dropdown-btn ${isCardSub ? 'active' : ''}">Cards ▾</button>
+                            <div class="nav-dropdown-menu">
+                                <a href="cards.html" class="${activeCls(['cards.html', 'cards'])}">🗂️ Card Database</a>
+                                <a href="packs.html" class="${activeCls(['packs.html', 'packs'])}">🎁 Pack Simulator</a>
+                                <a href="UofL_v5.html?view=builder">🛠️ Deck Builder</a>
+                            </div>
+                        </div>
+                        <a href="discover.html" class="${activeCls(['discover.html', 'discover'])}">Lore</a>
+                        <a href="products.html" class="${activeCls(['products.html', 'products'])}">Products</a>
+                        <a href="news.html" class="${activeCls(['news.html', 'news'])}">News</a>
+                    </nav>
+                    <div class="header-cta">
+                        <button id="web-club-btn" class="btn btn-green" onclick="openWebClubModal()">👤 D-Ranger Club</button>
+                        <a href="UofL_v5.html" class="btn btn-gold">▶ Play Online</a>
+                    </div>
+                </div>
+            </header>
+        `;
+    }
+
+    const footerMount = document.getElementById('site-footer-mount');
+    if (footerMount) {
+        footerMount.innerHTML = `
+            <footer class="site-footer">
+                <div class="footer-inner">
+                    <div class="footer-col">
+                        <h4>Universe of Legends TCG</h4>
+                        <p style="font-size:12.5px; color:var(--text-muted); margin:0 0 10px 0;">
+                            © 2026 UrbanTCG Entertainment LLC. Universe of Legends TCG is a trademark of UrbanTCG Entertainment LLC.
+                        </p>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px;">
+                            <a href="https://www.instagram.com/universe_of_legends?bqrl=eGhzODIwbmozOG1y" target="_blank" rel="noopener noreferrer" style="color:#f472b6; font-weight:700;">Instagram</a>
+                            <a href="https://youtu.be/-nsSai2rYNY?is=fDCl9y4LNltJkZ1c" target="_blank" rel="noopener noreferrer" style="color:#ff3d57; font-weight:700;">YouTube</a>
+                            <a href="https://discord.com/invite/rPA6CQQb" target="_blank" rel="noopener noreferrer" class="discord-invite-link" style="color:#818cf8; font-weight:700;">Discord</a>
+                        </div>
+                    </div>
+                    <div class="footer-col">
+                        <h4>Explore</h4>
+                        <a href="how-to-play.html">How to Play</a>
+                        <a href="discover.html">Lore &amp; Legends</a>
+                        <a href="cards.html">Card Database</a>
+                        <a href="products.html">Products</a>
+                        <a href="news.html">News &amp; Updates</a>
+                    </div>
+                    <div class="footer-col">
+                        <h4>Digital App</h4>
+                        <a href="UofL_v5.html">Launch Digital Origins</a>
+                        <a href="UofL_v5.html?view=builder">Deck Builder</a>
+                        <a href="UofL_v5.html?view=explorer">Multiverse Explorer</a>
+                        <a href="packs.html">Pack Simulator</a>
+                    </div>
+                    <div class="footer-col">
+                        <h4>Join Our Mailing List</h4>
+                        <form onsubmit="event.preventDefault(); document.getElementById('nl-msg').style.display='block'; this.reset();" style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <input type="email" required placeholder="Email address..." style="flex:1; min-width:160px; background:#0b1020; color:#fff; border:1px solid #334155; border-radius:6px; padding:7px 10px; font-size:12px;">
+                            <button type="submit" class="btn btn-cyan" style="padding:7px 12px; font-size:12px;">Subscribe</button>
+                        </form>
+                        <div id="nl-msg" style="display:none; font-size:11.5px; color:var(--crystal-green); margin-top:6px;">Subscribed for Universe of Legends updates!</div>
+                    </div>
+                </div>
+            </footer>
+        `;
+    }
+}
+
 window.addEventListener('DOMContentLoaded', () => {
+    renderSharedPortalChrome();
     renderSocialUpdates();
     renderDiscordIntegration();
     loadWebsiteCardDatabase();

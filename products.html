@@ -8,31 +8,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-    <div class="announcement-bar">
-        ⚡ <strong>Fractures in Time</strong> &amp; <strong>Digital Origins</strong> Open Beta Live Now!
-        <a href="UofL_v5.html">Launch Game App →</a>
-    </div>
-
-    <header class="site-header">
-        <div class="header-inner">
-            <a href="index.html" class="brand-link">
-                <img src="Assets/Support_Assets/Mini_Logo.webp" alt="Universe of Legends" onerror="this.src='Assets/Support_Assets/Mini_Logo.png'">
-                <span class="brand-title">UNIVERSE OF LEGENDS</span>
-            </a>
-            <nav class="nav-links">
-                <a href="index.html" class="">Home</a>
-                <a href="discover.html" class="">Discover</a>
-                <a href="cards.html" class="">Card Database</a>
-                <a href="packs.html" class="">Pack Simulator</a>
-                <a href="products.html" class="active">Products</a>
-                <a href="news.html" class="">News</a>
-            </nav>
-            <div class="header-cta">
-                <button id="web-club-btn" class="btn btn-green" onclick="openWebClubModal()">👤 D-Ranger Club</button>
-                <a href="UofL_v5.html" class="btn btn-gold">▶ Play Online</a>
-            </div>
-        </div>
-    </header>
+    <div id="site-header-mount"></div>
 
 
     <section class="section">
@@ -43,79 +19,53 @@
             <div class="news-card">
                 <div class="news-thumb"><img src="Assets/Support_Assets/Fractures_In_Time.webp" alt="Starter Sets" style="object-fit:contain; padding:18px;" onerror="this.src='Assets/Support_Assets/Fractures_In_Time.png'"></div>
                 <div class="news-body">
-                    <span class="news-tag">Available Now</span>
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                        <span class="news-tag">Available Now</span>
+                        <span class="badge-pill" style="background:rgba(0,230,118,0.14); color:#4ade80; border:1px solid rgba(74,222,128,0.4);">104-Card Starter Box</span>
+                    </div>
                     <h3 class="news-title">Fractures in Time Starter Sets</h3>
                     <p class="news-desc">104-card physical Starter Box featuring a 40-card Main Universe, 10 Re/Actions, 5 Barriers, a companion rival deck, and the v1.1 Pocket Rulebook.</p>
-                    <a href="UofL_v5.html?view=builder" class="btn btn-gold" style="align-self:flex-start; padding:5px 12px; font-size:12px;">Preview in Builder →</a>
+                    <a href="UofL_v5.html?view=builder" class="btn btn-gold" style="align-self:flex-start; padding:6px 13px; font-size:12px;">Preview in Builder →</a>
                 </div>
             </div>
             <div class="news-card">
                 <div class="news-thumb"><img src="Assets/Booster_Pack.webp" alt="Booster Packs" style="object-fit:contain; padding:12px;" onerror="this.src='Assets/Booster_Pack.png'"></div>
                 <div class="news-body">
-                    <span class="news-tag" style="color:#c084fc;">Coming Soon</span>
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                        <span class="news-tag" style="color:#c084fc;">Coming Soon</span>
+                        <span class="badge-pill" style="background:rgba(168,85,247,0.16); color:#d8b4fe; border:1px solid rgba(168,85,247,0.4);">5-Card Physical</span>
+                    </div>
                     <h3 class="news-title">Fractures in Time Booster Packs</h3>
                     <p class="news-desc">5-card physical Shard Packs (7 cards in the Digital Simulator) featuring Tech, Fantasy, and Magic Legends, Alternate Arts, and 20-pack Collector Display Boxes.</p>
-                    <a href="packs.html" class="btn btn-purple" style="align-self:flex-start; padding:5px 12px; font-size:12px;">Open Virtual Pack →</a>
+                    <a href="packs.html" class="btn btn-purple" style="align-self:flex-start; padding:6px 13px; font-size:12px;">Open Virtual Pack →</a>
                 </div>
             </div>
             <div class="news-card">
-                <div class="news-thumb"><img src="Assets/Support_Assets/UofL_Play_Area.webp" alt="Official TCG Playmats" style="object-fit:cover;" onerror="this.src='Assets/Support_Assets/UofL_Play_Area.png'"></div>
+                <div class="news-thumb"><img src="Assets/Playmats/Radiating_Lotus.png" alt="Official TCG Playmats" style="object-fit:cover;"></div>
                 <div class="news-body">
-                    <span class="news-tag" style="color:var(--tech-cyan);">Tabletop Accessories</span>
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                        <span class="news-tag" style="color:var(--tech-cyan);">Tabletop Accessories</span>
+                        <span class="badge-pill" style="background:rgba(0,229,255,0.14); color:var(--tech-cyan); border:1px solid rgba(0,229,255,0.4);">3 Designs • 24" × 14"</span>
+                    </div>
                     <h3 class="news-title">Official TCG Playmats (3 Designs)</h3>
                     <p class="news-desc">Standard 24" × 14" non-slip neoprene playmats with smooth stitched cloth tops—available in 3 signature Universe of Legends designs.</p>
-                    <a href="UofL_v5.html?view=playtest" class="btn btn-cyan" style="align-self:flex-start; padding:5px 12px; font-size:12px;">Preview Arena →</a>
+                    <a href="UofL_v5.html" class="btn btn-cyan" style="align-self:flex-start; padding:6px 13px; font-size:12px;">Preview in Arena →</a>
                 </div>
             </div>
         </div>
     </section>
 
 
-    <footer class="site-footer">
-        <div class="footer-inner">
-            <div class="footer-col">
-                <h4>Universe of Legends TCG</h4>
-                <p style="font-size:12.5px; color:var(--text-muted); margin:0 0 10px 0;">
-                    © 2026 UrbanTCG Entertainment LLC. Universe of Legends TCG is a trademark of UrbanTCG Entertainment LLC.
-                </p>
-                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px;">
-                    <a href="https://www.instagram.com/universe_of_legends?bqrl=eGhzODIwbmozOG1y" target="_blank" rel="noopener noreferrer" style="color:#f472b6; font-weight:700;">Instagram</a>
-                    <a href="https://youtu.be/-nsSai2rYNY?is=fDCl9y4LNltJkZ1c" target="_blank" rel="noopener noreferrer" style="color:#ff3d57; font-weight:700;">YouTube</a>
-                    <a href="https://discord.gg/YOUR_INVITE_CODE" target="_blank" rel="noopener noreferrer" class="discord-invite-link" style="color:#818cf8; font-weight:700;">Discord</a>
-                </div>
-            </div>
-            <div class="footer-col">
-                <h4>Explore</h4>
-                <a href="discover.html">Lore &amp; Legends</a>
-                <a href="cards.html">Card Database</a>
-                <a href="products.html">Products</a>
-                <a href="news.html">News &amp; Updates</a>
-                <a href="UofL_v5.html?view=howtoplay">How to Play</a>
-            </div>
-            <div class="footer-col">
-                <h4>Digital App</h4>
-                <a href="UofL_v5.html">Launch Digital Origins</a>
-                <a href="UofL_v5.html?view=builder">Deck Builder</a>
-                <a href="UofL_v5.html?view=explorer">Multiverse Explorer</a>
-                <a href="packs.html">Pack Simulator</a>
-            </div>
-            <div class="footer-col">
-                <h4>Join Our Mailing List</h4>
-                <form onsubmit="event.preventDefault(); document.getElementById('nl-msg').style.display='block'; this.reset();" style="display:flex; gap:6px; flex-wrap:wrap;">
-                    <input type="email" required placeholder="Email address..." style="flex:1; min-width:160px; background:#0b1020; color:#fff; border:1px solid #334155; border-radius:6px; padding:7px 10px; font-size:12px;">
-                    <button type="submit" class="btn btn-cyan" style="padding:7px 12px; font-size:12px;">Subscribe</button>
-                </form>
-                <div id="nl-msg" style="display:none; font-size:11.5px; color:var(--crystal-green); margin-top:6px;">Subscribed for Universe of Legends updates!</div>
-            </div>
-        </div>
-    </footer>
+    <div id="site-footer-mount"></div>
 
     <!-- D-RANGER CLUB AUTH MODAL -->
     <div id="web-club-modal" class="modal-hidden" onclick="if(event.target===this) closeWebClubModal()">
         <div class="modal-box">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
                 <h3 style="margin:0; color:var(--crystal-green);">🌌 D-Ranger Club Account</h3>
-                <button class="btn btn-cyan" onclick="closeWebClubModal()" style="padding:4px 10px; font-size:11px;">✕</button>
+                <button class="modal-close-btn" onclick="closeWebClubModal()" aria-label="Close modal">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg>
+                </button>
             </div>
             <div id="web-club-logged-out">
                 <div style="display:flex; gap:8px; margin-bottom:12px;">

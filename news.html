@@ -8,32 +8,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-    <div class="announcement-bar">
-        ⚡ <strong>Fractures in Time</strong> &amp; <strong>Digital Origins</strong> Open Beta Live Now!
-        <a href="UofL_v5.html">Launch Game App →</a>
-    </div>
-
-    <header class="site-header">
-        <div class="header-inner">
-            <a href="index.html" class="brand-link">
-                <img src="Assets/Support_Assets/Mini_Logo.webp" alt="Universe of Legends" onerror="this.src='Assets/Support_Assets/Mini_Logo.png'">
-                <span class="brand-title">UNIVERSE OF LEGENDS</span>
-            </a>
-            <nav class="nav-links">
-                <a href="index.html" class="">Home</a>
-                <a href="discover.html" class="">Discover</a>
-                <a href="cards.html" class="">Card Database</a>
-                <a href="packs.html" class="">Pack Simulator</a>
-                <a href="products.html" class="">Products</a>
-                <a href="news.html" class="active">News</a>
-            </nav>
-            <div class="header-cta">
-                <button id="web-club-btn" class="btn btn-green" onclick="openWebClubModal()">👤 D-Ranger Club</button>
-                <a href="UofL_v5.html" class="btn btn-gold">▶ Play Online</a>
-            </div>
-        </div>
-    </header>
-
+    <div id="site-header-mount"></div>
 
     <section class="section">
         <div class="section-eyebrow">Transmissions</div>
@@ -41,101 +16,81 @@
         <p class="section-sub">Announcements, set releases, rules FAQs, and Digital Origins updates from UrbanTCG Entertainment.</p>
         <div class="news-grid">
             <article class="news-card">
-                <div class="news-thumb"><img src="Assets/Booster_Pack.webp" alt="Fractures in Time" onerror="this.src='Assets/Booster_Pack.png'"></div>
+                <div class="news-thumb"><img src="Assets/Booster_Pack.webp" alt="Fractures in Time" style="object-fit:contain; padding:12px;" onerror="this.src='Assets/Booster_Pack.png'"></div>
                 <div class="news-body">
-                    <span class="news-tag">Trading Card Game</span>
+                    <div style="display:flex; justify-content:space-between; align-items:center;"><span class="news-tag">Trading Card Game</span><span class="news-date">Dec 2026</span></div>
                     <h3 class="news-title">Fractures in Time — Starter Decks Available</h3>
-                    <p class="news-desc">Step into the Primary Timeline with Set 1 featuring Bass, Ramses, Jackson, and 149+ cards across Tech, Fantasy, and Magic.</p>
-                    <a href="products.html" class="btn btn-cyan" style="align-self:flex-start; padding:5px 12px; font-size:12px;">View Products →</a>
+                    <p class="news-desc">Step into the Primary Timeline with Set 1 featuring Bass, Ramses, Jackson, and 149 cards across Tech, Fantasy, and Magic.</p>
+                    <button type="button" class="btn btn-cyan" onclick="openNewsArticle(0)" style="align-self:flex-start; padding:5px 12px; font-size:12px;">Read Article →</button>
                 </div>
             </article>
             <article class="news-card">
-                <div class="news-thumb"><img src="Assets/Support_Assets/UofL_Play_Area.webp" alt="Multiverse Explorer" onerror="this.src='Assets/Support_Assets/UofL_Play_Area.png'"></div>
+                <div class="news-thumb"><img src="Assets/Support_Assets/Gh0st_Full.webp" alt="G0st Training Simulation" style="object-fit:contain; padding:10px;" onerror="this.src='Assets/Support_Assets/Gh0st_Full.png'"></div>
                 <div class="news-body">
-                    <span class="news-tag">Digital Origins</span>
-                    <h3 class="news-title">Multiverse Explorer &amp; Cloud Sync Live</h3>
-                    <p class="news-desc">Build Universes with Stacks/Table views, check live legality curves, publish primers, and playtest community brews in the Sandbox.</p>
-                    <a href="UofL_v5.html?view=explorer" class="btn btn-cyan" style="align-self:flex-start; padding:5px 12px; font-size:12px;">Explore Nexus →</a>
+                    <div style="display:flex; justify-content:space-between; align-items:center;"><span class="news-tag">Digital Origins</span><span class="news-date">Dec 2026</span></div>
+                    <h3 class="news-title">Multiverse Explorer &amp; G0st AI Live</h3>
+                    <p class="news-desc">Build Universes with Stacks/Table views, test as a Guest, battle G0st in Training Simulation, or duel live via WebRTC PvP.</p>
+                    <button type="button" class="btn btn-cyan" onclick="openNewsArticle(1)" style="align-self:flex-start; padding:5px 12px; font-size:12px;">Read Article →</button>
                 </div>
             </article>
             <article class="news-card">
-                <div class="news-thumb"><img src="Assets/Support_Assets/Parts_of_card.webp" alt="How to Play" onerror="this.src='Assets/Support_Assets/Parts_of_card.png'"></div>
+                <div class="news-thumb"><img src="Assets/Support_Assets/Parts_of_card.webp" alt="How to Play" style="object-fit:contain; padding:10px;" onerror="this.src='Assets/Support_Assets/Parts_of_card.png'"></div>
                 <div class="news-body">
-                    <span class="news-tag">Rules &amp; Onboarding</span>
+                    <div style="display:flex; justify-content:space-between; align-items:center;"><span class="news-tag">Rules &amp; Onboarding</span><span class="news-date">Dec 2026</span></div>
                     <h3 class="news-title">D-Ranger Field Guide &amp; Keywords</h3>
-                    <p class="news-desc">Master Energy charging, Spark triggers, Barrier protection, Stacking, and Re/Action timing with Gh0st's interactive guide.</p>
-                    <a href="UofL_v5.html?view=howtoplay" class="btn btn-cyan" style="align-self:flex-start; padding:5px 12px; font-size:12px;">Learn to Play →</a>
+                    <p class="news-desc">Master Energy charging, Spark triggers, Barrier protection, Stacking, and Re/Action timing with G0st's v1.1 guide.</p>
+                    <button type="button" class="btn btn-cyan" onclick="openNewsArticle(2)" style="align-self:flex-start; padding:5px 12px; font-size:12px;">Read Article →</button>
                 </div>
             </article>
             <article class="news-card">
-                <div class="news-thumb"><img src="Assets/Support_Assets/Keywords.webp" alt="Keywords" onerror="this.src='Assets/Support_Assets/Keywords.png'"></div>
+                <div class="news-thumb"><img src="Assets/Support_Assets/Fractures_In_Time.webp" alt="Upcoming Set 2" style="object-fit:contain; padding:16px;" onerror="this.src='Assets/Support_Assets/Fractures_In_Time.png'"></div>
                 <div class="news-body">
-                    <span class="news-tag">Development Roadmap</span>
+                    <div style="display:flex; justify-content:space-between; align-items:center;"><span class="news-tag">Development Roadmap</span><span class="news-date">Dec 2026</span></div>
                     <h3 class="news-title">Upcoming Set 2 (Title TBA)</h3>
                     <p class="news-desc">In active development—introducing new archetypes, a brand-new card type, and expanded story lore across the Multiverse.</p>
-                    <a href="discover.html" class="btn btn-cyan" style="align-self:flex-start; padding:5px 12px; font-size:12px;">Discover Lore →</a>
+                    <button type="button" class="btn btn-cyan" onclick="openNewsArticle(3)" style="align-self:flex-start; padding:5px 12px; font-size:12px;">Read Article →</button>
                 </div>
             </article>
         </div>
     </section>
 
-
     <section class="section" style="padding-top:0;">
-
         <div class="social-discord-banner">
             <div>
-                <div style="font-size:11px; font-weight:900; text-transform:uppercase; letter-spacing:1.4px; color:#a5b4fc;">Official Discord Server</div>
+                <div style="font-size:11px; font-weight:900; text-transform:uppercase; letter-spacing:1.4px; color:#a5b4fc;">Official Discord Server <span id="discord-online-count" style="display:none; margin-left:8px; color:#4ade80;"></span></div>
                 <div style="font-size:20px; font-weight:900; color:#fff; margin:2px 0;">💬 Universe of Legends Community</div>
                 <div style="font-size:13.5px; color:#cbd5e1;">Find live PvP matches, share decklists, ask rules questions, and connect with fellow D-Rangers.</div>
             </div>
-            <a href="https://discord.gg/YOUR_INVITE_CODE" target="_blank" rel="noopener noreferrer" class="btn btn-discord discord-invite-link">💬 Join Discord Server →</a>
+            <a href="https://discord.com/invite/rPA6CQQb" target="_blank" rel="noopener noreferrer" class="btn btn-discord discord-invite-link">💬 Join Discord Server →</a>
         </div>
     </section>
 
-    <footer class="site-footer">
-        <div class="footer-inner">
-            <div class="footer-col">
-                <h4>Universe of Legends TCG</h4>
-                <p style="font-size:12.5px; color:var(--text-muted); margin:0 0 10px 0;">
-                    © 2026 UrbanTCG Entertainment LLC. Universe of Legends TCG is a trademark of UrbanTCG Entertainment LLC.
-                </p>
-                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px;">
-                    <a href="https://www.instagram.com/universe_of_legends?bqrl=eGhzODIwbmozOG1y" target="_blank" rel="noopener noreferrer" style="color:#f472b6; font-weight:700;">Instagram</a>
-                    <a href="https://youtu.be/-nsSai2rYNY?is=fDCl9y4LNltJkZ1c" target="_blank" rel="noopener noreferrer" style="color:#ff3d57; font-weight:700;">YouTube</a>
-                </div>
+    <div id="site-footer-mount"></div>
+
+    <!-- NEWS ARTICLE MODAL -->
+    <div id="news-article-modal" class="modal-hidden" onclick="if(event.target===this) closeNewsArticle()">
+        <div class="modal-box" style="max-width: 600px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <span id="nam-tag" class="news-tag">Transmission</span>
+                <button class="modal-close-btn" onclick="closeNewsArticle()" aria-label="Close modal">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg>
+                </button>
             </div>
-            <div class="footer-col">
-                <h4>Explore</h4>
-                <a href="discover.html">Lore &amp; Legends</a>
-                <a href="cards.html">Card Database</a>
-                <a href="products.html">Products</a>
-                <a href="news.html">News &amp; Updates</a>
-                <a href="UofL_v5.html?view=howtoplay">How to Play</a>
-            </div>
-            <div class="footer-col">
-                <h4>Digital App</h4>
-                <a href="UofL_v5.html">Launch Digital Origins</a>
-                <a href="UofL_v5.html?view=builder">Deck Builder</a>
-                <a href="UofL_v5.html?view=explorer">Multiverse Explorer</a>
-                <a href="packs.html">Pack Simulator</a>
-            </div>
-            <div class="footer-col">
-                <h4>Join Our Mailing List</h4>
-                <form onsubmit="event.preventDefault(); document.getElementById('nl-msg').style.display='block'; this.reset();" style="display:flex; gap:6px; flex-wrap:wrap;">
-                    <input type="email" required placeholder="Email address..." style="flex:1; min-width:160px; background:#0b1020; color:#fff; border:1px solid #334155; border-radius:6px; padding:7px 10px; font-size:12px;">
-                    <button type="submit" class="btn btn-cyan" style="padding:7px 12px; font-size:12px;">Subscribe</button>
-                </form>
-                <div id="nl-msg" style="display:none; font-size:11.5px; color:var(--crystal-green); margin-top:6px;">Subscribed for Universe of Legends updates!</div>
-            </div>
+            <h3 id="nam-title" style="margin:0 0 6px 0; color:#fff; font-size:1.35rem;"></h3>
+            <div id="nam-date" class="news-date" style="margin-bottom:12px;"></div>
+            <p id="nam-body" style="color:#cbd5e1; font-size:14px; line-height:1.6; margin:0 0 16px 0;"></p>
+            <a id="nam-cta" href="index.html" class="btn btn-gold">Open →</a>
         </div>
-    </footer>
+    </div>
 
     <!-- D-RANGER CLUB AUTH MODAL -->
     <div id="web-club-modal" class="modal-hidden" onclick="if(event.target===this) closeWebClubModal()">
         <div class="modal-box">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
                 <h3 style="margin:0; color:var(--crystal-green);">🌌 D-Ranger Club Account</h3>
-                <button class="btn btn-cyan" onclick="closeWebClubModal()" style="padding:4px 10px; font-size:11px;">✕</button>
+                <button class="modal-close-btn" onclick="closeWebClubModal()" aria-label="Close modal">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg>
+                </button>
             </div>
             <div id="web-club-logged-out">
                 <div style="display:flex; gap:8px; margin-bottom:12px;">
@@ -159,5 +114,56 @@
     </div>
 
     <script src="site_shared.js"></script>
+    <script>
+        const NEWS_ARTICLES = [
+            {
+                tag: 'Trading Card Game',
+                date: 'Published December 2026',
+                title: 'Fractures in Time — Starter Decks Available',
+                body: 'Step into the Primary Timeline with Set 1: Fractures in Time! The 104-card physical Starter Box includes a 40-card Main Universe, 10 Re/Actions, 5 Barriers, a companion rival deck, and the v1.1 Pocket Rulebook. Preview all 149 cards in the Card Database or test lists in Digital Origins.',
+                ctaLabel: 'View Products →',
+                ctaHref: 'products.html'
+            },
+            {
+                tag: 'Digital Origins',
+                date: 'Published December 2026',
+                title: 'Multiverse Explorer & G0st AI Live',
+                body: 'Build Universes with Stacks/Table views, check live legality curves, and preview the Deck Builder and Multiverse Explorer in Guest Mode. Practice against G0st in the Training Simulation or battle friends live via WebRTC PvP.',
+                ctaLabel: 'Launch Digital Origins →',
+                ctaHref: 'UofL_v5.html'
+            },
+            {
+                tag: 'Rules & Onboarding',
+                date: 'Published December 2026',
+                title: 'D-Ranger Field Guide & Keywords',
+                body: 'Master the v1.1 ruleset in 3 minutes—no login required! Learn the 6 Card Types, Barrier color licensing, 2 Starting Energy selection, Turn Phases, Combat, The Flow (LIFO chain), and Keywords like MOBILIZE, FAMILIAR, SPARK, ARRIVE, and VAPORIZE.',
+                ctaLabel: 'Read How to Play →',
+                ctaHref: 'how-to-play.html'
+            },
+            {
+                tag: 'Development Roadmap',
+                date: 'Published December 2026',
+                title: 'Upcoming Set 2 (Title TBA)',
+                body: 'Set 2 is in active development at UrbanTCG Entertainment—introducing new archetypes, a brand-new card type, and expanded story lore across the Tech, Magic, and Fantasy Realms. Stay tuned to our official Discord for previews.',
+                ctaLabel: 'Discover Set 1 Lore →',
+                ctaHref: 'discover.html'
+            }
+        ];
+        function openNewsArticle(idx) {
+            const a = NEWS_ARTICLES[idx];
+            if (!a) return;
+            document.getElementById('nam-tag').innerText = a.tag;
+            document.getElementById('nam-title').innerText = a.title;
+            document.getElementById('nam-date').innerText = a.date;
+            document.getElementById('nam-body').innerText = a.body;
+            const cta = document.getElementById('nam-cta');
+            cta.innerText = a.ctaLabel;
+            cta.href = a.ctaHref;
+            document.getElementById('news-article-modal').className = 'modal-visible';
+        }
+        function closeNewsArticle() {
+            document.getElementById('news-article-modal').className = 'modal-hidden';
+        }
+    </script>
 </body>
 </html>

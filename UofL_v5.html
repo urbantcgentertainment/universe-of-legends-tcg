@@ -4442,15 +4442,15 @@
         <div class="start-split-layout">
             <!-- LEFT COLUMN: Passcode Gate & Vertical Menu Blades -->
             <div class="start-left-column">
-                <div class="start-command-title">Magitek Tactical Terminal</div>
+                <div class="start-command-title">D-Ranger Club Terminal</div>
 
-                <!-- 1. Duelist Cloud Account Gate Section (Shown if unauthenticated) -->
+                <!-- 1. D-Ranger Cloud Account Gate Section (Shown if unauthenticated) -->
                 <div id="start-gate-section" style="display: flex; flex-direction: column; align-items: stretch; gap: 10px; width: 100%;">
                     <div style="font-size: 14px; font-weight: 800; color: var(--fantasy-gold); letter-spacing: 1px; text-transform: uppercase;">
-                        🌌 Duelist Cloud Account
+                        🌌 D-Ranger Cloud Account
                     </div>
                     <div style="font-size: 11.5px; color: #9aa8c2; line-height: 1.35;">
-                        Sign in to your existing account or create a new Duelist profile to unlock the Deck Builder, Multiverse Explorer, and Testing Arena.
+                        Sign in to sync your Universes across devices, or jump straight into Guest Sandbox mode to build decks and explore.
                     </div>
 
                     <!-- Mode Toggle Tabs: Existing Player Login vs New Player Sign Up -->
@@ -4469,10 +4469,11 @@
                     <input type="password" id="start-gate-password" onkeydown="if(event.key==='Enter') submitStartCloudAuth()" placeholder="Password (min 6 characters)..." style="width: 100%; box-sizing: border-box; background: #070912; border: 1.5px solid var(--tech-cyan-dim); border-radius: 4px; padding: 8px 11px; color: #fff; font-size: 12.5px; outline: none;">
 
                     <button id="start-gate-submit-btn" class="btn-green" onclick="submitStartCloudAuth()" style="width: 100%; padding: 9px 14px; font-size: 12.5px; font-weight: 800;">Sign In &amp; Enter Universe ▶</button>
+                    <button id="start-guest-btn" class="btn-blue" onclick="enterAsGuest()" style="width: 100%; padding: 8px 14px; font-size: 12px; font-weight: 800; border-color: #00e5ff; color: #00e5ff; background: rgba(0, 229, 255, 0.1);">🧪 Continue as Guest (Sandbox &amp; Builder Preview)</button>
                     <div id="start-passcode-error" style="color: var(--crystal-red); font-size: 11.5px; font-weight: 700; display: none;"></div>
 
-                    <!-- Collapsible Admin Override for Developer Card Editor Access -->
-                    <details style="width: 100%; margin-top: 2px; font-size: 10.5px; color: #64748b;">
+                    <!-- Collapsible Admin Override (Dev-Only, hidden in production) -->
+                    <details id="start-admin-override-details" style="display: none; width: 100%; margin-top: 2px; font-size: 10.5px; color: #64748b;">
                         <summary style="cursor: pointer; user-select: none;">🔑 Developer / Admin Passcode Override</summary>
                         <div style="display: flex; gap: 6px; margin-top: 6px;">
                             <input type="password" id="start-passcode-input" onkeydown="if(event.key==='Enter') submitStartPasscode()" placeholder="Admin Code..." style="flex: 1; background: #070912; border: 1px solid #334155; border-radius: 4px; padding: 5px 8px; color: #fff; font-size: 11.5px;">
@@ -4591,7 +4592,7 @@
                 <option value="backend">⚙ Backend Settings</option>
             </select>
 
-            <button id="nav-account-btn" class="btn-blue" onclick="openSupabaseAuthModal()" style="padding: 4px 8px; font-size: 11px; border-color: #00e676; color: #00e676; background: rgba(0, 230, 118, 0.12);" title="Duelist Cloud Account">👤 Sign In</button>
+            <button id="nav-account-btn" class="btn-blue" onclick="openSupabaseAuthModal()" style="padding: 4px 8px; font-size: 11px; border-color: #00e676; color: #00e676; background: rgba(0, 230, 118, 0.12);" title="D-Ranger Club Account">👤 D-Ranger Club</button>
             <button id="nav-backend-btn" class="btn-purple" onclick="openBackendModal()" style="display: none; padding: 4px 7px; font-size: 11px;" title="Backend & Deck Locks Settings">⚙ Admin</button>
             <button class="btn-green" onclick="startPlaytest()" style="padding: 5px 12px; font-size: 12px; font-weight: 800; box-shadow: 0 0 12px rgba(0, 230, 118, 0.45);">Test Deck ▶</button>
         </div>
@@ -5689,7 +5690,7 @@
         <div class="modal-content" style="max-width: 520px; width: 92vw; background: #121524; border: 2px solid #00e676; box-shadow: 0 10px 45px rgba(0,0,0,0.9), 0 0 30px rgba(0,230,118,0.25);">
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #2a2e45; padding-bottom: 10px; margin-bottom: 14px;">
                 <div>
-                    <h2 style="margin: 0; color: #00e676; font-size: 1.2rem;">🌌 Duelist Cloud Account</h2>
+                    <h2 style="margin: 0; color: #00e676; font-size: 1.2rem;">🌌 D-Ranger Club Account</h2>
                     <div style="font-size: 11px; color: #94a3b8; margin-top: 2px;">Sync your Universes across devices &amp; publish to the Multiverse</div>
                 </div>
                 <button class="close-btn" onclick="closeSupabaseAuthModal()">X</button>
@@ -6143,8 +6144,8 @@
             <div style="display: flex; align-items: center; gap: 14px; background: rgba(0, 229, 255, 0.08); border: 1px solid rgba(0, 229, 255, 0.3); border-radius: 8px; padding: 10px 14px; margin-bottom: 14px;">
                 <img src="Assets/Support_Assets/Gh0st_Crop.webp" alt="Gh0st" style="width: 54px; height: 54px; border-radius: 50%; border: 2px solid #00e5ff; object-fit: cover;" onerror="this.src='Assets/Support_Assets/Gh0st_Crop.png'">
                 <div>
-                    <div style="font-size: 13px; font-weight: 900; color: #00e5ff; letter-spacing: 0.5px;">GH0ST // D-RANGER TRAINING SIMULATION</div>
-                    <div style="font-size: 11.5px; color: #cbd5e1; margin-top: 2px; line-height: 1.4;">Practice your deck and learn core <em>Universe of Legends</em> rules in a standard duel against Gh0st.</div>
+                    <div style="font-size: 13px; font-weight: 900; color: #00e5ff; letter-spacing: 0.5px;">G0ST // D-RANGER TRAINING SIMULATION</div>
+                    <div style="font-size: 11.5px; color: #cbd5e1; margin-top: 2px; line-height: 1.4;">Practice your deck and learn core <em>Universe of Legends</em> rules in a standard duel against G0st.</div>
                 </div>
             </div>
 
@@ -6155,16 +6156,16 @@
                     <select id="ai-player-deck-select" style="width: 100%; padding: 7px; background: #0c0e15; border: 1px solid #333d5a; border-radius: 6px; color: #fff; font-size: 11.5px;"></select>
                 </div>
 
-                <!-- Gh0st's Deck -->
+                <!-- G0st's Deck -->
                 <div style="background: rgba(14, 18, 28, 0.8); border: 1px solid #2a2d40; border-radius: 8px; padding: 12px;">
-                    <label style="display: block; font-size: 11px; font-weight: 800; color: #00e5ff; margin-bottom: 6px;">GH0ST'S DECK</label>
+                    <label style="display: block; font-size: 11px; font-weight: 800; color: #00e5ff; margin-bottom: 6px;">G0ST'S DECK</label>
                     <select id="ai-opponent-deck-select" style="width: 100%; padding: 7px; background: #0c0e15; border: 1px solid #333d5a; border-radius: 6px; color: #fff; font-size: 11.5px;"></select>
                 </div>
             </div>
 
             <div style="text-align: center;">
                 <button class="btn-green" onclick="launchCustomAIDuel()" style="padding: 10px 28px; font-size: 13.5px; font-weight: 900; letter-spacing: 1px;">
-                    ⚔️ START TRAINING DUEL WITH GH0ST
+                    ⚔️ START TRAINING DUEL WITH G0ST
                 </button>
             </div>
         </div>
@@ -6217,7 +6218,7 @@
                     <option value="bass">Bass // Harmonic Striker (Fantasy - Yellow)</option>
                     <option value="jackson">Jackson // Lightbringer (Magic - White)</option>
                     <option value="ramses">Ramses // Crimson Phantasm (Tech - Red)</option>
-                    <option value="ghost">Gh0st // Simulated Tech Partner</option>
+                    <option value="ghost">G0st // Simulated Tech Partner</option>
                     <option value="crest">Universe of Legends Crest (Emblem Only)</option>
                 </select>
             </div>
@@ -8981,6 +8982,14 @@
             isAdminModeActive = false;
             try { sessionStorage.removeItem('uofl_auth_role'); } catch(e) {}
 
+            try {
+                const adminDet = document.getElementById('start-admin-override-details');
+                if (adminDet) {
+                    const h = window.location.hostname;
+                    const isDev = h === 'localhost' || h === '127.0.0.1' || window.location.protocol === 'file:' || window.location.search.includes('admin=1');
+                    adminDet.style.display = isDev ? 'block' : 'none';
+                }
+            } catch (e) {}
             const gateSec = document.getElementById('start-gate-section');
             const authSec = document.getElementById('start-auth-status');
             const menuSec = document.getElementById('start-menu-buttons-container');
@@ -9032,10 +9041,26 @@
             }
         }
 
+        function enterAsGuest() {
+            applyAccessRole('player');
+            const badge = document.getElementById('start-role-badge');
+            if (badge && (!sbCurrentUser)) {
+                badge.innerText = '🧪 Guest Sandbox Mode (Sign in anytime to save)';
+            }
+        }
+
         function applyAccessRole(role) {
             currentAccessRole = role;
             try { sessionStorage.setItem('uofl_auth_role', role); } catch(e) {}
 
+            try {
+                const adminDet = document.getElementById('start-admin-override-details');
+                if (adminDet) {
+                    const h = window.location.hostname;
+                    const isDev = h === 'localhost' || h === '127.0.0.1' || window.location.protocol === 'file:' || window.location.search.includes('admin=1');
+                    adminDet.style.display = isDev ? 'block' : 'none';
+                }
+            } catch (e) {}
             const gateSec = document.getElementById('start-gate-section');
             const authSec = document.getElementById('start-auth-status');
             const menuSec = document.getElementById('start-menu-buttons-container');
@@ -10091,6 +10116,11 @@ Ensure that:
                 updatePvPTurnDisplay();
                 showTurnTransitionBanner(pvpIsMyTurn ? 'myturn' : 'oppturn', pvpIsMyTurn ? `YOUR TURN (T${uoflTurnNumber})` : `OPPONENT TURN (T${uoflTurnNumber})`);
                 logAction(pvpIsMyTurn ? `⚔️ Turn ${uoflTurnNumber}: Opponent passed turn! It is now YOUR TURN!` : `⏳ Turn ${uoflTurnNumber}: Opponent took the turn.`);
+                if (pvpIsMyTurn && typeof autoDrawForTurnStart === 'function') {
+                    const drawCount = window._matchFirstTurnTaken ? 2 : 1;
+                    window._matchFirstTurnTaken = true;
+                    autoDrawForTurnStart(drawCount);
+                }
                 saveActiveMatchSnapshot();
             } else if (data.type === 'REQUEST_BOARD_SYNC') {
                 sendPvPBoardSync();
@@ -10260,6 +10290,9 @@ Ensure that:
                 setTimeout(() => {
                     if (isAIModeActive && !pvpIsMyTurn && !window._aiTurnRunning) runAITurn();
                 }, 450);
+            } else if (pvpIsMyTurn && !window._matchFirstTurnTaken && (isAIModeActive || isOnlinePvPActive)) {
+                window._matchFirstTurnTaken = true;
+                if (typeof autoDrawForTurnStart === 'function') autoDrawForTurnStart(1);
             }
         }
 
@@ -10358,6 +10391,9 @@ Ensure that:
                 setTimeout(() => {
                     if (isAIModeActive && !pvpIsMyTurn && !window._aiTurnRunning) runAITurn();
                 }, 450);
+            } else if (pvpIsMyTurn && !window._matchFirstTurnTaken && (isAIModeActive || isOnlinePvPActive)) {
+                window._matchFirstTurnTaken = true;
+                if (typeof autoDrawForTurnStart === 'function') autoDrawForTurnStart(1);
             }
         }
 
@@ -13478,6 +13514,32 @@ function renderPlaytestBarrier() {
             updateCompactDuelStatusStrip();
         }
 
+        function autoDrawForTurnStart(count) {
+            if (!Array.isArray(playtestDeck) || playtestDeck.length === 0) return;
+            const n = Math.min(count, playtestDeck.length);
+            const handEl = document.getElementById('hand');
+            const drawnNames = [];
+            for (let i = 0; i < n; i++) {
+                const card = playtestDeck.pop();
+                if (!card) break;
+                drawnNames.push(card.name);
+                if (handEl) {
+                    const cardEl = createInteractiveCard(card);
+                    cardEl.dataset.zone = 'hand';
+                    handEl.appendChild(cardEl);
+                }
+            }
+            const dCounter = document.getElementById('deck-counter');
+            if (dCounter) dCounter.innerText = `Main: ${playtestDeck.length}`;
+            const dCounterCard = document.getElementById('deck-counter-card');
+            if (dCounterCard) dCounterCard.innerText = `Main: ${playtestDeck.length}`;
+            if (typeof updatePlayableAndReadyGlows === 'function') updatePlayableAndReadyGlows();
+            if (typeof updateCompactDuelStatusStrip === 'function') updateCompactDuelStatusStrip();
+            if (drawnNames.length > 0) {
+                logAction(`🎴 [Draw Phase]: Auto-drew ${drawnNames.length} card${drawnNames.length > 1 ? 's' : ''} (${drawnNames.join(', ')}).`);
+            }
+        }
+
         function readyAllCards() {
             document.querySelectorAll('.play-card.rotated, .token.rotated').forEach(c => c.classList.remove('rotated'));
             updatePlayableAndReadyGlows();
@@ -15610,6 +15672,9 @@ function spawnToken(tokenKey = 'shield') {
                 const vp = new URLSearchParams(window.location.search).get('view');
                 if (vp) {
                     window._pendingDeepLinkView = vp.toLowerCase();
+                    if (window._pendingDeepLinkView === 'builder' || window._pendingDeepLinkView === 'explorer') {
+                        if (!currentAccessRole && typeof enterAsGuest === 'function') enterAsGuest();
+                    }
                     if (currentAccessRole) routePendingDeepLinkView();
                 }
             } catch(e) {}
@@ -15750,7 +15815,7 @@ function spawnToken(tokenKey = 'shield') {
             aiHeroAvatar = 'gh0st';
 
             closeAIMatchModal();
-            startAIPlaytestArena(playerDeckName, aiDeckName, 'Gh0st (Training AI)', 'gh0st', 'standard');
+            startAIPlaytestArena(playerDeckName, aiDeckName, 'G0st (Training AI)', 'gh0st', 'standard');
         }
 
         // --- CORE AI ARENA EXECUTION ---
@@ -15833,6 +15898,7 @@ function spawnToken(tokenKey = 'shield') {
 
             // Launch Split Board
             window._aiTurnRunning = false;
+            window._matchFirstTurnTaken = false;
             initPvPSplitBoard();
             isAIModeActive = true;
             isOnlinePvPActive = false;
@@ -15959,10 +16025,18 @@ function spawnToken(tokenKey = 'shield') {
                 aiEnergyCards.forEach(c => { if (c) c.isRested = false; });
             }
 
-            // Draw 1 card (Private from player)
-            if (aiDeckCards.length > 0) {
-                aiHandCards.push(aiDeckCards.pop());
-                logAction(`🎴 ${pvpRemotePlayer.name} drew a card.`);
+            // Draw Phase — 1 card on Turn 1 if AI goes first, 2 cards on subsequent turns
+            const aiDrawCount = window._matchFirstTurnTaken ? 2 : 1;
+            window._matchFirstTurnTaken = true;
+            let aiActualDrawn = 0;
+            for (let d = 0; d < aiDrawCount; d++) {
+                if (aiDeckCards.length > 0) {
+                    aiHandCards.push(aiDeckCards.pop());
+                    aiActualDrawn++;
+                }
+            }
+            if (aiActualDrawn > 0) {
+                logAction(`🎴 ${pvpRemotePlayer.name} drew ${aiActualDrawn} card${aiActualDrawn > 1 ? 's' : ''}.`);
             }
 
             // Charge Phase — Place up to 1 card into Energy Zone (Max 10)
@@ -16967,10 +17041,11 @@ function spawnToken(tokenKey = 'shield') {
 
         function endAITurn() {
             window._aiTurnRunning = false;
+            window._matchFirstTurnTaken = true;
             logAction(`★ ${pvpRemotePlayer.name} ended turn. It is now YOUR TURN!`);
             pvpIsMyTurn = true;
             readyAllCards();
-            drawCard();
+            autoDrawForTurnStart(2);
             updatePvPTurnDisplay();
             if (typeof updatePlaymatContextHint === 'function') updatePlaymatContextHint();
         }
@@ -18189,7 +18264,7 @@ function spawnToken(tokenKey = 'shield') {
                 return;
             }
             if (!sbClient || !sbCurrentUser) {
-                alert('Please sign in to your Duelist Cloud Account to comment.');
+                alert('Please sign in to your D-Ranger Club Account to comment.');
                 openSupabaseAuthModal();
                 return;
             }
