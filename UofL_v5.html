@@ -15739,8 +15739,37 @@ function spawnToken(tokenKey = 'shield') {
             pvpOpponentHandCount = 7;
             pvpOpponentField = { 'zone-1': [], 'zone-2': [], 'zone-3': [], 'zone-4': [] };
 
+            // Deal Player's 7-card starting hand + 2 starting Energy cards automatically
+            if (typeof playtestDeck !== 'undefined' && playtestDeck.length >= 9) {
+                const surface = document.getElementById('playmat-surface') || document.getElementById('playmat');
+                const handEl = document.getElementById('hand');
+                for (let s = 0; s < 2; s++) {
+                    const eCard = playtestDeck.pop();
+                    if (eCard && surface) {
+                        const eEl = createInteractiveCard(eCard);
+                        eEl.dataset.zone = 'bottom-fan-zone';
+                        surface.appendChild(eEl);
+                    }
+                }
+                repositionCardsInZone('bottom-fan-zone');
+                for (let h = 0; h < 7; h++) {
+                    const hCard = playtestDeck.pop();
+                    if (hCard && handEl) {
+                        const hEl = createInteractiveCard(hCard);
+                        hEl.dataset.zone = 'hand';
+                        handEl.appendChild(hEl);
+                    }
+                }
+                const dCounter = document.getElementById('deck-counter');
+                if (dCounter) dCounter.innerText = `Main: ${playtestDeck.length}`;
+                const counterCard = document.getElementById('deck-counter-card');
+                if (counterCard) counterCard.innerText = `Main: ${playtestDeck.length}`;
+                if (typeof updatePlayableAndReadyGlows === 'function') updatePlayableAndReadyGlows();
+            }
+
             renderOpponentBoardView();
             renderPlaytestBarrier();
+            if (typeof updateCompactDuelStatusStrip === 'function') updateCompactDuelStatusStrip();
 
             logAction(`🤖 [Match Initialized]: Solo Duel vs ${aiDisplayName} (${difficulty.toUpperCase()} AI) initialized.`);
         }
@@ -16164,12 +16193,13 @@ function spawnToken(tokenKey = 'shield') {
                         cZone.innerHTML = '';
                         pvpOpponentField[`zone-${i}`].forEach(unit => {
                             const uSvg = getCardSvg(unit);
+                            const uCode = (unit.code && /^FIT-/i.test(unit.code)) ? unit.code : ((unit.id && /^FIT-/i.test(unit.id)) ? unit.id : '');
                             const img = document.createElement('img');
-                            img.src = unit.url || uSvg;
+                            img.src = uCode ? `Card_Images/${uCode}.webp` : (unit.url || uSvg);
                             img.className = 'opp-card-slot' + (unit.isRested ? ' rotated' : '');
                             img.style.cursor = 'pointer';
                             img.title = `${unit.name} (ATK: ${unit.atk}, DEF: ${unit.hp})`;
-                            img.onerror = () => { img.onerror = null; img.src = uSvg; };
+                            img.onerror = () => handleCardImageError(img, unit);
                             img.cardData = unit;
 
                             img.onclick = (e) => {
@@ -16563,6 +16593,12 @@ function spawnToken(tokenKey = 'shield') {
             pvpActiveCombat = null;
         }
 
+        function closePvPFlowModal() {
+            const modal = document.getElementById('pvp-flow-modal');
+            if (modal) modal.className = 'modal-hidden';
+            if (typeof updatePlaymatContextHint === 'function') updatePlaymatContextHint();
+        }
+
         function openPvPFlowModalAsAttacker() {
             const modal = document.getElementById('pvp-flow-modal');
             const triggerText = document.getElementById('pvp-flow-trigger-text');
@@ -16695,6 +16731,9 @@ function spawnToken(tokenKey = 'shield') {
 
             logAction(`🛡️ [Block Declared]: Your "${blockerName}" intercepted ${atkName}'s attack!`);
             logAction(`⚔️ [Block Combat]: ${atkName} (ATK: ${atkPower}) vs ${blockerName} (ATK: ${blockerAtk}, DEF: ${blockerDef}).`);
+            if (typeof spawnBoardCallout === 'function' && blocker.zoneId) {
+                spawnBoardCallout(`${atkPower} ATK vs ${blockerDef} DEF`, 'combat', document.getElementById(blocker.zoneId));
+            }
 
             // Check if blocker destroyed
             if (atkPower >= blockerDef) {
@@ -16705,10 +16744,12 @@ function spawnToken(tokenKey = 'shield') {
                 if (blocker.element && blocker.element.parentNode) {
                     blocker.element.parentNode.removeChild(blocker.element);
                 }
+                if (blocker.zoneId) updateZoneCombatStats(blocker.zoneId);
                 logAction(`💥 [Unit Defeated]: Your "${blockerName}" was destroyed and sent to The Unknown!`);
             } else {
                 logAction(`🛡️ [Attack Absorbed]: Your "${blockerName}" survived the attack (${blockerDef - atkPower} DEF remaining).`);
             }
+            if (typeof updatePlayableAndReadyGlows === 'function') updatePlayableAndReadyGlows();
 
             // Check if attacker destroyed by counter-strike
             if (combat.attacker && blockerAtk >= (combat.attacker.def || 3)) {
