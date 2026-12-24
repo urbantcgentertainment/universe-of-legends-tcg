@@ -4148,20 +4148,20 @@
 
         #compact-duel-status-strip {
             display: none;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 10px;
-            padding: 4px 12px;
-            background: rgba(9, 13, 24, 0.92);
+            flex-direction: column;
+            gap: 6px;
+            padding: 8px 10px;
+            background: rgba(9, 13, 24, 0.95);
             border-bottom: 1px solid #26324d;
-            font-size: 11px;
+            font-size: 10.5px;
             color: #cbd5e1;
         }
         .duel-strip-side {
             display: flex;
             align-items: center;
-            gap: 8px;
+            justify-content: space-between;
+            gap: 6px;
+            flex-wrap: wrap;
         }
         .duel-pips-row {
             display: flex;
@@ -4466,10 +4466,6 @@
                         <span>📖 How to Play Guide</span>
                     </button>
 
-                    <!-- Hidden alias buttons to preserve test compatibility and programmatic access -->
-                    <button id="start-story-btn" onclick="openStoryModeView()" style="display: none;"></button>
-                    <button id="start-ai-duel-btn" onclick="openAIMatchModal()" style="display: none;"></button>
-
                     <!-- Compact Utility Icon Bar -->
                     <div id="start-utility-bar" style="display: flex; gap: 8px; margin-top: 6px; width: 100%;">
                         <button id="start-website-btn" class="btn-magitek" onclick="window.location.href='index.html'" style="flex: 1; padding: 6px 10px; font-size: 11px; border-color: #94a3b8; color: #e2e8f0; background: rgba(148, 163, 184, 0.1);">
@@ -4591,23 +4587,7 @@
                     </button>
                 </div>
 
-                <!-- Mode 2: Chronicles Story Mode -->
-                <div style="background: linear-gradient(145deg, rgba(28, 20, 42, 0.95), rgba(12, 10, 26, 0.95)); border: 1.5px solid #ffd700; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.6);">
-                    <div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                            <span style="font-size: 14px; font-weight: 800; color: #ffd700; text-transform: uppercase;">📖 Chronicles: Story Mode</span>
-                            <span id="hub-story-badge" style="font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px; background: rgba(255, 215, 0, 0.2); color: #ffd700; border: 1px solid #ffd700;">🔒 ADMIN LOCKED</span>
-                        </div>
-                        <div style="font-size: 11.5px; color: #cbd5e1; line-height: 1.45; margin-bottom: 14px;">
-                            Solo progression challenge. Battle through 5 elemental bosses: Bass (Tech), Ramses (Magic), Jackson (Fantasy), Raya (Neutral), and Gh0st Singularity.
-                        </div>
-                    </div>
-                    <button id="hub-story-btn" class="btn-magitek" onclick="closeBattleHubModal(); openStoryModeView();" style="width: 100%; padding: 8px 12px; font-size: 12px; font-weight: 800; border-color: #ffd700; color: #ffd700; background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(20, 14, 32, 0.9));">
-                        Launch Story Mode ▶
-                    </button>
-                </div>
-
-                <!-- Mode 3: Solo AI Duel -->
+                <!-- Mode 2: Solo AI Duel -->
                 <div style="background: linear-gradient(145deg, rgba(16, 26, 36, 0.95), rgba(8, 16, 24, 0.95)); border: 1.5px solid #00e676; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.6);">
                     <div>
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
@@ -4644,7 +4624,7 @@
 
     <!-- ================= DECK CONTEXT MENU MODAL ================= -->
     <div id="deck-context-modal" class="modal-hidden">
-        <div class="modal-content" style="max-width: 440px; width: 90vw; border-color: #ffd700; box-shadow: 0 0 35px rgba(255, 215, 0, 0.35); background: #0e1220;">
+        <div class="modal-content" style="max-width: 470px; width: 92vw; border-color: #ffd700; box-shadow: 0 0 35px rgba(255, 215, 0, 0.35); background: #0e1220;">
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2a3045; padding-bottom: 8px; margin-bottom: 14px;">
                 <span id="deck-context-title" style="font-size: 15px; font-weight: 800; color: #ffd700; letter-spacing: 0.5px;">🎴 Main Universe Deck Options</span>
                 <button class="btn-red" onclick="closeDeckContextModal()" style="padding: 3px 8px; font-size: 11px;">✕ Close</button>
@@ -4653,15 +4633,12 @@
                 Choose an action for your Main Universe Deck:
             </div>
             <div style="display: flex; flex-direction: column; gap: 8px;">
-                <button class="btn-blue" onclick="revealTopDeckCards(1)" style="padding: 8px 12px; font-size: 12px; font-weight: bold; justify-content: flex-start; gap: 10px;">
-                    <span>👁️ Reveal Top 1 Card</span>
-                </button>
-                <button class="btn-blue" onclick="revealTopDeckCards(3)" style="padding: 8px 12px; font-size: 12px; font-weight: bold; justify-content: flex-start; gap: 10px;">
-                    <span>👁️ Reveal Top 3 Cards</span>
-                </button>
-                <button class="btn-blue" onclick="revealTopDeckCards(5)" style="padding: 8px 12px; font-size: 12px; font-weight: bold; justify-content: flex-start; gap: 10px;">
-                    <span>👁️ Reveal Top 5 Cards</span>
-                </button>
+                <div style="display: flex; gap: 6px; align-items: center;">
+                    <input id="deck-reveal-x-input" type="number" min="1" max="50" value="3" style="width: 54px; padding: 6px; background: #070a14; border: 1px solid #334155; border-radius: 5px; color: #38bdf8; font-weight: 800; text-align: center;">
+                    <button class="btn-blue" onclick="revealCustomTopDeckCards()" style="flex: 1; padding: 8px 12px; font-size: 12px; font-weight: bold; justify-content: flex-start; gap: 10px;">
+                        <span>👁️ Reveal Top X Cards</span>
+                    </button>
+                </div>
                 <button class="btn-purple" onclick="closeDeckContextModal(); searchDeckModal(event);" style="padding: 8px 12px; font-size: 12px; font-weight: bold; justify-content: flex-start; gap: 10px;">
                     <span>🔍 Search &amp; Browse Entire Deck</span>
                 </button>
@@ -4944,18 +4921,6 @@
                 </select>
             </div>
 
-            <div id="compact-duel-status-strip">
-                <div class="duel-strip-side">
-                    <strong style="color:#ff6b81;">OPP</strong>
-                    <div id="strip-opp-pips" class="duel-pips-row"></div>
-                    <span id="strip-opp-stats">Barriers 5 | Energy 0/10 | Hand 0</span>
-                </div>
-                <div class="duel-strip-side">
-                    <strong style="color:#00e5ff;">YOU</strong>
-                    <div id="strip-ply-pips" class="duel-pips-row"></div>
-                    <span id="strip-ply-stats">Barriers 5 | Energy 0/10 | Deck 0</span>
-                </div>
-            </div>
             <div id="playmat-context-hint">★ Your Turn — Drag or tap a card to place Energy, play units, or attack</div>
 
             <div id="playmat" ondrop="dropOnPlaymat(event)" ondragover="allowDrop(event)" onclick="clearSelection(event)">
@@ -5025,6 +4990,9 @@
 
                     <!-- Bottom-Right (Outer / Far Right): Unknown (Graveyard) -->
                     <div id="zone-bot-right-1" class="play-zone snap-center" style="top: 372px; left: calc(50% + 524px); width: 136px; height: 190px; border-color: #888;"></div>
+
+                    <!-- Above Unknown: Removed from Play (Banish) Zone -->
+                    <div id="zone-remove-play" class="play-zone snap-center" style="top: 294px; left: calc(50% + 524px); width: 136px; height: 68px; border-color: #f43f5e;"></div>
                 </div>
 
                 <!-- Interactive Re/Action Deck Button -->
@@ -5042,6 +5010,11 @@
                 <!-- Interactive Unknown / Graveyard Pile Button (Far Right, matching IMG_0904) -->
                 <div id="unknown-deck-btn" class="deck-btn" onclick="openUnknownModal()" style="top: 372px; left: calc(50% + 524px); width: 136px; height: 190px; border-color: #888; background: linear-gradient(145deg, #1f1f2e, #13131c); z-index: 15;">
                     <div class="btn-label" style="color: #bbb;">Unknown<br>(Graveyard)<br>(<span id="unknown-count-display">0</span>)</div>
+                </div>
+
+                <!-- Interactive Removed from Play Pile Button (Above Unknown) -->
+                <div id="remove-play-btn" class="deck-btn" onclick="openRemovePlayModal()" style="top: 294px; left: calc(50% + 524px); width: 136px; height: 68px; border-color: #f43f5e; background: linear-gradient(145deg, #2a121b, #160a10); z-index: 15;">
+                    <div class="btn-label" style="color: #fda4af; font-size: 10.5px; line-height: 1.2;">Removed Play<br>(<span id="remove-play-count-display">0</span>)</div>
                 </div>
             </div> <!-- End #playmat-surface -->
         </div> <!-- End #playmat -->
@@ -5062,6 +5035,22 @@
 
         <!-- Right Sidebar: Actions Taken & Undo System (Locked to Right Side of Play Area) -->
         <div id="action-log-sidebar">
+            <div id="compact-duel-status-strip">
+                <div class="duel-strip-side">
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <strong style="color:#ff6b81;">OPP</strong>
+                        <div id="strip-opp-pips" class="duel-pips-row"></div>
+                    </div>
+                    <span id="strip-opp-stats" style="color:#94a3b8;">Barriers 5 | Energy 0/10 | Hand 0</span>
+                </div>
+                <div class="duel-strip-side">
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <strong style="color:#00e5ff;">YOU</strong>
+                        <div id="strip-ply-pips" class="duel-pips-row"></div>
+                    </div>
+                    <span id="strip-ply-stats" style="color:#94a3b8;">Barriers 5 | Energy 0/10 | Deck 0</span>
+                </div>
+            </div>
             <div class="action-log-header">
                 <span class="action-log-title">Actions Taken</span>
                 <div style="display:flex; align-items:center; gap:5px;">
@@ -6088,80 +6077,6 @@
         </div>
     </div>
 
-    <!-- ================= CHRONICLES STORY MODE VIEW (MTG ARENA STYLE) ================= -->
-    <div id="story-view">
-        <div id="story-bg-layer" class="story-bg-backdrop"></div>
-        <div class="story-overlay-gradient"></div>
-
-        <div class="story-content-layer">
-            <!-- Top Navigation & Story Header -->
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; width: 100%;">
-                <div class="story-header-left">
-                    <div id="story-realm-badge" class="story-realm-badge">
-                        <img id="story-realm-icon" src="Assets/Support_Assets/Tech.webp" style="width: 16px; height: 16px; object-fit: contain;">
-                        <span id="story-realm-text">TECHNOLOGY REALM</span>
-                    </div>
-                    <h1 id="story-char-title" class="story-char-title">BASS, THE ELECTRIC BLADE</h1>
-                    <div id="story-chapter-subtitle" class="story-chapter-subtitle">CHAPTER I &bull; THE SPARK OF INNOVATION</div>
-                    <div id="story-narrative-blurb" class="story-narrative-blurb">
-                        Deep within the Neon Catacombs, rogue Magitek energy pulses through ancient conductors. Bass stands guard over the central reactor, challenging any traveler who dares harness the power of the Spark.
-                    </div>
-                </div>
-
-                <button class="btn-red" onclick="closeStoryModeView()" style="padding: 8px 18px; font-size: 13px; font-weight: bold; border-radius: 6px;">
-                    ✕ Exit Chronicles
-                </button>
-            </div>
-
-            <!-- Bottom Bar: Chapter Nodes Track & Launch Battle Box -->
-            <div class="story-bottom-bar">
-                <div class="story-track-container">
-                    <div style="font-size: 11px; font-weight: 800; color: #ffd700; letter-spacing: 1px; text-transform: uppercase; margin-right: 8px;">
-                        CHAPTERS:
-                    </div>
-                    <!-- Node 1: Bass -->
-                    <div id="story-node-0" class="story-node-card active" onclick="selectStoryChapter(0)">
-                        <img src="Assets/Characters/Yellow_Bass_main.webp" onerror="this.src='Assets/Characters/Yellow_Bass_main.png'">
-                        <div id="story-node-badge-0" class="story-node-status-badge">1</div>
-                    </div>
-                    <!-- Node 2: Ramses -->
-                    <div id="story-node-1" class="story-node-card" onclick="selectStoryChapter(1)">
-                        <img src="Assets/Characters/Red_ramses_main.webp" onerror="this.src='Assets/Characters/Red_ramses_main.png'">
-                        <div id="story-node-badge-1" class="story-node-status-badge">2</div>
-                    </div>
-                    <!-- Node 3: Jackson -->
-                    <div id="story-node-2" class="story-node-card" onclick="selectStoryChapter(2)">
-                        <img src="Assets/Characters/White_jackson_main.webp" onerror="this.src='Assets/Characters/White_jackson_main.png'">
-                        <div id="story-node-badge-2" class="story-node-status-badge">3</div>
-                    </div>
-                    <!-- Node 4: Raya -->
-                    <div id="story-node-3" class="story-node-card" onclick="selectStoryChapter(3)">
-                        <img src="Assets/Characters/Yellow_Bass_main.webp" onerror="this.src='Assets/Support_Assets/Item.png'">
-                        <div id="story-node-badge-3" class="story-node-status-badge">4</div>
-                    </div>
-                    <!-- Node 5: Gh0st Singularity -->
-                    <div id="story-node-4" class="story-node-card" onclick="selectStoryChapter(4)">
-                        <img src="Assets/Support_Assets/Gh0st_Full.webp" onerror="this.src='Assets/Support_Assets/Gh0st_Full.png'">
-                        <div id="story-node-badge-4" class="story-node-status-badge">👑</div>
-                    </div>
-                </div>
-
-                <!-- Launch Battle Box -->
-                <div class="story-launch-card">
-                    <div style="font-size: 11px; font-weight: 800; color: #aaa; text-transform: uppercase; margin-bottom: 4px;">OPPONENT DECK</div>
-                    <div id="story-enemy-deck-name" style="font-size: 13px; font-weight: 900; color: #00e5ff; margin-bottom: 8px;">Tech Mobilize Swarm</div>
-                    
-                    <div style="font-size: 11px; font-weight: 800; color: #ffd700; text-transform: uppercase; margin-bottom: 4px;">YOUR DECK</div>
-                    <select id="story-player-deck-select" style="width: 100%; padding: 6px; background: #0c0e18; border: 1px solid #333d5a; border-radius: 4px; color: #fff; font-size: 11px; margin-bottom: 12px;"></select>
-
-                    <button class="btn-battle-launch" onclick="launchStoryBattle()">
-                        ⚔️ BATTLE
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- ================= SOLO AI DUEL SETUP MODAL ================= -->
     <div id="ai-match-modal" class="modal-hidden">
         <div class="modal-content" style="max-width: 580px; width: 92vw; border-color: #00e5ff; box-shadow: 0 0 35px rgba(0, 229, 255, 0.3); background: #101322;">
@@ -6345,11 +6260,23 @@
                 </div>
             </div>
 
+            <!-- Removed from Play Modal -->
+            <div id="remove-play-modal" class="modal-hidden">
+                <div class="modal-content" style="width: 92vw; max-width: 1040px; border-color: #f43f5e;">
+                    <h2 style="margin-top: 0; color: #fda4af; display: flex; justify-content: space-between; align-items: center;">
+                        <span>Removed from Play - <span id="remove-play-modal-title-count">0</span> Cards</span>
+                        <span style="font-size: 12px; color: #00b4ff; font-weight: normal;">Click a card to return to Hand</span>
+                    </h2>
+                    <button class="close-btn" onclick="closeRemovePlayModal()">X</button>
+                    <div id="remove-play-modal-grid" class="modal-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 16px; justify-items: center;"></div>
+                </div>
+            </div>
+
             <div id="search-modal" class="modal-hidden">
-                <div class="modal-content">
+                <div class="modal-content" style="width: 92vw; max-width: 1120px; padding: 22px 24px;">
                     <h2 style="margin-top: 0; color: #ffd700;">Search Main Universe Deck</h2>
                     <button class="close-btn" onclick="closeSearchModal()">X</button>
-                    <div id="search-modal-grid" class="modal-grid"></div>
+                    <div id="search-modal-grid" class="modal-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 16px; justify-items: center; padding: 8px 4px;"></div>
                 </div>
             </div>
 
@@ -8648,6 +8575,7 @@
         let playtestDeck = [];
         let playtestReactionDeck = [];
         let unknownCards = []; // Cards sent to The Unknown (discard pile)
+        let removedFromPlayCards = []; // Cards sent to Removed from Play (banished)
         let playtestBarrierDeck = [];
         let activeBarrier = null;
 
@@ -12462,20 +12390,8 @@ Ensure that:
             }
 
             const isAdmin = (currentAccessRole === 'admin' || isAdminModeActive);
-            const storyBadge = document.getElementById('hub-story-badge');
-            const storyBtn = document.getElementById('hub-story-btn');
             const aiBadge = document.getElementById('hub-ai-badge');
             const aiBtn = document.getElementById('hub-ai-btn');
-
-            if (storyBadge) {
-                storyBadge.innerText = isAdmin ? '👑 ADMIN TEST' : '🔒 ADMIN LOCKED';
-                storyBadge.style.color = isAdmin ? '#ffd700' : '#ff5252';
-                storyBadge.style.borderColor = isAdmin ? '#ffd700' : '#ff5252';
-            }
-            if (storyBtn) {
-                storyBtn.innerHTML = isAdmin ? 'Launch Story Mode ▶' : '🔒 Admin Testing Only';
-                storyBtn.style.opacity = isAdmin ? '1' : '0.7';
-            }
 
             if (aiBadge) {
                 aiBadge.innerText = isAdmin ? '👑 ADMIN TEST' : '🔒 ADMIN LOCKED';
@@ -12724,6 +12640,12 @@ Ensure that:
             alert("Main Universe Deck has been shuffled!");
         }
 
+        function revealCustomTopDeckCards() {
+            const inp = document.getElementById('deck-reveal-x-input');
+            const n = Math.max(1, parseInt(inp ? inp.value : '3', 10) || 1);
+            revealTopDeckCards(n);
+        }
+
         function revealTopDeckCards(count = 1) {
             closeDeckContextModal();
             if (!playtestDeck || playtestDeck.length === 0) {
@@ -12907,7 +12829,6 @@ Ensure that:
         function resetSplitBoardToSoloSandbox() {
             isOnlinePvPActive = false;
             if (typeof isAIModeActive !== 'undefined') isAIModeActive = false;
-            if (typeof isStoryModeActive !== 'undefined') isStoryModeActive = false;
             const playmat = document.getElementById('playmat');
             if (playmat) playmat.classList.remove('pvp-split-active');
             const oppHalf = document.getElementById('pvp-opponent-half');
@@ -12971,6 +12892,8 @@ Ensure that:
             const rCount = document.getElementById('playtest-reaction-count');
             if (rCount) rCount.innerText = `${playtestReactionDeck.length}`;
             unknownCards = [];
+            removedFromPlayCards = [];
+            updateRemovePlayCount();
             updateUnknownCount();
             resetActionLog();
             logAction(`Started playtest with ${playtestDeck.length} cards in Main Deck and ${playtestBarrierDeck.length} Barriers.`);
@@ -13459,6 +13382,61 @@ function renderPlaytestBarrier() {
             if (countEl) countEl.innerText = `${unknownCards.length}`;
             const modalTitleEl = document.getElementById('unknown-modal-title-count');
             if (modalTitleEl) modalTitleEl.innerText = `${unknownCards.length}`;
+        }
+
+        // --- REMOVED FROM PLAY (BANISH ZONE) LOGIC ---
+        function updateRemovePlayCount() {
+            const countEl = document.getElementById('remove-play-count-display');
+            if (countEl) countEl.innerText = `${removedFromPlayCards.length}`;
+            const modalTitleEl = document.getElementById('remove-play-modal-title-count');
+            if (modalTitleEl) modalTitleEl.innerText = `${removedFromPlayCards.length}`;
+        }
+
+        function openRemovePlayModal() {
+            const modal = document.getElementById('remove-play-modal');
+            const grid = document.getElementById('remove-play-modal-grid');
+            if (!modal || !grid) return;
+            grid.innerHTML = '';
+            updateRemovePlayCount();
+
+            if (removedFromPlayCards.length === 0) {
+                grid.innerHTML = '<div style="grid-column: 1 / -1; padding: 40px; text-align: center; color: #888; font-size: 15px;">Removed from Play is currently empty.<br><span style="font-size: 12px; color: #666;">Drag cards to the Removed Play zone above The Unknown to banish them.</span></div>';
+            } else {
+                removedFromPlayCards.forEach((card, index) => {
+                    const wrap = document.createElement('div');
+                    wrap.style.cssText = 'display:flex; flex-direction:column; align-items:center; cursor:pointer;';
+                    const img = document.createElement('img');
+                    img.src = card.url;
+                    img.onerror = () => handleCardImageError(img, card);
+                    img.className = 'card-thumb';
+                    img.style.width = '150px';
+                    img.onmouseover = () => updatePlaytestDetailView(card);
+                    wrap.onclick = () => returnRemovedCardToHand(index);
+                    const lbl = document.createElement('div');
+                    lbl.innerText = card.name;
+                    lbl.style.cssText = 'font-size:11px; color:#fda4af; margin-top:4px; text-align:center; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;';
+                    wrap.appendChild(img);
+                    wrap.appendChild(lbl);
+                    grid.appendChild(wrap);
+                });
+            }
+            modal.className = 'modal-visible';
+        }
+
+        function closeRemovePlayModal() {
+            const modal = document.getElementById('remove-play-modal');
+            if (modal) modal.className = 'modal-hidden';
+        }
+
+        function returnRemovedCardToHand(index) {
+            const card = removedFromPlayCards.splice(index, 1)[0];
+            if (!card) return;
+            updateRemovePlayCount();
+            const cardEl = createInteractiveCard(card);
+            document.getElementById('hand').appendChild(cardEl);
+            updatePlayableAndReadyGlows();
+            closeRemovePlayModal();
+            logAction(`Returned "${card.name}" from Removed from Play to Hand.`);
         }
 
         
@@ -14380,6 +14358,16 @@ function spawnToken(tokenKey = 'shield') {
                         targetZone.classList.contains('snap-fan')) {
                         willSnap = true;
                     }
+                }
+
+                if (targetZone && (targetZone.id === 'zone-remove-play' || targetZone.id === 'remove-play-btn')) {
+                    if (element.cardData) {
+                        removedFromPlayCards.push({...element.cardData});
+                        updateRemovePlayCount();
+                        logAction(`🚫 Removed "${element.cardData.name}" from play.`);
+                    }
+                    if (element.parentNode) element.parentNode.removeChild(element);
+                    return;
                 }
 
                 if (targetZone && (targetZone.id === 'zone-bot-right-1' || targetZone.id === 'unknown-deck-btn')) {
@@ -15529,62 +15517,9 @@ function spawnToken(tokenKey = 'shield') {
 
         
         // =====================================================================
-        // --- CHRONICLES STORY MODE & AI ARENA DUEL ENGINE ---
+        // --- AI ARENA DUEL ENGINE ---
         // =====================================================================
-        const STORY_CHAPTERS = [
-            {
-                id: 0,
-                heroName: "BASS, THE ELECTRIC BLADE",
-                realmName: "TECHNOLOGY REALM",
-                realmIcon: "Assets/Support_Assets/Tech.webp",
-                chapterTitle: "CHAPTER I • THE SPARK OF INNOVATION",
-                blurb: "Deep within the Neon Catacombs, rogue Magitek energy pulses through ancient conductors. Bass stands guard over the central reactor, challenging any traveler who dares harness the power of the Spark.",
-                bgImage: "Assets/Characters/Yellow_Bass_main.webp",
-                deckName: "Starter Deck - Fractures in Time",
-                heroId: "bass",
-                difficulty: "cadet"
-            },
-            {
-                id: 1,
-                heroName: "RAMSES, PHARAOH OF FLAMES",
-                realmName: "FANTASY REALM",
-                realmIcon: "Assets/Support_Assets/Fantasy.webp",
-                chapterTitle: "CHAPTER II • SANDS OF THE SUN",
-                blurb: "Across the scorching Dunes of Abydos, Pharaoh Ramses wields solar fire and runic colossi. Only a duelist with relentless fortitude can breach his radiant wall of barriers.",
-                bgImage: "Assets/Characters/Red_ramses_main.webp",
-                deckName: "Starter Deck - Fractures in Time",
-                heroId: "ramses",
-                difficulty: "veteran"
-            },
-            {
-                id: 2,
-                heroName: "JACKSON, RADIANT STRIKER",
-                realmName: "BALANCED REALM",
-                realmIcon: "Assets/Support_Assets/Neutral_Color.webp",
-                chapterTitle: "CHAPTER III • RADIANCE & STEEL",
-                blurb: "At the Crossroads of Mystery, Jackson trains elite vanguards with precision item stacking and unbreakable vigilance. A battle against Jackson tests every fundamental of board control.",
-                bgImage: "Assets/Characters/White_jackson_main.webp",
-                deckName: "Starter Deck - Fractures in Time",
-                heroId: "jackson",
-                difficulty: "veteran"
-            },
-            {
-                id: 3,
-                heroName: "GH0ST, DIGITAL SPECTER",
-                realmName: "MYSTERY REALM",
-                realmIcon: "Assets/Support_Assets/Magic.webp",
-                chapterTitle: "CHAPTER IV • MATRIX SHADOWS",
-                blurb: "In the heart of the Digital Void, Gh0st manipulates probability, card draw, and time fractures. Duelists must anticipate the unexpected to breach this ethereal fortress.",
-                bgImage: "Assets/Characters/Gh0st_Full.webp",
-                deckName: "Starter Deck - Fractures in Time",
-                heroId: "gh0st",
-                difficulty: "legend"
-            }
-        ];
-
-        let isStoryModeActive = false;
         let isAIModeActive = false;
-        let currentStoryChapter = 0;
         let aiDifficultySetting = 'veteran';
         let aiHeroAvatar = 'bass';
 
@@ -15595,96 +15530,7 @@ function spawnToken(tokenKey = 'shield') {
         let aiActiveBarrier = null;
         let aiEnergyCards = [];
 
-        function getStoryProgress() {
-            try {
-                return parseInt(localStorage.getItem('uofl_story_progress') || '0', 10);
-            } catch(e) { return 0; }
-        }
-
-        function setStoryProgress(val) {
-            try {
-                localStorage.setItem('uofl_story_progress', String(val));
-            } catch(e) {}
-        }
-
-        function openStoryModeView() {
-            if (currentAccessRole !== 'admin' && !isAdminModeActive) {
-                alert("Access Denied: Chronicles Story Mode is currently in testing and requires Administrator access.");
-                return;
-            }
-            isStoryModeActive = true;
-            isAIModeActive = false;
-            currentStoryChapter = Math.min(getStoryProgress(), STORY_CHAPTERS.length - 1);
-            
-            document.getElementById('start-view').style.display = 'none';
-            document.getElementById('playtest-view').style.display = 'none';
-            const storyView = document.getElementById('story-view');
-            if (storyView) storyView.style.display = 'block';
-            renderStoryChapterView();
-        }
-
-        function closeStoryModeView() {
-            isStoryModeActive = false;
-            const storyView = document.getElementById('story-view');
-            if (storyView) storyView.style.display = 'none';
-            document.getElementById('start-view').style.display = 'flex';
-        }
-
-        function renderStoryChapterView() {
-            const ch = STORY_CHAPTERS[currentStoryChapter];
-            if (!ch) return;
-            const prog = getStoryProgress();
-
-            const titleEl = document.getElementById('story-chapter-title');
-            if (titleEl) titleEl.innerText = ch.chapterTitle;
-            const heroEl = document.getElementById('story-hero-name');
-            if (heroEl) heroEl.innerText = ch.heroName;
-            const realmEl = document.getElementById('story-realm-name');
-            if (realmEl) realmEl.innerText = ch.realmName;
-            const blurbEl = document.getElementById('story-blurb-text');
-            if (blurbEl) blurbEl.innerText = ch.blurb;
-            const bgEl = document.getElementById('story-backdrop');
-            if (bgEl) {
-                bgEl.style.backgroundImage = `url('${ch.bgImage}')`;
-                bgEl.style.backgroundSize = 'contain';
-                bgEl.style.backgroundRepeat = 'no-repeat';
-                bgEl.style.backgroundPosition = 'right center';
-            }
-
-            const launchBtn = document.getElementById('story-launch-btn');
-            if (launchBtn) {
-                if (currentStoryChapter <= prog) {
-                    launchBtn.disabled = false;
-                    launchBtn.innerText = "BEGIN DUEL ▶";
-                    launchBtn.className = "btn-magitek";
-                } else {
-                    launchBtn.disabled = true;
-                    launchBtn.innerText = "🔒 LOCKED";
-                    launchBtn.className = "btn-gray";
-                }
-            }
-        }
-
-
-
-        function launchStoryBattle() {
-            if (currentAccessRole !== 'admin' && !isAdminModeActive) {
-                alert("Access Denied: Administrator access required.");
-                return;
-            }
-            const ch = STORY_CHAPTERS[currentStoryChapter];
-            if (!ch) return;
-
-            isStoryModeActive = true;
-            isAIModeActive = true;
-            aiDifficultySetting = ch.difficulty;
-            aiHeroAvatar = ch.heroId;
-
-            closeStoryModeView();
-            startAIPlaytestArena("Starter Deck - Fractures in Time", ch.deckName, ch.heroName, ch.heroId, ch.difficulty);
-        }
-
-                function openAIMatchModal() {
+        function openAIMatchModal() {
             if (currentAccessRole !== 'admin' && !isAdminModeActive) {
                 alert("Access Denied: Solo AI Duel is currently in testing and requires Administrator access.");
                 return;
@@ -15770,7 +15616,6 @@ function spawnToken(tokenKey = 'shield') {
             const aiHero = hSel ? hSel.value : 'bass';
             const diff = dSel ? dSel.value : 'veteran';
 
-            isStoryModeActive = false;
             isAIModeActive = true;
             aiDifficultySetting = diff;
             aiHeroAvatar = aiHero;
@@ -15894,13 +15739,40 @@ function spawnToken(tokenKey = 'shield') {
             logAction(`🤖 [Match Initialized]: Solo Duel vs ${aiDisplayName} (${difficulty.toUpperCase()} AI) initialized.`);
         }
 
+        function getAICardCategory(card) {
+            const t = (card && card.type ? card.type : '').toLowerCase();
+            if (t.includes('barrier')) return 'barrier';
+            if (t.includes('alpha') && (t.includes('action') || t.includes('reaction') || t.includes('re-action'))) return 'reaction';
+            if (t.includes('action') || t.includes('reaction') || t.includes('re-action')) return 'reaction';
+            if (t.includes('item')) return 'item';
+            if (t.includes('anchor')) return 'anchor';
+            if (t.includes('legend')) return 'legend';
+            if (t.includes('minion')) return 'minion';
+            return 'minion';
+        }
+
+        function payAIEnergy(cost) {
+            let needed = Math.max(0, parseInt(cost, 10) || 0);
+            if (!Array.isArray(aiEnergyCards)) return false;
+            const ready = aiEnergyCards.filter(c => c && !c.isRested);
+            if (ready.length < needed) return false;
+            for (let i = 0; i < needed; i++) {
+                ready[i].isRested = true;
+            }
+            return true;
+        }
+
+        function getAIAvailableEnergy() {
+            if (!Array.isArray(aiEnergyCards)) return 0;
+            return aiEnergyCards.filter(c => c && !c.isRested).length;
+        }
+
         function runAITurn() {
             if (!isAIModeActive || pvpIsMyTurn) return;
 
             logAction(`🤖 ${pvpRemotePlayer.name} is taking their turn...`);
 
-            // Step 1: Charge Phase
-            // Ready all rested AI units
+            // Step 1: Ready Phase — Stand all rested AI units & Energy cards
             for (let i = 1; i <= 4; i++) {
                 if (typeof pvpOpponentField !== 'undefined' && pvpOpponentField[`zone-${i}`]) {
                     pvpOpponentField[`zone-${i}`].forEach(u => u.isRested = false);
@@ -15910,92 +15782,121 @@ function spawnToken(tokenKey = 'shield') {
                     targetBox.querySelectorAll('.rotated').forEach(el => el.classList.remove('rotated'));
                 }
             }
+            if (Array.isArray(aiEnergyCards)) {
+                aiEnergyCards.forEach(c => { if (c) c.isRested = false; });
+            }
 
-            // Draw card (Keep card identity private from opponent!)
+            // Draw 1 card (Private from player)
             if (aiDeckCards.length > 0) {
                 aiHandCards.push(aiDeckCards.pop());
                 logAction(`🎴 ${pvpRemotePlayer.name} drew a card.`);
             }
 
-            // Charge Energy (Max 10) - Placing card face down into Energy Zone
-            if (aiEnergyCount < 10 && aiHandCards.length > 1) {
-                const chargeCard = aiHandCards.pop();
-                if (typeof aiEnergyCards === 'undefined') aiEnergyCards = [];
-                aiEnergyCards.push(chargeCard);
-                aiEnergyCount++;
-                pvpOpponentEnergy = aiEnergyCount;
-                
-                // Check for Spark: ability
-                if (chargeCard && chargeCard.text && chargeCard.text.includes('Spark:')) {
-                    const sparkMatch = chargeCard.text.match(/Spark:\s*([^.]+)/i);
-                    const sparkTxt = sparkMatch ? sparkMatch[1].trim() : "Bonus Energy triggered";
-                    logAction(`✨ [Spark Ability]: ${pvpRemotePlayer.name} triggered Spark from charged energy! (${sparkTxt})`);
+            // Charge Phase — Place up to 1 card into Energy Zone (Max 10)
+            if (aiEnergyCards.length < 10 && aiHandCards.length > 1) {
+                // Prefer placing Spark cards or highest-cost cards into Energy
+                let chargeIdx = aiHandCards.findIndex(c => c && /spark/i.test(c.text || ''));
+                if (chargeIdx === -1) {
+                    let maxCost = -1;
+                    aiHandCards.forEach((c, idx) => {
+                        const costVal = parseInt(c && c.cost, 10) || 0;
+                        if (costVal > maxCost) { maxCost = costVal; chargeIdx = idx; }
+                    });
                 }
-                
-                // Private logging: do NOT disclose which card was placed face-down
-                logAction(`⚡ ${pvpRemotePlayer.name} charged 1 Energy (${aiEnergyCount} active).`);
+                if (chargeIdx === -1) chargeIdx = aiHandCards.length - 1;
+
+                const chargeCard = aiHandCards.splice(chargeIdx, 1)[0];
+                if (chargeCard) {
+                    chargeCard.isRested = false;
+                    aiEnergyCards.push(chargeCard);
+                    aiEnergyCount = aiEnergyCards.length;
+                    pvpOpponentEnergy = aiEnergyCount;
+
+                    if (chargeCard.text && /spark:/i.test(chargeCard.text)) {
+                        const sparkMatch = chargeCard.text.match(/spark:\s*([^.]+)/i);
+                        const sparkTxt = sparkMatch ? sparkMatch[1].trim() : 'Spark triggered';
+                        logAction(`✨ [Spark]: ${pvpRemotePlayer.name} placed a Spark card in Energy — "${sparkTxt}"`);
+                    }
+                    logAction(`⚡ ${pvpRemotePlayer.name} placed 1 card in Energy (${aiEnergyCount}/10).`);
+                }
             }
 
-            // Step 2: Main Phase (Summon Units by Paying Energy Cost & Trigger Arrive Effects)
-            let currentEnergy = aiEnergyCount;
-            let playedUnit = false;
-
+            // Step 2: Main Phase — Summon Units, Equip Items, Stack Mobilize/Familiar, Place Anchors
+            // (Barrier color requirements apply to deck building only, not gameplay.)
             for (let i = 1; i <= 4; i++) {
-                const isZoneEmpty = !pvpOpponentField[`zone-${i}`] || pvpOpponentField[`zone-${i}`].length === 0;
-                if (isZoneEmpty && aiHandCards.length > 0) {
-                    // Match any unit card (Legend, Minion, or non-Barrier)
-                    const unitCard = aiHandCards.find(c => {
-                        if (!c) return false;
-                        const isUnit = c.type && (c.type.includes('Legend') || c.type.includes('Minion') || (!c.type.includes('Barrier') && !c.type.includes('Action')));
-                        const cost = parseInt(c.cost) || 1;
-                        return isUnit && cost <= currentEnergy;
+                const zoneKey = `zone-${i}`;
+                if (!pvpOpponentField[zoneKey]) pvpOpponentField[zoneKey] = [];
+                if (pvpOpponentField[zoneKey].length === 0 && aiHandCards.length > 0) {
+                    const avail = getAIAvailableEnergy();
+                    const playableIdx = aiHandCards.findIndex(c => {
+                        const cat = getAICardCategory(c);
+                        if (cat !== 'minion' && cat !== 'legend' && cat !== 'anchor') return false;
+                        const cost = parseInt(c.cost, 10);
+                        return (!isNaN(cost) ? cost : 1) <= avail;
                     });
 
-                    if (unitCard) {
-                        const unitCost = parseInt(unitCard.cost) || 1;
-                        currentEnergy -= unitCost;
-                        aiHandCards.splice(aiHandCards.indexOf(unitCard), 1);
+                    if (playableIdx !== -1) {
+                        const card = aiHandCards.splice(playableIdx, 1)[0];
+                        const cost = !isNaN(parseInt(card.cost, 10)) ? parseInt(card.cost, 10) : 1;
+                        payAIEnergy(cost);
+                        const cat = getAICardCategory(card);
 
-                        // Store in pvpOpponentField so it persists cleanly across renders!
-                        pvpOpponentField[`zone-${i}`] = [{
-                            ...unitCard,
+                        pvpOpponentField[zoneKey].push({
+                            ...card,
                             isRested: false,
-                            atk: parseInt(unitCard.atk) || 4,
-                            hp: parseInt(unitCard.hp) || 4
-                        }];
+                            isAnchor: cat === 'anchor',
+                            atk: parseInt(card.atk, 10) || 0,
+                            hp: parseInt(card.hp, 10) || 1
+                        });
 
-                        logAction(`⚔️ ${pvpRemotePlayer.name} summoned "${unitCard.name}" (Cost: ${unitCost}, ATK: ${unitCard.atk || 4}, DEF: ${unitCard.hp || 4}) to Field ${i}!`);
-
-                        // Evaluate Arrive: effect on summon
-                        if (unitCard.text && unitCard.text.includes('Arrive:')) {
-                            const arriveMatch = unitCard.text.match(/Arrive:\s*([^.]+)/i);
-                            const arriveTxt = arriveMatch ? arriveMatch[1].trim() : "Combat ability triggered";
-                            
-                            if (/destroy/i.test(arriveTxt)) {
-                                for (let pz = 1; pz <= 4; pz++) {
-                                    const pZone = document.getElementById(`mid-zone-${pz}`);
-                                    const pCard = pZone ? pZone.querySelector('.play-card') : null;
-                                    if (pCard) {
-                                        const pName = pCard.cardData ? pCard.cardData.name : 'Unit';
-                                        pCard.remove();
-                                        logAction(`💥 [Arrive Ability]: "${unitCard.name}" destroyed your "${pName}"!`);
-                                        break;
-                                    }
-                                }
-                            } else if (/item|stack|reinforce/i.test(arriveTxt)) {
-                                pvpOpponentField[`zone-${i}`][0].atk += 1;
-                                logAction(`✨ [Arrive Ability]: "${unitCard.name}" reinforced with combat gear (+1 ATK)!`);
-                            } else if (/draw/i.test(arriveTxt)) {
-                                if (aiDeckCards.length > 0) {
-                                    aiHandCards.push(aiDeckCards.pop());
-                                    logAction(`✨ [Arrive Ability]: "${unitCard.name}" allowed ${pvpRemotePlayer.name} to draw a card.`);
-                                }
-                            } else {
-                                logAction(`✨ [Arrive Ability]: "${unitCard.name}" activated: "${arriveTxt}".`);
-                            }
+                        logAction(`⚔️ ${pvpRemotePlayer.name} played "${card.name}" (Cost: ${cost}, ${cat.toUpperCase()}) to Field ${i}!`);
+                        if (card.text && /arrive:/i.test(card.text)) {
+                            const arriveMatch = card.text.match(/arrive:\s*([^.]+)/i);
+                            const arriveTxt = arriveMatch ? arriveMatch[1].trim() : card.text;
+                            logAction(`✨ [Arrive]: "${card.name}" — ${arriveTxt}`);
                         }
+                    }
+                }
+            }
 
-                        playedUnit = true;
+            // Equip Items onto Legends (max 3 cards per zone) or stack Mobilize minions
+            for (let i = 1; i <= 4; i++) {
+                const zoneKey = `zone-${i}`;
+                const stack = pvpOpponentField[zoneKey] || [];
+                if (stack.length === 0 || stack.length >= 3) continue;
+                const topCard = stack[0];
+                const topCat = getAICardCategory(topCard);
+                const avail = getAIAvailableEnergy();
+
+                if (topCat === 'legend') {
+                    const itemIdx = aiHandCards.findIndex(c => {
+                        if (getAICardCategory(c) !== 'item') return false;
+                        const cost = parseInt(c.cost, 10);
+                        return (!isNaN(cost) ? cost : 1) <= avail;
+                    });
+                    if (itemIdx !== -1) {
+                        const itemCard = aiHandCards.splice(itemIdx, 1)[0];
+                        const cost = !isNaN(parseInt(itemCard.cost, 10)) ? parseInt(itemCard.cost, 10) : 1;
+                        payAIEnergy(cost);
+                        stack.push({ ...itemCard, isRested: false });
+                        topCard.atk = (parseInt(topCard.atk, 10) || 0) + (parseInt(itemCard.atk, 10) || 0);
+                        topCard.hp = (parseInt(topCard.hp, 10) || 0) + (parseInt(itemCard.hp, 10) || 0);
+                        logAction(`🛡️ ${pvpRemotePlayer.name} equipped "${itemCard.name}" (Cost: ${cost}) onto "${topCard.name}" in Field ${i}.`);
+                    }
+                } else if (/mobilize/i.test(topCard.text || '')) {
+                    const mobIdx = aiHandCards.findIndex(c => {
+                        if (getAICardCategory(c) !== 'minion' || !/mobilize/i.test(c.text || '')) return false;
+                        const cost = parseInt(c.cost, 10);
+                        return (!isNaN(cost) ? cost : 1) <= avail;
+                    });
+                    if (mobIdx !== -1) {
+                        const mobCard = aiHandCards.splice(mobIdx, 1)[0];
+                        const cost = !isNaN(parseInt(mobCard.cost, 10)) ? parseInt(mobCard.cost, 10) : 1;
+                        payAIEnergy(cost);
+                        stack.push({ ...mobCard, isRested: false });
+                        topCard.atk = (parseInt(topCard.atk, 10) || 0) + (parseInt(mobCard.atk, 10) || 0);
+                        topCard.hp = (parseInt(topCard.hp, 10) || 0) + (parseInt(mobCard.hp, 10) || 0);
+                        logAction(`🔗 ${pvpRemotePlayer.name} stacked Mobilize "${mobCard.name}" (Cost: ${cost}) onto Field ${i}.`);
                     }
                 }
             }
@@ -16003,10 +15904,21 @@ function spawnToken(tokenKey = 'shield') {
             pvpOpponentHandCount = aiHandCards.length;
             renderOpponentBoardView();
 
-            // Step 3: Attack Phase (with 750ms pacing)
+            // Step 3: Combat Phase (sequential attacks)
+            window._aiAttackQueue = [];
+            for (let i = 1; i <= 4; i++) {
+                const stack = pvpOpponentField[`zone-${i}`];
+                if (stack && stack.length > 0) {
+                    const u = stack[0];
+                    if (!u.isRested && !u.isAnchor && (parseInt(u.atk, 10) || 0) > 0) {
+                        window._aiAttackQueue.push({ zoneIdx: i, unit: u });
+                    }
+                }
+            }
+
             setTimeout(() => {
                 executeAIAttackPhase();
-            }, 750);
+            }, 650);
         }
 
 
@@ -16089,14 +16001,17 @@ function spawnToken(tokenKey = 'shield') {
             let barrierCardHtml = '';
             if (pvpOpponentBarriers > 0) {
                 const bSvg = getCardSvg(oppBarrier);
-                const bImg = (oppBarrier.url && !oppBarrier.url.includes('Barrier_Card_Back')) ? oppBarrier.url : bSvg;
+                const bCode = (oppBarrier.code && /^FIT-/i.test(oppBarrier.code)) ? oppBarrier.code : ((oppBarrier.id && /^FIT-/i.test(oppBarrier.id)) ? oppBarrier.id : '');
+                const bImg = bCode ? `Card_Images/${bCode}.webp` : ((oppBarrier.url && !oppBarrier.url.includes('Barrier_Card_Back')) ? oppBarrier.url : bSvg);
+                const safeName = (oppBarrier.name || '').replace(/'/g, "\\'");
                 barrierCardHtml = `
-                    <div id="opp-active-barrier-card" onclick="handleOpponentBarrierClick(event)" style="width: 210px; height: 135px; border: 2.5px solid #ffd700; border-radius: 6px; position: relative; overflow: hidden; background: #141824 url('${bImg}') center/cover no-repeat; box-shadow: 0 4px 15px rgba(0,0,0,0.8), 0 0 15px rgba(255, 61, 87, 0.4); cursor: pointer;" title="Active Barrier: ${oppBarrier.name} (Stack: ${pvpOpponentBarriers})">
-                        <div style="position: absolute; top: 0; left: 0; right: 0; background: linear-gradient(180deg, rgba(10,12,20,0.92) 0%, transparent 100%); padding: 4px 8px; display: flex; justify-content: space-between; align-items: center;">
+                    <div id="opp-active-barrier-card" onclick="handleOpponentBarrierClick(event)" style="width: 210px; height: 135px; border: 2.5px solid #ffd700; border-radius: 6px; position: relative; overflow: hidden; background: #141824; box-shadow: 0 4px 15px rgba(0,0,0,0.8), 0 0 15px rgba(255, 61, 87, 0.4); cursor: pointer;" title="Active Barrier: ${oppBarrier.name} (Stack: ${pvpOpponentBarriers})">
+                        <img src="${bImg}" alt="${oppBarrier.name}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none;" onerror="handleCardImageError(this, catalog.find(c=>c.name==='${safeName}') || {id:'${oppBarrier.id || ''}', code:'${oppBarrier.code || ''}', legacyId:'${oppBarrier.legacyId || ''}', name:'${safeName}'})">
+                        <div style="position: absolute; top: 0; left: 0; right: 0; background: linear-gradient(180deg, rgba(10,12,20,0.92) 0%, transparent 100%); padding: 4px 8px; display: flex; justify-content: space-between; align-items: center; z-index: 2;">
                             <span style="font-size: 11px; font-weight: 800; color: #ffd700; text-shadow: 0 1px 3px #000;">${oppBarrier.name}</span>
                             <span style="font-size: 10px; color: #ff3d57; font-weight: bold;">STACK: ${pvpOpponentBarriers}</span>
                         </div>
-                        <div style="position: absolute; bottom: 4px; right: 8px; font-size: 9px; font-weight: bold; color: #fff; background: rgba(0,0,0,0.75); padding: 2px 6px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.3);">
+                        <div style="position: absolute; bottom: 4px; right: 8px; font-size: 9px; font-weight: bold; color: #fff; background: rgba(0,0,0,0.75); padding: 2px 6px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.3); z-index: 2;">
                             🎯 CLICK TO ATTACK / INSPECT
                         </div>
                     </div>
@@ -16120,8 +16035,9 @@ function spawnToken(tokenKey = 'shield') {
                     ? 'border: 2px solid #ffd700; box-shadow: 0 0 16px rgba(255, 215, 0, 0.95), inset 0 0 8px rgba(255, 215, 0, 0.5);'
                     : 'border: 1.5px solid #00e676; box-shadow: 0 3px 8px rgba(0,0,0,0.8), 0 0 8px rgba(0, 230, 118, 0.4);';
 
+                const restedStyle = cardObj.isRested ? 'opacity: 0.55; filter: grayscale(35%);' : '';
                 energyCardsHtml += `
-                    <div class="${sparkClass}" onclick="event.stopPropagation(); selectFieldCardForInspection(this, ${JSON.stringify(cardObj).replace(/"/g, '&quot;')})" style="width: 54px; height: 76px; ${sparkBorder} border-radius: 4px; overflow: hidden; background: #121e16; flex-shrink: 0; margin-left: ${e > 0 ? '-18px' : '0'}; transform: rotate(${(e - displayCount/2) * 2.5}deg); z-index: ${e + 1}; position: relative; cursor: pointer;" title="${cardObj.name} (${cardObj.type || 'Card'})${hasSpark ? ' ⚡ SPARK ABILITY' : ''}">
+                    <div class="${sparkClass}" onclick="event.stopPropagation(); selectFieldCardForInspection(this, ${JSON.stringify(cardObj).replace(/"/g, '&quot;')})" style="width: 54px; height: 76px; ${sparkBorder} ${restedStyle} border-radius: 4px; overflow: hidden; background: #121e16; flex-shrink: 0; margin-left: ${e > 0 ? '-18px' : '0'}; transform: rotate(${(e - displayCount/2) * 2.5 + (cardObj.isRested ? 90 : 0)}deg); z-index: ${e + 1}; position: relative; cursor: pointer;" title="${cardObj.name} (${cardObj.type || 'Card'})${cardObj.isRested ? ' [RESTED]' : ''}${hasSpark ? ' ⚡ SPARK ABILITY' : ''}">
                         <img src="${cardImgUrl}" style="width: 100%; height: 100%; object-fit: cover;" onerror="handleCardImageError(this, catalog.find(c=>c.id==='${cardObj.id || ''}') || {id:'${cardObj.id || ''}', legacyId:'${cardObj.legacyId || ''}', name:'${(cardObj.name || 'Energy').replace(/'/g, '')}'})">
                         ${hasSpark ? '<div style="position: absolute; top: 1px; right: 2px; background: #ffd700; color: #000; font-size: 7px; font-weight: 900; padding: 0 2px; border-radius: 2px; box-shadow: 0 0 4px #ffd700;">⚡ SPARK</div>' : ''}
                         <div style="position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.88); font-size: 7.5px; color: ${hasSpark ? '#ffd700' : '#00e676'}; padding: 1px 2px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: bold;">
@@ -16304,6 +16220,11 @@ function spawnToken(tokenKey = 'shield') {
                 } else {
                     turnHud.style.display = 'none';
                 }
+            }
+            const dockedPass = document.getElementById('docked-pass-turn-btn');
+            if (dockedPass) {
+                const inDuel = isOnlinePvPActive || (typeof isAIModeActive !== 'undefined' && isAIModeActive);
+                dockedPass.style.display = inDuel ? 'none' : 'inline-flex';
             }
             if (typeof updateCompactDuelStatusStrip === 'function') updateCompactDuelStatusStrip();
             if (typeof updatePlaymatContextHint === 'function') updatePlaymatContextHint();
@@ -16593,6 +16514,9 @@ function spawnToken(tokenKey = 'shield') {
             if (pvpActiveCombat.targetType === 'barrier') {
                 pvpOpponentBarriers = Math.max(0, pvpOpponentBarriers - 1);
                 aiBarriersRemaining = pvpOpponentBarriers;
+                if (typeof aiBarrierCards !== 'undefined' && Array.isArray(aiBarrierCards) && pvpOpponentBarriers > 0) {
+                    aiActiveBarrier = aiBarrierCards.pop() || aiActiveBarrier;
+                }
 
                 spawnBoardCallout('BARRIER BROKEN', 'barrier', document.getElementById('opp-zone-barrier'));
                 logAction(`💥 [Barrier Shattered]: You struck ${pvpRemotePlayer.name}'s Barrier! (${pvpOpponentBarriers}/5 barriers remain).`);
@@ -16795,60 +16719,62 @@ function spawnToken(tokenKey = 'shield') {
             pvpActiveCombat = null;
             window._currentBlockers = null;
             sendPvPBoardSync();
+            if (isAIModeActive && !pvpIsMyTurn) {
+                setTimeout(() => executeAIAttackPhase(), 500);
+            }
         }
 
         function executeAIAttackPhase() {
             if (!isAIModeActive || pvpIsMyTurn) return;
 
-            // Find an eligible standing AI unit in pvpOpponentField
-            let attackerUnit = null;
-            let attackerZone = 0;
-
-            for (let i = 1; i <= 4; i++) {
-                if (pvpOpponentField && pvpOpponentField[`zone-${i}`] && pvpOpponentField[`zone-${i}`].length > 0) {
-                    const u = pvpOpponentField[`zone-${i}`][0];
-                    if (!u.isRested) {
-                        attackerUnit = u;
-                        attackerZone = i;
-                        break;
-                    }
+            const queue = Array.isArray(window._aiAttackQueue) ? window._aiAttackQueue : [];
+            let nextItem = null;
+            while (queue.length > 0) {
+                const candidate = queue.shift();
+                if (candidate && candidate.unit && !candidate.unit.isRested && !candidate.unit.isAnchor) {
+                    nextItem = candidate;
+                    break;
                 }
             }
 
-            if (attackerUnit) {
-                // Rest the attacker
+            if (nextItem) {
+                const attackerUnit = nextItem.unit;
                 attackerUnit.isRested = true;
                 renderOpponentBoardView();
 
                 const atkName = attackerUnit.name || 'Unit';
-                const atkPower = attackerUnit.atk || 4;
+                const atkPower = parseInt(attackerUnit.atk, 10) || 1;
 
-                // Tactical Combat Evaluation: Check for standing player units to fight
+                // Legal Combat Targeting: Rested player units (that attacker can defeat) or Barrier Zone
                 let targetPlayerZone = null;
                 let targetPlayerCard = null;
 
                 for (let pz = 1; pz <= 4; pz++) {
                     const pZone = document.getElementById(`mid-zone-${pz}`);
-                    const pCard = pZone ? pZone.querySelector('.play-card') : null;
-                    if (pCard && !pCard.classList.contains('rotated')) {
-                        targetPlayerZone = `mid-zone-${pz}`;
-                        targetPlayerCard = pCard;
-                        break;
+                    const pCard = pZone ? pZone.querySelector('.play-card.rotated') : null;
+                    if (pCard && pCard.cardData) {
+                        const isAnchor = (pCard.cardData.type || '').toLowerCase().includes('anchor');
+                        const defVal = parseInt(pCard.cardData.hp, 10) || 2;
+                        if (!isAnchor && atkPower >= defVal) {
+                            targetPlayerZone = `mid-zone-${pz}`;
+                            targetPlayerCard = pCard;
+                            break;
+                        }
                     }
                 }
 
-                if (targetPlayerCard && targetPlayerCard.cardData && (parseInt(targetPlayerCard.cardData.hp) || 4) <= atkPower) {
+                if (targetPlayerCard && targetPlayerCard.cardData) {
                     const defName = targetPlayerCard.cardData.name;
-                    logAction(`⚔️ [AI Combat]: ${pvpRemotePlayer.name}'s "${atkName}" (ATK: ${atkPower}) attacked your standing "${defName}"!`);
+                    logAction(`⚔️ [AI Combat]: ${pvpRemotePlayer.name}'s "${atkName}" (ATK: ${atkPower}) attacked your rested "${defName}"!`);
                     openPvPFlowModalAsDefender({
-                        attacker: { name: atkName, atk: atkPower, def: attackerUnit.hp || 4 },
+                        attacker: { name: atkName, atk: atkPower, def: parseInt(attackerUnit.hp, 10) || 2 },
                         targetType: 'unit',
                         targetZoneId: targetPlayerZone
                     });
                 } else {
-                    logAction(`⚔️ [AI Combat]: ${pvpRemotePlayer.name}'s "${atkName}" (ATK: ${atkPower}) declared attack on your Barrier Zone!`);
+                    logAction(`⚔️ [AI Combat]: ${pvpRemotePlayer.name}'s "${atkName}" (ATK: ${atkPower}) attacked your Barrier Zone!`);
                     openPvPFlowModalAsDefender({
-                        attacker: { name: atkName, atk: atkPower, def: attackerUnit.hp || 4 },
+                        attacker: { name: atkName, atk: atkPower, def: parseInt(attackerUnit.hp, 10) || 2 },
                         targetType: 'barrier',
                         targetZoneId: 'zone-top-left'
                     });
@@ -16879,17 +16805,6 @@ function spawnToken(tokenKey = 'shield') {
         const prevTriggerPvPMatchEnd = typeof triggerPvPMatchEnd === 'function' ? triggerPvPMatchEnd : baseTriggerPvPMatchEnd;
         function triggerPvPMatchEnd(isWinner) {
             prevTriggerPvPMatchEnd(isWinner);
-
-            if (isStoryModeActive && isWinner) {
-                const prog = getStoryProgress();
-                if (currentStoryChapter === prog && prog < 4) {
-                    setStoryProgress(prog + 1);
-                    const desc = document.getElementById('pvp-victory-desc');
-                    if (desc) {
-                        desc.innerHTML += `<br><b style="color:#00e676;">★ STORY CHAPTER ${currentStoryChapter + 1} COMPLETE! Chapter ${currentStoryChapter + 2} is now UNLOCKED!</b>`;
-                    }
-                }
-            }
         }
 
         // =====================================================================
@@ -18254,19 +18169,57 @@ function spawnToken(tokenKey = 'shield') {
             if (m) m.className = 'modal-hidden';
         }
 
-        function selectStoryChapter(idx) {
-            if (typeof STORY_CHAPTERS !== 'undefined' && idx >= 0 && idx < STORY_CHAPTERS.length) {
-                currentStoryChapter = idx;
-                document.querySelectorAll('.story-node-card').forEach((el, i) => {
-                    el.classList.toggle('active', i === idx);
-                });
-                if (typeof renderStoryChapterView === 'function') renderStoryChapterView();
-            }
-        }
-
         function passPvPFlowPriority() {
             const m = document.getElementById('pvp-flow-modal');
             if (m) m.className = 'modal-hidden';
+            if (typeof updatePlaymatContextHint === 'function') updatePlaymatContextHint();
+
+            if (typeof isAIModeActive !== 'undefined' && isAIModeActive && !pvpIsMyTurn && pvpActiveCombat) {
+                const combat = pvpActiveCombat;
+                pvpActiveCombat = null;
+                if (combat.targetType === 'barrier') {
+                    spawnBoardCallout('BARRIER BROKEN', 'barrier', document.getElementById('zone-top-left'));
+                    if (typeof playtestBarrierDeck !== 'undefined' && playtestBarrierDeck.length > 0) {
+                        const broken = activeBarrier;
+                        if (broken) {
+                            unknownCards.push({ ...broken });
+                            updateUnknownCount();
+                        }
+                        activeBarrier = playtestBarrierDeck.pop();
+                        renderPlaytestBarrier();
+                        logAction(`💥 [Barrier Broken]: "${broken ? broken.name : 'Barrier'}" was broken! Next barrier: "${activeBarrier.name}".`);
+                    } else if (activeBarrier) {
+                        unknownCards.push({ ...activeBarrier });
+                        updateUnknownCount();
+                        activeBarrier = null;
+                        renderPlaytestBarrier();
+                        logAction(`💀 [All Barriers Broken]: Your final Barrier was shattered!`);
+                        triggerPvPMatchEnd(false);
+                        return;
+                    }
+                    updateCompactDuelStatusStrip();
+                } else if (combat.targetType === 'unit' && combat.targetZoneId) {
+                    const pZone = document.getElementById(combat.targetZoneId);
+                    const pCard = pZone ? pZone.querySelector('.play-card') : null;
+                    if (pCard && pCard.cardData) {
+                        const defVal = parseInt(pCard.cardData.hp, 10) || 2;
+                        const atkPower = parseInt(combat.attacker && combat.attacker.atk, 10) || 1;
+                        spawnBoardCallout(`${atkPower} ATK vs ${defVal} DEF`, 'combat', pZone);
+                        if (atkPower >= defVal) {
+                            unknownCards.push({ ...pCard.cardData });
+                            updateUnknownCount();
+                            pCard.remove();
+                            updateZoneCombatStats(combat.targetZoneId);
+                            logAction(`💥 [Combat]: "${combat.attacker.name}" (ATK ${atkPower}) destroyed your "${pCard.cardData.name}" (DEF ${defVal}).`);
+                        } else {
+                            logAction(`🛡️ [Combat]: Your "${pCard.cardData.name}" (DEF ${defVal}) survived "${combat.attacker.name}" (ATK ${atkPower}).`);
+                        }
+                    }
+                }
+                setTimeout(() => executeAIAttackPhase(), 500);
+                return;
+            }
+
             if (typeof logAction === 'function') logAction('⏩ Passed priority in The Flow.');
         }
 
