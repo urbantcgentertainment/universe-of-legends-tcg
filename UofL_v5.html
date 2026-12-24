@@ -5939,11 +5939,14 @@
                 <button class="btn-blue" onclick="handleUnitContextBlockClick()" style="padding: 6px 10px; font-size: 10.5px; font-weight: 600; text-align: left; background: linear-gradient(135deg, rgba(0, 229, 255, 0.3), rgba(15, 30, 45, 0.9)); border-color: #00e5ff; line-height: 1.3;">
                     🛡️ <b>Guard / Stand</b> <span style="font-size: 9px; opacity: 0.8; font-weight: normal; display: block;">Stand Unit to Block</span>
                 </button>
+                <button id="unit-context-give-opp-btn" class="btn-purple" onclick="handleUnitContextGiveToOppClick()" style="padding: 6px 10px; font-size: 10.5px; font-weight: 600; text-align: left; background: linear-gradient(135deg, rgba(255, 215, 0, 0.22), rgba(30, 22, 12, 0.92)); border-color: #ffd700; color: #fde68a; line-height: 1.3;">
+                    🎁 <b>Give to Opponent</b> <span style="font-size: 9px; opacity: 0.8; font-weight: normal; display: block;">Place Token / Card on Enemy Zone</span>
+                </button>
             </div>
 
-            <!-- Target Selection View (Appears when Declare Attack is selected) -->
+            <!-- Target Selection View (Appears when Declare Attack or Give to Opponent is selected) -->
             <div id="unit-context-target-view" style="display: none; margin-top: 8px;">
-                <div style="font-size: 10.5px; font-weight: bold; color: #ffd700; margin-bottom: 6px;">
+                <div id="unit-context-target-prompt" style="font-size: 10.5px; font-weight: bold; color: #ffd700; margin-bottom: 6px;">
                     🎯 Choose a legal target for this attack:
                 </div>
                 <div id="unit-context-targets-list" style="display: flex; flex-direction: column; gap: 5px; max-height: 200px; overflow-y: auto;">
@@ -6069,8 +6072,9 @@
             <div id="pvp-victory-desc" style="font-size: 14px; color: #fff; line-height: 1.5; margin-bottom: 20px;">
                 You shattered all 5 enemy barriers and delivered the final fatal blow to the Universe!
             </div>
-            <div style="display: flex; justify-content: center; gap: 14px;">
-                <button class="btn-green" onclick="closePvPVictoryModal(); goToStartPage();" style="padding: 10px 24px; font-size: 13px; font-weight: 800;">Return to Main Menu</button>
+            <div style="display: flex; justify-content: center; gap: 14px; flex-wrap: wrap;">
+                <button class="btn-blue" onclick="playAgainFromVictoryModal()" style="padding: 10px 24px; font-size: 13px; font-weight: 800;">🔄 Play Again</button>
+                <button class="btn-green" onclick="returnToMainMenuFromVictoryModal()" style="padding: 10px 24px; font-size: 13px; font-weight: 800;">🏠 Back to Main Menu</button>
             </div>
         </div>
     </div>
@@ -6276,6 +6280,60 @@
                     </h2>
                     <button class="close-btn" onclick="closeOpponentUnknownModal()">X</button>
                     <div id="opp-unknown-modal-grid" class="modal-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 16px; justify-items: center;"></div>
+                </div>
+            </div>
+
+            <!-- Non-Blocking Opponent Unit Context Menu & Accept/Respond Flyout -->
+            <div id="opp-unit-context-modal" class="modal-hidden" style="background: transparent !important; backdrop-filter: none !important; pointer-events: none !important;">
+                <div class="modal-content" style="pointer-events: auto !important; position: fixed !important; max-width: 310px !important; width: 295px !important; background: rgba(14, 18, 30, 0.98) !important; border: 2px solid #ff3d57 !important; border-radius: 8px; padding: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.9);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #2a3045; padding-bottom:6px; margin-bottom:8px;">
+                        <span id="opp-unit-ctx-title" style="font-size:12px; font-weight:800; color:#ff6b81;">Opponent Unit</span>
+                        <button class="btn-red" onclick="closeOppUnitContextModal()" style="padding:2px 7px; font-size:10px;">✕</button>
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:6px;">
+                        <button class="btn-blue" onclick="sendOppUnitActionRequest('REST_TOGGLE')" style="padding:6px 10px; font-size:11px; text-align:left;">💤 Request Rest / Stand</button>
+                        <button class="btn-purple" onclick="sendOppUnitActionRequest('TAKE_CONTROL')" style="padding:6px 10px; font-size:11px; text-align:left;">✋ Request Take Control</button>
+                        <button class="btn-red" onclick="sendOppUnitActionRequest('SEND_UNKNOWN')" style="padding:6px 10px; font-size:11px; text-align:left;">💥 Request Destroy / Unknown</button>
+                        <button class="btn-gray" onclick="sendOppUnitActionRequest('RETURN_HAND')" style="padding:6px 10px; font-size:11px; text-align:left;">🌀 Request Return to Hand</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="opp-request-flyout" class="modal-hidden" style="background: transparent !important; backdrop-filter: none !important; pointer-events: none !important;">
+                <div class="modal-content" style="pointer-events: auto !important; position: fixed !important; right: 24px; bottom: 90px; max-width: 360px !important; width: 340px !important; background: rgba(12, 16, 28, 0.98) !important; border: 2px solid #ffd700 !important; border-radius: 10px; padding: 14px; box-shadow: 0 12px 45px rgba(0,0,0,0.92);">
+                    <div style="font-size:12px; font-weight:900; color:#ffd700; letter-spacing:0.6px; margin-bottom:6px;">⚡ OPPONENT ACTION REQUEST</div>
+                    <div id="opp-request-flyout-text" style="font-size:12px; color:#e2e8f0; line-height:1.45; margin-bottom:12px;"></div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button class="btn-green" onclick="respondToOppRequest(true)" style="flex:1; padding:6px 10px; font-size:11.5px; font-weight:800;">✓ Accept</button>
+                        <button class="btn-blue" onclick="closeOppRequestFlyout(); if(typeof togglePvPReactionDeckGrid==='function') togglePvPReactionDeckGrid();" style="padding:6px 10px; font-size:11.5px;">⚡ Respond</button>
+                        <button class="btn-red" onclick="respondToOppRequest(false)" style="padding:6px 10px; font-size:11.5px;">✕ Decline</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="card-effect-flyout" class="modal-hidden" style="background: transparent !important; backdrop-filter: none !important; pointer-events: none !important;">
+                <div class="modal-content" style="pointer-events: auto !important; position: fixed !important; right: 24px; top: 96px; max-width: 390px !important; width: 370px !important; background: rgba(12, 16, 28, 0.98) !important; border: 2px solid #00e5ff !important; border-radius: 10px; padding: 14px 16px; box-shadow: 0 12px 45px rgba(0,0,0,0.92);">
+                    <div id="card-effect-flyout-title" style="font-size:12.5px; font-weight:900; color:#00e5ff; letter-spacing:0.6px; margin-bottom:6px;">✨ CARD EFFECT</div>
+                    <div id="card-effect-flyout-card" style="font-size:13px; font-weight:800; color:#ffd700; margin-bottom:6px;"></div>
+                    <div id="card-effect-flyout-text" style="font-size:12px; color:#e2e8f0; line-height:1.45; margin-bottom:10px; white-space:pre-wrap; max-height:160px; overflow-y:auto;"></div>
+                    <div id="card-effect-flyout-hint" style="font-size:11px; color:#94a3b8; margin-bottom:12px;">Interact with the board to resolve this effect, then click OK to continue.</div>
+                    <div style="display:flex; gap:8px; justify-content:flex-end;">
+                        <button id="card-effect-flyout-skip-btn" class="btn-gray" onclick="skipCardEffectFlyout()" style="padding:6px 12px; font-size:11.5px;">Skip</button>
+                        <button id="card-effect-flyout-ok-btn" class="btn-green" onclick="confirmCardEffectFlyout()" style="padding:6px 18px; font-size:12px; font-weight:800;">OK</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="ai-test-code-modal" class="modal-hidden">
+                <div class="modal-content" style="max-width: 380px; width: 90vw; border-color: #00e676; background: #0e1220; text-align: center;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                        <span style="font-size:14px; font-weight:900; color:#00e676;">🤖 G0ST AI TESTING ACCESS</span>
+                        <button class="btn-red" onclick="document.getElementById('ai-test-code-modal').className='modal-hidden'" style="padding:2px 8px; font-size:11px;">✕</button>
+                    </div>
+                    <div style="font-size:12px; color:#cbd5e1; margin-bottom:12px;">Enter the testing code to launch G0st Training Simulation:</div>
+                    <input id="ai-test-code-input" type="password" onkeydown="if(event.key==='Enter') submitAITestCode()" placeholder="Enter testing code..." style="width:100%; box-sizing:border-box; padding:8px 10px; background:#070a14; border:1px solid #334155; border-radius:6px; color:#fff; font-size:13px; margin-bottom:8px; text-align:center;">
+                    <div id="ai-test-code-error" style="display:none; color:#ff5252; font-size:11.5px; margin-bottom:8px;">Incorrect testing code.</div>
+                    <button class="btn-green" onclick="submitAITestCode()" style="width:100%; padding:8px 14px; font-size:12.5px; font-weight:800;">Unlock AI Duel ▶</button>
                 </div>
             </div>
 
@@ -10155,6 +10213,29 @@ Ensure that:
             } else if (data.type === 'REQUEST_BOARD_SYNC') {
                 sendPvPBoardSync();
                 logAction("🔄 [PvP Sync]: Opponent requested a full board sync — state sent.");
+            } else if (data.type === 'OPP_ACTION_REQUEST') {
+                if (typeof openOppRequestFlyout === 'function') openOppRequestFlyout(data);
+            } else if (data.type === 'OPP_ACTION_RESPONSE') {
+                const cName = (data.card && data.card.name) || data.cardName || 'Card';
+                if (!data.accepted) {
+                    logAction(`❌ [Opponent Response]: Opponent declined request on "${cName}".`);
+                    if (typeof showBoardToast === 'function') showBoardToast(`Opponent declined "${cName}" request`);
+                } else {
+                    logAction(`✅ [Opponent Response]: Opponent accepted ${data.requestKind || 'action'} on "${cName}".`);
+                    if (data.requestKind === 'TAKE_CONTROL' && data.card) {
+                        const zones = ['mid-zone-1', 'mid-zone-2', 'mid-zone-3', 'mid-zone-4'];
+                        const openZone = zones.find(zId => !Array.from(document.querySelectorAll('.play-card')).some(c => c.dataset.zone === zId)) || 'mid-zone-1';
+                        const surface = document.getElementById('playmat-surface') || document.getElementById('playmat');
+                        const el = typeof createPlayCardElement === 'function' ? createPlayCardElement(data.card) : null;
+                        if (el && surface) {
+                            el.dataset.zone = openZone;
+                            surface.appendChild(el);
+                            repositionCardsInZone(openZone);
+                            updateZoneCombatStats(openZone);
+                        }
+                    }
+                    if (typeof showBoardToast === 'function') showBoardToast(`Opponent accepted ${data.requestKind}`);
+                }
             } else if (data.type === 'TOP_CARD_VIS_CHANGED') {
                 logAction(data.visible
                     ? `👁️ [Deck Visibility]: Opponent revealed their top card (${data.cardName || 'Card'}).`
@@ -12605,13 +12686,14 @@ Ensure that:
             const aiBtn = document.getElementById('hub-ai-btn');
 
             if (aiBadge) {
-                aiBadge.innerText = isAdmin ? '👑 ADMIN TEST' : '🔒 ADMIN LOCKED';
-                aiBadge.style.color = isAdmin ? '#00e676' : '#ff5252';
-                aiBadge.style.borderColor = isAdmin ? '#00e676' : '#ff5252';
+                const aiOpen = isAdmin || Boolean(window._aiTestCodeUnlocked);
+                aiBadge.innerText = aiOpen ? '✓ READY' : '🔑 CODE: TEST';
+                aiBadge.style.color = '#00e676';
+                aiBadge.style.borderColor = '#00e676';
             }
             if (aiBtn) {
-                aiBtn.innerHTML = isAdmin ? 'Setup AI Duel ▶' : '🔒 Admin Testing Only';
-                aiBtn.style.opacity = isAdmin ? '1' : '0.7';
+                aiBtn.innerHTML = 'Setup AI Duel ▶';
+                aiBtn.style.opacity = '1';
             }
 
             const modal = document.getElementById('battle-hub-modal');
@@ -12706,6 +12788,8 @@ Ensure that:
             const mainV = document.getElementById('unit-context-main-actions');
             const targetV = document.getElementById('unit-context-target-view');
             const tList = document.getElementById('unit-context-targets-list');
+            const tPrompt = document.getElementById('unit-context-target-prompt');
+            if (tPrompt) tPrompt.innerText = '🎯 Choose a legal target for this attack:';
 
             if (mainV) mainV.style.display = 'none';
             if (targetV) targetV.style.display = 'block';
@@ -12789,6 +12873,59 @@ Ensure that:
                 card: unit.cardData,
                 zone: unit.dataset.zone
             });
+        }
+
+        function handleUnitContextGiveToOppClick() {
+            if (!contextTargetUnitEl) return;
+            const mainV = document.getElementById('unit-context-main-actions');
+            const targetV = document.getElementById('unit-context-target-view');
+            const tList = document.getElementById('unit-context-targets-list');
+            const tPrompt = document.getElementById('unit-context-target-prompt');
+            if (tPrompt) tPrompt.innerText = '🎁 Choose Opponent Zone or Unit to place this on:';
+            if (mainV) mainV.style.display = 'none';
+            if (targetV) targetV.style.display = 'block';
+            if (!tList) return;
+            tList.innerHTML = '';
+
+            for (let i = 1; i <= 4; i++) {
+                const oppUnits = (typeof pvpOpponentField !== 'undefined' && pvpOpponentField[`zone-${i}`]) || [];
+                const topUnit = oppUnits[0];
+                const btn = document.createElement('button');
+                btn.className = 'btn-magitek';
+                btn.style.cssText = 'padding:7px 10px; font-size:11px; text-align:left; display:flex; justify-content:space-between; align-items:center;';
+                btn.innerHTML = topUnit
+                    ? `<span>🎯 <b>Opp Zone ${i}</b> (${topUnit.name})</span><span style="color:#ffd700;">⚔️${topUnit.atk || 0}/🛡️${topUnit.hp || 0}</span>`
+                    : `<span>⬜ <b>Opp Zone ${i}</b> (Empty Zone)</span><span style="color:#94a3b8;">Place</span>`;
+                btn.onclick = () => executeGiveUnitToOpponentZone(i);
+                tList.appendChild(btn);
+            }
+        }
+
+        function executeGiveUnitToOpponentZone(zoneNum) {
+            if (!contextTargetUnitEl) return;
+            const el = contextTargetUnitEl;
+            const cardData = el.cardData ? { ...el.cardData } : { name: el.title || 'Token', type: 'Token', url: el.src };
+            closeUnitContextMenu();
+
+            const targetZoneId = `opp-field-zone-${zoneNum}`;
+            if (typeof isOnlinePvPActive !== 'undefined' && isOnlinePvPActive && pvpConnection && pvpConnection.open) {
+                sendPvPPacket({
+                    type: 'OPP_ACTION_REQUEST',
+                    requestKind: 'GIVE_TOKEN',
+                    zoneNum,
+                    card: cardData
+                });
+                logAction(`📨 Sent "${cardData.name}" placement request for Opponent Zone ${zoneNum} (awaiting response).`);
+                if (typeof showBoardToast === 'function') showBoardToast(`Sent "${cardData.name}" request to Opponent`);
+                return;
+            }
+
+            // AI Mode or Local: snap directly onto opp-field-zone-X
+            const surface = document.getElementById('playmat-surface') || document.getElementById('playmat');
+            el.dataset.zone = targetZoneId;
+            if (surface) surface.appendChild(el);
+            repositionCardsInZone(targetZoneId);
+            logAction(`🎁 Placed "${cardData.name}" onto Opponent Zone ${zoneNum}.`);
         }
 
         function handleUnitContextBlockClick() {
@@ -13509,7 +13646,7 @@ function renderPlaytestBarrier() {
             cardEl.ondblclick = () => toggleRotation(cardEl);
             cardEl.onclick = (e) => handleCardClick(e);
             cardEl.oncontextmenu = (e) => {
-                if (cardEl.dataset.zone && cardEl.dataset.zone.startsWith('mid-zone-')) {
+                if (cardEl.classList.contains('token') || (cardEl.dataset.zone && (cardEl.dataset.zone.startsWith('mid-zone-') || cardEl.dataset.zone === 'zone-activation'))) {
                     openUnitContextMenu(e, cardEl);
                 }
             };
@@ -14418,16 +14555,24 @@ function spawnToken(tokenKey = 'shield') {
             const dx = (((tRect.left + tRect.width / 2) - (aRect.left + aRect.width / 2)) * 0.78) / scale;
             const dy = (((tRect.top + tRect.height / 2) - (aRect.top + aRect.height / 2)) * 0.78) / scale;
 
+            const oppHalf = document.getElementById('pvp-opponent-half');
+            const oppZoneParent = attackerEl.closest ? attackerEl.closest('.pvp-opp-zone') : null;
+            const prevOppHalfZ = oppHalf ? oppHalf.style.zIndex : '';
+            const prevOppZoneZ = oppZoneParent ? oppZoneParent.style.zIndex : '';
+            if (oppHalf && oppHalf.contains(attackerEl)) oppHalf.style.zIndex = '940';
+            if (oppZoneParent) oppZoneParent.style.zIndex = '945';
+
             const prevTransition = attackerEl.style.transition;
             const prevTransform = attackerEl.style.transform;
             const prevZ = attackerEl.style.zIndex;
 
+            attackerEl.style.zIndex = '950';
             const strikeMs = getAnimMs(190);
             const returnMs = getAnimMs(200);
-            attackerEl.style.zIndex = '950';
             attackerEl.style.transition = `transform ${strikeMs}ms cubic-bezier(0.2, 0.9, 0.3, 1)`;
             const isRot = attackerEl.classList.contains('rotated');
-            attackerEl.style.transform = `translate(${dx}px, ${dy}px) scale(1.08)${isRot ? ' rotate(90deg)' : ''}`;
+            const baseX = attackerEl.style.left ? '' : 'translateX(-50%) ';
+            attackerEl.style.transform = `${baseX}translate(${dx}px, ${dy}px) scale(1.08)${isRot ? ' rotate(90deg)' : ''}`;
             playMagitekSfx('attack');
 
             setTimeout(() => {
@@ -14441,32 +14586,107 @@ function spawnToken(tokenKey = 'shield') {
                 setTimeout(() => {
                     attackerEl.style.transition = prevTransition;
                     attackerEl.style.zIndex = prevZ;
+                    if (oppHalf) oppHalf.style.zIndex = prevOppHalfZ;
+                    if (oppZoneParent) oppZoneParent.style.zIndex = prevOppZoneZ;
                     if (typeof onDone === 'function') onDone();
                 }, returnMs);
             }, strikeMs);
         }
 
-        function triggerArrivePrompt(card) {
-            if (!card || !/arrive\s*:/i.test(card.text || '')) return;
+        window._cardEffectFlyoutQueue = [];
+        window._activeCardEffectFlyout = null;
+
+        function openCardEffectFlyout(opts) {
+            window._cardEffectFlyoutQueue.push(opts);
+            if (!window._activeCardEffectFlyout) flushCardEffectFlyout();
+        }
+
+        function flushCardEffectFlyout() {
+            if (window._activeCardEffectFlyout || !window._cardEffectFlyoutQueue.length) return;
+            const item = window._cardEffectFlyoutQueue.shift();
+            window._activeCardEffectFlyout = item;
+            const flyout = document.getElementById('card-effect-flyout');
+            const titleEl = document.getElementById('card-effect-flyout-title');
+            const cardEl = document.getElementById('card-effect-flyout-card');
+            const textEl = document.getElementById('card-effect-flyout-text');
+            const hintEl = document.getElementById('card-effect-flyout-hint');
+            const okBtn = document.getElementById('card-effect-flyout-ok-btn');
+            const skipBtn = document.getElementById('card-effect-flyout-skip-btn');
+            if (!flyout) {
+                window._activeCardEffectFlyout = null;
+                if (typeof item.onOk === 'function') item.onOk();
+                flushCardEffectFlyout();
+                return;
+            }
+            const content = flyout.querySelector('.modal-content');
+            if (content && item.borderColor) content.style.borderColor = item.borderColor;
+            if (titleEl) {
+                titleEl.textContent = item.title || '✨ CARD EFFECT';
+                if (item.borderColor) titleEl.style.color = item.borderColor;
+            }
+            if (cardEl) cardEl.textContent = item.cardName || '';
+            if (textEl) textEl.textContent = item.text || '';
+            if (hintEl) hintEl.textContent = item.hint || 'Interact with the board to resolve this effect, then click OK to continue.';
+            if (okBtn) okBtn.textContent = item.okText || 'OK';
+            if (skipBtn) {
+                skipBtn.textContent = item.cancelText || 'Skip';
+                skipBtn.style.display = item.hideSkip ? 'none' : 'inline-block';
+            }
+            flyout.className = 'modal-visible';
+        }
+
+        function confirmCardEffectFlyout() {
+            const item = window._activeCardEffectFlyout;
+            window._activeCardEffectFlyout = null;
+            const flyout = document.getElementById('card-effect-flyout');
+            if (flyout) flyout.className = 'modal-hidden';
+            if (item && typeof item.onOk === 'function') item.onOk();
+            flushCardEffectFlyout();
+        }
+
+        function skipCardEffectFlyout() {
+            const item = window._activeCardEffectFlyout;
+            window._activeCardEffectFlyout = null;
+            const flyout = document.getElementById('card-effect-flyout');
+            if (flyout) flyout.className = 'modal-hidden';
+            if (item && typeof item.onCancel === 'function') item.onCancel();
+            flushCardEffectFlyout();
+        }
+
+        function triggerArrivePrompt(card, onDone) {
+            if (!card || !/arrive\s*:/i.test(card.text || '')) {
+                if (typeof onDone === 'function') onDone();
+                return;
+            }
             playMagitekSfx('arrive');
             const m = String(card.text).match(/arrive\s*:\s*([^\n]+)/i);
             const arriveText = m ? m[1].trim() : card.text;
-            const msg = `${card.name}\n\nArrive: ${arriveText}\n\nTrigger this Arrive effect now?`;
-            const onConfirm = () => {
-                logAction(`✨ [Arrive Triggered]: "${card.name}" — ${arriveText}`);
-                if (typeof spawnBoardCallout === 'function') {
-                    spawnBoardCallout('✨ ARRIVE!', 'spark', document.getElementById('zone-activation'));
+            openCardEffectFlyout({
+                title: '✨ ARRIVE EFFECT',
+                cardName: card.name || 'Card',
+                text: `Arrive: ${arriveText}`,
+                hint: 'Interact with the board to perform this Arrive effect, then click OK to continue.',
+                borderColor: '#00e5ff',
+                okText: 'OK',
+                cancelText: 'Skip',
+                onOk: () => {
+                    logAction(`✨ [Arrive Triggered]: "${card.name}" — ${arriveText}`);
+                    if (typeof spawnBoardCallout === 'function') {
+                        spawnBoardCallout('✨ ARRIVE!', 'spark', document.getElementById('zone-activation'));
+                    }
+                    if (typeof onDone === 'function') onDone();
+                },
+                onCancel: () => {
+                    if (typeof onDone === 'function') onDone();
                 }
-            };
-            if (typeof window.showAppConfirm === 'function') {
-                window.showAppConfirm(msg, onConfirm, { title: '✨ ARRIVE EFFECT', okText: 'Trigger Effect', cancelText: 'Skip' });
-            }
+            });
         }
 
-        function handlePlayerCardDestroyedOrVaporized(cardData, cardEl, fromField = true) {
+        function handlePlayerCardDestroyedOrVaporized(cardData, cardEl, fromField = true, onDone = null) {
             playMagitekSfx('destroy');
             if (!cardData) {
                 if (cardEl && cardEl.parentNode) cardEl.parentNode.removeChild(cardEl);
+                if (typeof onDone === 'function') onDone();
                 return;
             }
             const hasVaporize = fromField && /vaporize/i.test(cardData.text || '');
@@ -14474,6 +14694,7 @@ function spawnToken(tokenKey = 'shield') {
                 unknownCards.push({ ...cardData });
                 updateUnknownCount();
                 if (cardEl && cardEl.parentNode) cardEl.parentNode.removeChild(cardEl);
+                if (typeof onDone === 'function') onDone();
                 return;
             }
 
@@ -14499,18 +14720,22 @@ function spawnToken(tokenKey = 'shield') {
                 unknownCards.push({ ...cardData });
                 updateUnknownCount();
                 logAction(`💀 [Vaporize Resolved]: "${cardData.name}" moved to The Unknown.`);
+                if (typeof onDone === 'function') onDone();
             };
 
-            const promptMsg = `${cardData.name}\n\n${cardData.text}\n\nResolve this Vaporize effect, then click OK to move it to The Unknown.`;
-            if (typeof window.showAppConfirm === 'function') {
-                window.showAppConfirm(promptMsg, finishMoveToUnknown, {
-                    title: '💀 VAPORIZE TRIGGERED',
-                    okText: 'Move to Unknown',
-                    cancelText: 'Keep in Activation'
-                });
-            } else {
-                finishMoveToUnknown();
-            }
+            openCardEffectFlyout({
+                title: '💀 VAPORIZE TRIGGERED',
+                cardName: cardData.name || 'Card',
+                text: cardData.text || '',
+                hint: 'Interact with the board to resolve this Vaporize effect, then click OK to move the card to The Unknown.',
+                borderColor: '#ff5252',
+                okText: 'OK (Move to Unknown)',
+                cancelText: 'Keep in Activation',
+                onOk: finishMoveToUnknown,
+                onCancel: () => {
+                    if (typeof onDone === 'function') onDone();
+                }
+            });
         }
 
         // --- DRAG, DROP & MULTI-SELECT ---
@@ -15400,8 +15625,14 @@ function spawnToken(tokenKey = 'shield') {
         let aiEnergyCards = [];
 
         function openAIMatchModal() {
-            if (currentAccessRole !== 'admin' && !isAdminModeActive) {
-                alert("Access Denied: Solo AI Duel is currently in testing and requires Administrator access.");
+            if (currentAccessRole !== 'admin' && !isAdminModeActive && !window._aiTestCodeUnlocked) {
+                const m = document.getElementById('ai-test-code-modal');
+                const inp = document.getElementById('ai-test-code-input');
+                const err = document.getElementById('ai-test-code-error');
+                if (err) err.style.display = 'none';
+                if (inp) inp.value = '';
+                if (m) m.className = 'modal-visible';
+                if (inp) setTimeout(() => inp.focus(), 60);
                 return;
             }
 
@@ -15491,6 +15722,7 @@ function spawnToken(tokenKey = 'shield') {
 
         // --- CORE AI ARENA EXECUTION ---
         function startAIPlaytestArena(playerDeckName, aiDeckName, aiDisplayName, aiHeroId, difficulty) {
+            window._lastAIMatchArgs = { playerDeckName, aiDeckName, aiDisplayName, aiHeroId, difficulty };
             // 1. Properly load player deck
             let targetDeckData = null;
             const allDecks = [...(typeof loadedSavedDecks !== 'undefined' ? loadedSavedDecks : []), ...(typeof DEFAULT_SEED_DECKS !== 'undefined' ? DEFAULT_SEED_DECKS : [])];
@@ -16057,20 +16289,26 @@ function spawnToken(tokenKey = 'shield') {
                 </div>
             `;
 
-            // Render existing units in pvpOpponentField with single click inspection and attack targeting
+            // Render existing units in pvpOpponentField with stacked offset + right-click request menu
             if (typeof pvpOpponentField !== 'undefined') {
                 for (let i = 1; i <= 4; i++) {
                     const cZone = document.getElementById(`opp-cards-zone-${i}`);
                     if (cZone && pvpOpponentField[`zone-${i}`]) {
                         cZone.innerHTML = '';
-                        pvpOpponentField[`zone-${i}`].forEach(unit => {
+                        cZone.style.position = 'relative';
+                        pvpOpponentField[`zone-${i}`].forEach((unit, uIdx) => {
                             const uSvg = getCardSvg(unit);
                             const uCode = (unit.code && /^FIT-/i.test(unit.code)) ? unit.code : ((unit.id && /^FIT-/i.test(unit.id)) ? unit.id : '');
                             const img = document.createElement('img');
                             img.src = uCode ? `Card_Images/${uCode}.webp` : (unit.url || uSvg);
                             img.className = 'opp-card-slot' + (unit.isRested ? ' rotated' : '');
                             img.style.cursor = 'pointer';
-                            img.title = `${unit.name} (ATK: ${unit.atk}, DEF: ${unit.hp})`;
+                            img.style.position = 'absolute';
+                            img.style.top = `${uIdx * 26}px`;
+                            img.style.left = '50%';
+                            img.style.transform = unit.isRested ? 'translateX(-50%) rotate(90deg) scale(0.9)' : 'translateX(-50%)';
+                            img.style.zIndex = String(25 - uIdx);
+                            img.title = `${unit.name} (ATK: ${unit.atk || 0}, DEF: ${unit.hp || 0}) — Right-click for actions`;
                             img.onerror = () => handleCardImageError(img, unit);
                             img.cardData = unit;
 
@@ -16082,6 +16320,7 @@ function spawnToken(tokenKey = 'shield') {
                                     selectFieldCardForInspection(img, unit);
                                 }
                             };
+                            img.oncontextmenu = (e) => openOppUnitContextModal(e, i, uIdx, unit);
                             img.onmouseover = () => updatePlaytestDetailView(unit);
                             img.onmouseleave = () => resetPlaytestDetailToActiveBarrier();
 
@@ -16266,11 +16505,11 @@ function spawnToken(tokenKey = 'shield') {
         let pvpFlowChain = [];      // Cards currently on The Flow
         let pvpFlowTurnRole = 'defender'; // Who currently has reaction priority
 
-        // Hook into Card Click: In PvP, standing units on your field can declare attacks
+        // Hook into Card Click: In PvP or AI Mode, standing units on your field can declare attacks
         const originalHandleCardClick = handleCardClick;
         handleCardClick = function(event) {
             originalHandleCardClick(event);
-            if (!isOnlinePvPActive) return;
+            if (!isOnlinePvPActive && !(typeof isAIModeActive !== 'undefined' && isAIModeActive)) return;
 
             const targetId = event.currentTarget.id;
             const cardEl = document.getElementById(targetId);
@@ -16308,7 +16547,7 @@ function spawnToken(tokenKey = 'shield') {
         };
 
         function isMyTurn() {
-            return isOnlinePvPActive && pvpIsMyTurn;
+            return (isOnlinePvPActive || (typeof isAIModeActive !== 'undefined' && isAIModeActive)) && pvpIsMyTurn;
         }
 
         function startPvPAttackDeclaration(attackerEl) {
@@ -16436,6 +16675,15 @@ function spawnToken(tokenKey = 'shield') {
             logAction(`⏩ [The Flow]: ${pvpRemotePlayer.name} passed reaction priority. Combat resolves!`);
 
             if (pvpActiveCombat.targetType === 'barrier') {
+                if (pvpOpponentBarriers === 0) {
+                    playMagitekSfx('destroy');
+                    spawnBoardCallout('FINAL STRIKE!', 'barrier', document.getElementById('opp-zone-barrier'));
+                    logAction(`🏆 [VICTORY]: You landed the final unblocked direct strike on ${pvpRemotePlayer.name}!`);
+                    triggerPvPMatchEnd(true);
+                    pvpActiveCombat = null;
+                    return;
+                }
+
                 pvpOpponentBarriers = Math.max(0, pvpOpponentBarriers - 1);
                 aiBarriersRemaining = pvpOpponentBarriers;
                 if (typeof aiActiveBarrier !== 'undefined' && aiActiveBarrier) {
@@ -16443,19 +16691,18 @@ function spawnToken(tokenKey = 'shield') {
                 }
                 if (typeof aiBarrierCards !== 'undefined' && Array.isArray(aiBarrierCards) && pvpOpponentBarriers > 0) {
                     aiActiveBarrier = aiBarrierCards.pop() || aiActiveBarrier;
+                } else if (pvpOpponentBarriers === 0) {
+                    aiActiveBarrier = null;
                 }
 
                 playMagitekSfx('destroy');
                 spawnBoardCallout('BARRIER BROKEN', 'barrier', document.getElementById('opp-zone-barrier'));
                 logAction(`💥 [Barrier Shattered]: You struck ${pvpRemotePlayer.name}'s Barrier! (${pvpOpponentBarriers}/5 barriers remain).`);
-
                 if (pvpOpponentBarriers === 0) {
-                    logAction(`🏆 [VICTORY]: All of ${pvpRemotePlayer.name}'s barriers have been shattered! Direct strike for the win!`);
-                    triggerPvPMatchEnd(true);
-                } else {
-                    renderOpponentBoardView();
-                    updateCompactDuelStatusStrip();
+                    logAction(`🔥 [FINAL OPENING]: All of ${pvpRemotePlayer.name}'s barriers are broken! Land one final direct attack to win!`);
                 }
+                renderOpponentBoardView();
+                updateCompactDuelStatusStrip();
             } else if (pvpActiveCombat.targetType === 'unit') {
                 const zoneNum = pvpActiveCombat.targetZoneId ? pvpActiveCombat.targetZoneId.replace('opp-field-zone-', '') : '1';
                 if (pvpOpponentField && pvpOpponentField[`zone-${zoneNum}`] && pvpOpponentField[`zone-${zoneNum}`].length > 0) {
@@ -16751,18 +16998,72 @@ function spawnToken(tokenKey = 'shield') {
             if (typeof updatePlaymatContextHint === 'function') updatePlaymatContextHint();
         }
 
-        // Base PvP Match End handler + Story Chapter unlock hook
+        // Base PvP Match End handler
         function baseTriggerPvPMatchEnd(isWinner) {
             const modal = document.getElementById('pvp-victory-modal');
             const title = document.getElementById('pvp-victory-title');
             const desc = document.getElementById('pvp-victory-desc');
-            if (title) title.innerText = isWinner ? '🏆 MATCH VICTORY!' : '💀 DEFEAT';
-            if (desc) desc.innerHTML = isWinner ? 'You shattered all of your opponent\'s barriers and struck directly for victory!' : 'Your barriers were shattered and your opponent struck the final blow.';
+            const content = modal ? modal.querySelector('.modal-content') : null;
+            if (title) {
+                title.innerText = isWinner ? '🏆 YOU WIN!' : '💀 YOU LOSE';
+                title.style.color = isWinner ? '#ffd700' : '#ff5252';
+            }
+            if (content) {
+                content.style.borderColor = isWinner ? '#ffd700' : '#ff5252';
+            }
+            if (desc) {
+                desc.innerHTML = isWinner
+                    ? 'You shattered all 5 opponent barriers and landed the final direct strike!'
+                    : 'Your barriers were shattered and your opponent landed the final blow.';
+            }
             if (modal) modal.className = 'modal-visible';
         }
         const prevTriggerPvPMatchEnd = typeof triggerPvPMatchEnd === 'function' ? triggerPvPMatchEnd : baseTriggerPvPMatchEnd;
         function triggerPvPMatchEnd(isWinner) {
             prevTriggerPvPMatchEnd(isWinner);
+        }
+
+        function playAgainFromVictoryModal() {
+            closePvPVictoryModal();
+            window._aiTurnRunning = false;
+            window._matchFirstTurnTaken = false;
+            pvpActiveCombat = null;
+            pvpSelectedAttacker = null;
+            isPvPAttackTargeting = false;
+            if (typeof isAIModeActive !== 'undefined' && isAIModeActive && window._lastAIMatchArgs) {
+                const a = window._lastAIMatchArgs;
+                startAIPlaytestArena(a.playerDeckName, a.aiDeckName, a.aiDisplayName, a.aiHeroId, a.difficulty);
+            } else if (typeof isOnlinePvPActive !== 'undefined' && isOnlinePvPActive && typeof launchPvPArenaLocal === 'function') {
+                if (pvpConnection && pvpConnection.open) {
+                    sendPvPPacket({ type: 'LAUNCH_ARENA' });
+                }
+                launchPvPArenaLocal();
+            } else if (typeof enterPlaytest === 'function') {
+                enterPlaytest();
+            }
+        }
+
+        function returnToMainMenuFromVictoryModal() {
+            closePvPVictoryModal();
+            window._aiTurnRunning = false;
+            window._matchFirstTurnTaken = false;
+            pvpActiveCombat = null;
+            pvpSelectedAttacker = null;
+            isPvPAttackTargeting = false;
+            if (typeof isOnlinePvPActive !== 'undefined' && isOnlinePvPActive && pvpConnection && pvpConnection.open) {
+                try { pvpConnection.close(); } catch (e) {}
+            }
+            isOnlinePvPActive = false;
+            isAIModeActive = false;
+            const playmat = document.getElementById('playmat');
+            if (playmat) playmat.classList.remove('pvp-split-active');
+            const oppHalf = document.getElementById('pvp-opponent-half');
+            if (oppHalf) oppHalf.remove();
+            const clash = document.getElementById('pvp-center-clash-divider') || document.getElementById('pvp-clash-divider');
+            if (clash) clash.remove();
+            const badge = document.getElementById('pvp-match-controls-badge');
+            if (badge) badge.remove();
+            if (typeof goToStartPage === 'function') goToStartPage();
         }
 
         // =====================================================================
@@ -18199,6 +18500,200 @@ function spawnToken(tokenKey = 'shield') {
             }
         }
 
+        function submitAITestCode() {
+            const input = document.getElementById('ai-test-code-input');
+            const err = document.getElementById('ai-test-code-error');
+            const code = input ? input.value.trim() : '';
+            if (code === '113019') {
+                window._aiTestCodeUnlocked = true;
+                if (err) err.style.display = 'none';
+                const m = document.getElementById('ai-test-code-modal');
+                if (m) m.className = 'modal-hidden';
+                if (input) input.value = '';
+                openAIMatchModal();
+            } else {
+                if (err) err.style.display = 'block';
+            }
+        }
+
+        function openOppUnitContextModal(e, zoneNum, unitIdx, unit) {
+            if (e) { e.preventDefault(); e.stopPropagation(); }
+            window._oppUnitCtxTarget = { zoneNum, unitIdx, unit };
+            const modal = document.getElementById('opp-unit-context-modal');
+            const title = document.getElementById('opp-unit-ctx-title');
+            if (!modal) return;
+            if (title) title.textContent = `${(unit && unit.name) || 'Opponent Unit'} (Zone ${zoneNum})`;
+            const content = modal.querySelector('.modal-content');
+            if (content && e) {
+                const left = Math.min(Math.max(12, e.clientX + 8), window.innerWidth - 315);
+                const top = Math.min(Math.max(12, e.clientY + 8), window.innerHeight - 230);
+                content.style.left = `${left}px`;
+                content.style.top = `${top}px`;
+            }
+            modal.className = 'modal-visible';
+        }
+
+        function closeOppUnitContextModal() {
+            const modal = document.getElementById('opp-unit-context-modal');
+            if (modal) modal.className = 'modal-hidden';
+        }
+
+        function sendOppUnitActionRequest(kind) {
+            const target = window._oppUnitCtxTarget;
+            closeOppUnitContextModal();
+            if (!target) return;
+            const { zoneNum, unitIdx, unit } = target;
+            const uName = (unit && unit.name) || 'Opponent Unit';
+
+            if (typeof isOnlinePvPActive !== 'undefined' && isOnlinePvPActive && pvpConnection && pvpConnection.open) {
+                sendPvPPacket({
+                    type: 'OPP_ACTION_REQUEST',
+                    requestKind: kind,
+                    zoneNum,
+                    unitIdx,
+                    card: unit
+                });
+                logAction(`📨 Sent "${kind}" request for Opponent's "${uName}" (Zone ${zoneNum}).`);
+                if (typeof showBoardToast === 'function') showBoardToast(`Sent request for "${uName}"`);
+                return;
+            }
+
+            // AI Mode or Local: resolve directly on pvpOpponentField
+            const zKey = `zone-${zoneNum}`;
+            const arr = (typeof pvpOpponentField !== 'undefined' && pvpOpponentField[zKey]) ? pvpOpponentField[zKey] : null;
+            if (!arr || !arr[unitIdx]) return;
+            if (kind === 'REST_TOGGLE') {
+                arr[unitIdx].isRested = !arr[unitIdx].isRested;
+                logAction(`💤 Toggled Rest/Stand on Opponent's "${uName}" (Zone ${zoneNum}).`);
+            } else if (kind === 'SEND_UNKNOWN') {
+                const removed = arr.splice(unitIdx, 1)[0];
+                if (typeof pvpOpponentUnknown !== 'undefined' && Array.isArray(pvpOpponentUnknown)) pvpOpponentUnknown.push(removed);
+                logAction(`💥 Sent Opponent's "${uName}" to Unknown.`);
+            } else if (kind === 'RETURN_HAND') {
+                arr.splice(unitIdx, 1);
+                if (typeof pvpOpponentHandCount === 'number') pvpOpponentHandCount++;
+                logAction(`🌀 Returned Opponent's "${uName}" to their Hand.`);
+            } else if (kind === 'TAKE_CONTROL') {
+                const taken = arr.splice(unitIdx, 1)[0];
+                const zones = ['mid-zone-1', 'mid-zone-2', 'mid-zone-3', 'mid-zone-4'];
+                const openZone = zones.find(zId => !Array.from(document.querySelectorAll('.play-card')).some(c => c.dataset.zone === zId)) || 'mid-zone-1';
+                const surface = document.getElementById('playmat-surface') || document.getElementById('playmat');
+                if (surface && taken) {
+                    const img = document.createElement('img');
+                    const uCode = (taken.code && /^FIT-/i.test(taken.code)) ? taken.code : ((taken.id && /^FIT-/i.test(taken.id)) ? taken.id : '');
+                    img.src = uCode ? `Card_Images/${uCode}.webp` : (taken.url || getCardSvg(taken));
+                    img.className = 'play-card';
+                    img.cardData = taken;
+                    img.dataset.zone = openZone;
+                    img.style.position = 'absolute';
+                    surface.appendChild(img);
+                    repositionCardsInZone(openZone);
+                    updateZoneCombatStats(openZone);
+                }
+                logAction(`✋ Took control of "${uName}" into ${openZone}!`);
+            }
+            renderOpponentBoardView();
+            updatePlayableAndReadyGlows();
+        }
+
+        function openOppRequestFlyout(req) {
+            window._pendingOppRequest = req;
+            const flyout = document.getElementById('opp-request-flyout');
+            const textEl = document.getElementById('opp-request-flyout-text');
+            if (!flyout || !textEl) return;
+            const cName = (req.card && req.card.name) || 'Card';
+            const labels = {
+                GIVE_TOKEN: `Opponent wants to place <strong>"${cName}"</strong> onto your <strong>Play Zone ${req.zoneNum || 1}</strong>.`,
+                REST_TOGGLE: `Opponent requests to <strong>Rest / Stand</strong> your <strong>"${cName}"</strong> in Play Zone ${req.zoneNum || 1}.`,
+                TAKE_CONTROL: `Opponent requests to <strong>Take Control</strong> of your <strong>"${cName}"</strong> in Play Zone ${req.zoneNum || 1}.`,
+                SEND_UNKNOWN: `Opponent requests to <strong>Destroy / Send to Unknown</strong> your <strong>"${cName}"</strong> in Play Zone ${req.zoneNum || 1}.`,
+                RETURN_HAND: `Opponent requests to <strong>Return to Hand</strong> your <strong>"${cName}"</strong> in Play Zone ${req.zoneNum || 1}.`
+            };
+            textEl.innerHTML = labels[req.requestKind] || `Opponent requested <strong>${req.requestKind}</strong> on "${cName}".`;
+            flyout.className = 'modal-visible';
+        }
+
+        function closeOppRequestFlyout() {
+            const flyout = document.getElementById('opp-request-flyout');
+            if (flyout) flyout.className = 'modal-hidden';
+        }
+
+        function respondToOppRequest(accepted) {
+            const req = window._pendingOppRequest;
+            window._pendingOppRequest = null;
+            closeOppRequestFlyout();
+            if (!req) return;
+            const cName = (req.card && req.card.name) || 'Card';
+            if (!accepted) {
+                if (typeof isOnlinePvPActive !== 'undefined' && isOnlinePvPActive && pvpConnection && pvpConnection.open) {
+                    sendPvPPacket({ type: 'OPP_ACTION_RESPONSE', accepted: false, requestKind: req.requestKind, cardName: cName });
+                }
+                logAction(`❌ Declined opponent's ${req.requestKind} request on "${cName}".`);
+                return;
+            }
+
+            const targetZoneId = `mid-zone-${req.zoneNum || 1}`;
+            const surface = document.getElementById('playmat-surface') || document.getElementById('playmat');
+            const zoneCards = Array.from(document.querySelectorAll('.play-card, .token')).filter(c => c.dataset.zone === targetZoneId);
+            const matchCard = zoneCards[req.unitIdx] || zoneCards.find(c => ((c.cardData && c.cardData.name) || c.title) === cName) || zoneCards[0];
+
+            if (req.requestKind === 'GIVE_TOKEN' && req.card && surface) {
+                const img = document.createElement('img');
+                const cCode = (req.card.code && /^FIT-/i.test(req.card.code)) ? req.card.code : ((req.card.id && /^FIT-/i.test(req.card.id)) ? req.card.id : '');
+                img.src = cCode ? `Card_Images/${cCode}.webp` : (req.card.url || getCardSvg(req.card));
+                img.className = (req.card.type === 'Token') ? 'token' : 'play-card';
+                img.cardData = req.card;
+                img.title = cName;
+                img.dataset.zone = targetZoneId;
+                img.style.position = 'absolute';
+                surface.appendChild(img);
+                repositionCardsInZone(targetZoneId);
+                updateZoneCombatStats(targetZoneId);
+            } else if (matchCard) {
+                if (req.requestKind === 'REST_TOGGLE') {
+                    matchCard.classList.toggle('rotated');
+                    repositionCardsInZone(targetZoneId);
+                } else if (req.requestKind === 'TAKE_CONTROL') {
+                    matchCard.remove();
+                    repositionCardsInZone(targetZoneId);
+                    updateZoneCombatStats(targetZoneId);
+                } else if (req.requestKind === 'SEND_UNKNOWN') {
+                    if (typeof unknownPile !== 'undefined' && matchCard.cardData) unknownPile.push(matchCard.cardData);
+                    matchCard.remove();
+                    repositionCardsInZone(targetZoneId);
+                    updateZoneCombatStats(targetZoneId);
+                    if (typeof updateUnknownPileCount === 'function') updateUnknownPileCount();
+                } else if (req.requestKind === 'RETURN_HAND') {
+                    const hand = document.getElementById('hand');
+                    if (hand) {
+                        matchCard.classList.remove('play-card', 'rotated');
+                        matchCard.classList.add('hand-card');
+                        matchCard.dataset.zone = 'hand';
+                        matchCard.style.position = '';
+                        matchCard.style.left = '';
+                        matchCard.style.top = '';
+                        hand.appendChild(matchCard);
+                    }
+                    repositionCardsInZone(targetZoneId);
+                    updateZoneCombatStats(targetZoneId);
+                }
+            }
+
+            if (typeof isOnlinePvPActive !== 'undefined' && isOnlinePvPActive && pvpConnection && pvpConnection.open) {
+                sendPvPPacket({
+                    type: 'OPP_ACTION_RESPONSE',
+                    accepted: true,
+                    requestKind: req.requestKind,
+                    zoneNum: req.zoneNum,
+                    unitIdx: req.unitIdx,
+                    card: req.card
+                });
+                sendPvPBoardSync();
+            }
+            updatePlayableAndReadyGlows();
+            logAction(`✅ Accepted opponent's ${req.requestKind} request on "${cName}".`);
+        }
+
         function closePvPVictoryModal() {
             const m = document.getElementById('pvp-victory-modal');
             if (m) m.className = 'modal-hidden';
@@ -18213,31 +18708,49 @@ function spawnToken(tokenKey = 'shield') {
                 const combat = pvpActiveCombat;
                 pvpActiveCombat = null;
                 if (combat.targetType === 'barrier') {
+                    if ((typeof playtestBarrierDeck === 'undefined' || playtestBarrierDeck.length === 0) && !activeBarrier) {
+                        spawnBoardCallout('FINAL STRIKE!', 'barrier', document.getElementById('zone-top-left'));
+                        logAction(`💀 [DEFEAT]: With 0 Barriers remaining, ${pvpRemotePlayer.name} landed the final direct strike!`);
+                        triggerPvPMatchEnd(false);
+                        return;
+                    }
                     spawnBoardCallout('BARRIER BROKEN', 'barrier', document.getElementById('zone-top-left'));
                     if (typeof playtestBarrierDeck !== 'undefined' && playtestBarrierDeck.length > 0) {
                         const broken = activeBarrier;
+                        const revealNextBarrier = () => {
+                            activeBarrier = playtestBarrierDeck.pop();
+                            renderPlaytestBarrier();
+                            logAction(`💥 [Barrier Broken]: "${broken ? broken.name : 'Barrier'}" was broken! Next barrier: "${activeBarrier.name}".`);
+                            if (activeBarrier && /arrive\s*:/i.test(activeBarrier.text || '') && typeof triggerArrivePrompt === 'function') {
+                                triggerArrivePrompt(activeBarrier);
+                            }
+                        };
                         if (broken) {
                             if (/vaporize/i.test(broken.text || '') && typeof handlePlayerCardDestroyedOrVaporized === 'function') {
-                                handlePlayerCardDestroyedOrVaporized({ ...broken }, null, true);
+                                handlePlayerCardDestroyedOrVaporized({ ...broken }, null, true, revealNextBarrier);
                             } else {
                                 unknownCards.push({ ...broken });
                                 updateUnknownCount();
+                                revealNextBarrier();
                             }
-                        }
-                        activeBarrier = playtestBarrierDeck.pop();
-                        renderPlaytestBarrier();
-                        logAction(`💥 [Barrier Broken]: "${broken ? broken.name : 'Barrier'}" was broken! Next barrier: "${activeBarrier.name}".`);
-                        if (activeBarrier && /arrive\s*:/i.test(activeBarrier.text || '') && typeof triggerArrivePrompt === 'function') {
-                            triggerArrivePrompt(activeBarrier);
+                        } else {
+                            revealNextBarrier();
                         }
                     } else if (activeBarrier) {
-                        unknownCards.push({ ...activeBarrier });
-                        updateUnknownCount();
-                        activeBarrier = null;
-                        renderPlaytestBarrier();
-                        logAction(`💀 [All Barriers Broken]: Your final Barrier was shattered!`);
-                        triggerPvPMatchEnd(false);
-                        return;
+                        const broken = activeBarrier;
+                        const finishLastBarrier = () => {
+                            activeBarrier = null;
+                            renderPlaytestBarrier();
+                            updateCompactDuelStatusStrip();
+                            logAction(`🔥 [Final Barrier Shattered]: Your last Barrier was broken! One more direct attack will defeat you!`);
+                        };
+                        if (/vaporize/i.test(broken.text || '') && typeof handlePlayerCardDestroyedOrVaporized === 'function') {
+                            handlePlayerCardDestroyedOrVaporized({ ...broken }, null, true, finishLastBarrier);
+                        } else {
+                            unknownCards.push({ ...broken });
+                            updateUnknownCount();
+                            finishLastBarrier();
+                        }
                     }
                     updateCompactDuelStatusStrip();
                 } else if (combat.targetType === 'unit' && combat.targetZoneId) {
