@@ -6028,6 +6028,25 @@
         </div>
     </div>
 
+    <!-- ================= STARTING 2 ENERGY SELECTION MODAL ================= -->
+    <div id="starting-energy-modal" class="modal-hidden">
+        <div class="modal-content" style="max-width: 980px; width: 94vw; background: rgba(12, 16, 28, 0.98); border: 2px solid #00e5ff; border-radius: 12px; box-shadow: 0 10px 45px rgba(0,0,0,0.95), 0 0 35px rgba(0, 229, 255, 0.35); padding: 20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #26324d; padding-bottom:10px; margin-bottom:12px;">
+                <div>
+                    <div style="font-size: 15px; font-weight: 900; color: #00e5ff; letter-spacing: 1px; text-transform: uppercase;">⚡ Choose 2 Starting Energy Cards</div>
+                    <div style="font-size: 11.5px; color: #cbd5e1; margin-top: 2px;">Both players drew 7 cards. Select <b>2 cards</b> to place into your Energy Zone before Turn 1 begins.</div>
+                </div>
+                <span id="starting-energy-counter" style="font-size: 13px; font-weight: 900; color: #ffd700; background: rgba(255,215,0,0.12); border: 1px solid #ffd700; border-radius: 999px; padding: 4px 12px;">0 / 2 Selected</span>
+            </div>
+            <div id="starting-energy-grid" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px;"></div>
+            <div style="display:flex; justify-content:center;">
+                <button id="confirm-starting-energy-btn" class="btn-green" onclick="confirmStartingEnergySelection()" disabled style="padding: 9px 24px; font-size: 13px; font-weight: 900; opacity: 0.5;">
+                    Confirm 2 Starting Energy ▶
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- ================= VISUAL COIN FLIP & DICE ROLL OVERLAY (TEST PAGE TOOLS) ================= -->
     <div id="rng-visualizer-modal" class="modal-hidden" onclick="if(event.target===this) closeRngVisualizerModal()">
         <div class="modal-content" style="max-width: 400px; width: 88vw; background: rgba(12, 16, 28, 0.96); border: 2px solid #00e5ff; border-radius: 12px; box-shadow: 0 10px 45px rgba(0,0,0,0.9), 0 0 30px rgba(0, 229, 255, 0.45); text-align: center; padding: 22px 20px;">
@@ -10233,6 +10252,108 @@ Ensure that:
         function closeCoinFlipModal() {
             const modal = document.getElementById('coin-flip-modal');
             if (modal) modal.className = 'modal-hidden';
+            if (Array.isArray(window._pendingStartingHand) && window._pendingStartingHand.length > 0) {
+                openStartingEnergyModal();
+                return;
+            }
+            if (typeof isAIModeActive !== 'undefined' && isAIModeActive && !pvpIsMyTurn && !window._aiTurnRunning) {
+                setTimeout(() => {
+                    if (isAIModeActive && !pvpIsMyTurn && !window._aiTurnRunning) runAITurn();
+                }, 450);
+            }
+        }
+
+        function openStartingEnergyModal() {
+            const modal = document.getElementById('starting-energy-modal');
+            const grid = document.getElementById('starting-energy-grid');
+            if (!modal || !grid || !Array.isArray(window._pendingStartingHand)) return;
+            window._selectedStartingEnergyIndices = new Set();
+            grid.innerHTML = '';
+
+            window._pendingStartingHand.forEach((card, idx) => {
+                const wrap = document.createElement('div');
+                wrap.style.cssText = 'position:relative; cursor:pointer; border:2px solid #334155; border-radius:8px; padding:4px; background:#090d18; transition:border-color 0.15s, box-shadow 0.15s, transform 0.15s; text-align:center;';
+                const isSpark = Boolean(card.text && /spark/i.test(card.text));
+                const img = document.createElement('img');
+                img.src = card.url || (card.code ? `Card_Images/${card.code}.webp` : '');
+                img.onerror = () => handleCardImageError(img, card);
+                img.style.cssText = 'width:100%; aspect-ratio:2.5/3.5; object-fit:cover; border-radius:5px; display:block;';
+                img.onmouseover = () => updatePlaytestDetailView(card);
+
+                const lbl = document.createElement('div');
+                lbl.innerText = card.name || 'Card';
+                lbl.style.cssText = 'font-size:10px; font-weight:700; color:#e2e8f0; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;';
+
+                if (isSpark) {
+                    const badge = document.createElement('div');
+                    badge.innerText = '⚡ SPARK';
+                    badge.style.cssText = 'position:absolute; top:6px; right:6px; background:#ffd700; color:#000; font-size:8.5px; font-weight:900; padding:1px 5px; border-radius:4px; box-shadow:0 2px 6px rgba(0,0,0,0.7);';
+                    wrap.appendChild(badge);
+                }
+
+                wrap.onclick = () => {
+                    const sel = window._selectedStartingEnergyIndices;
+                    if (sel.has(idx)) {
+                        sel.delete(idx);
+                        wrap.style.borderColor = '#334155';
+                        wrap.style.boxShadow = 'none';
+                        wrap.style.transform = 'none';
+                    } else if (sel.size < 2) {
+                        sel.add(idx);
+                        wrap.style.borderColor = '#00e676';
+                        wrap.style.boxShadow = '0 0 16px rgba(0, 230, 118, 0.65)';
+                        wrap.style.transform = 'translateY(-4px)';
+                    }
+                    const cnt = document.getElementById('starting-energy-counter');
+                    if (cnt) cnt.innerText = `${sel.size} / 2 Selected`;
+                    const btn = document.getElementById('confirm-starting-energy-btn');
+                    if (btn) {
+                        btn.disabled = sel.size !== 2;
+                        btn.style.opacity = sel.size === 2 ? '1' : '0.5';
+                    }
+                };
+
+                wrap.appendChild(img);
+                wrap.appendChild(lbl);
+                grid.appendChild(wrap);
+            });
+
+            const cnt = document.getElementById('starting-energy-counter');
+            if (cnt) cnt.innerText = '0 / 2 Selected';
+            const btn = document.getElementById('confirm-starting-energy-btn');
+            if (btn) { btn.disabled = true; btn.style.opacity = '0.5'; }
+            modal.className = 'modal-visible';
+        }
+
+        function confirmStartingEnergySelection() {
+            const handCards = window._pendingStartingHand || [];
+            const sel = window._selectedStartingEnergyIndices || new Set();
+            if (sel.size !== 2) return;
+
+            const modal = document.getElementById('starting-energy-modal');
+            if (modal) modal.className = 'modal-hidden';
+
+            const surface = document.getElementById('playmat-surface') || document.getElementById('playmat');
+            const handEl = document.getElementById('hand');
+
+            handCards.forEach((card, idx) => {
+                const el = createInteractiveCard(card);
+                if (sel.has(idx)) {
+                    el.dataset.zone = 'bottom-fan-zone';
+                    if (surface) surface.appendChild(el);
+                    logAction(`⚡ Placed "${card.name}" as starting Energy.`);
+                } else {
+                    el.dataset.zone = 'hand';
+                    if (handEl) handEl.appendChild(el);
+                }
+            });
+
+            window._pendingStartingHand = null;
+            window._selectedStartingEnergyIndices = null;
+            repositionCardsInZone('bottom-fan-zone');
+            if (typeof updatePlayableAndReadyGlows === 'function') updatePlayableAndReadyGlows();
+            if (typeof updateCompactDuelStatusStrip === 'function') updateCompactDuelStatusStrip();
+
             if (typeof isAIModeActive !== 'undefined' && isAIModeActive && !pvpIsMyTurn && !window._aiTurnRunning) {
                 setTimeout(() => {
                     if (isAIModeActive && !pvpIsMyTurn && !window._aiTurnRunning) runAITurn();
@@ -15731,40 +15852,35 @@ function spawnToken(tokenKey = 'shield') {
 
             aiActiveBarrier = aiBarrierCards.pop() || null;
             aiHandCards = aiDeckCards.splice(0, 7);
-            aiEnergyCards = [aiDeckCards.pop(), aiDeckCards.pop()];
-            aiEnergyCount = 2;
-            aiBarriersRemaining = 5;
-            pvpOpponentBarriers = 5;
-            pvpOpponentEnergy = 2;
-            pvpOpponentHandCount = 7;
-            pvpOpponentField = { 'zone-1': [], 'zone-2': [], 'zone-3': [], 'zone-4': [] };
-
-            // Deal Player's 7-card starting hand + 2 starting Energy cards automatically
-            if (typeof playtestDeck !== 'undefined' && playtestDeck.length >= 9) {
-                const surface = document.getElementById('playmat-surface') || document.getElementById('playmat');
-                const handEl = document.getElementById('hand');
-                for (let s = 0; s < 2; s++) {
-                    const eCard = playtestDeck.pop();
-                    if (eCard && surface) {
-                        const eEl = createInteractiveCard(eCard);
-                        eEl.dataset.zone = 'bottom-fan-zone';
-                        surface.appendChild(eEl);
+            aiEnergyCards = [];
+            for (let s = 0; s < 2; s++) {
+                const picked = pickAIEnergyCardFromHand(aiHandCards);
+                if (picked) {
+                    picked.isRested = false;
+                    aiEnergyCards.push(picked);
+                    if (picked.text && /spark:/i.test(picked.text)) {
+                        const sm = picked.text.match(/spark:\s*([^.]+)/i);
+                        logAction(`✨ [Spark]: ${pvpRemotePlayer.name} placed a Spark card in starting Energy — "${sm ? sm[1].trim() : 'Spark triggered'}"`);
                     }
                 }
-                repositionCardsInZone('bottom-fan-zone');
+            }
+            aiEnergyCount = aiEnergyCards.length;
+            aiBarriersRemaining = 5;
+            pvpOpponentBarriers = 5;
+            pvpOpponentEnergy = aiEnergyCount;
+            pvpOpponentHandCount = aiHandCards.length;
+            pvpOpponentField = { 'zone-1': [], 'zone-2': [], 'zone-3': [], 'zone-4': [] };
+
+            // Draw Player's 7 cards and let Player choose 2 starting Energy after the coin toss
+            window._pendingStartingHand = [];
+            if (typeof playtestDeck !== 'undefined' && playtestDeck.length >= 7) {
                 for (let h = 0; h < 7; h++) {
-                    const hCard = playtestDeck.pop();
-                    if (hCard && handEl) {
-                        const hEl = createInteractiveCard(hCard);
-                        hEl.dataset.zone = 'hand';
-                        handEl.appendChild(hEl);
-                    }
+                    window._pendingStartingHand.push(playtestDeck.pop());
                 }
                 const dCounter = document.getElementById('deck-counter');
                 if (dCounter) dCounter.innerText = `Main: ${playtestDeck.length}`;
                 const counterCard = document.getElementById('deck-counter-card');
                 if (counterCard) counterCard.innerText = `Main: ${playtestDeck.length}`;
-                if (typeof updatePlayableAndReadyGlows === 'function') updatePlayableAndReadyGlows();
             }
 
             renderOpponentBoardView();
@@ -15772,6 +15888,23 @@ function spawnToken(tokenKey = 'shield') {
             if (typeof updateCompactDuelStatusStrip === 'function') updateCompactDuelStatusStrip();
 
             logAction(`🤖 [Match Initialized]: Solo Duel vs ${aiDisplayName} (${difficulty.toUpperCase()} AI) initialized.`);
+        }
+
+        function pickAIEnergyCardFromHand(handArr) {
+            if (!Array.isArray(handArr) || handArr.length === 0) return null;
+            // Priority: 1. Spark, 2. Item, 3. Minion, 4. Legend, 5. Any remaining
+            const findByPriority = [
+                c => c && /spark/i.test(c.text || ''),
+                c => getAICardCategory(c) === 'item',
+                c => getAICardCategory(c) === 'minion',
+                c => getAICardCategory(c) === 'legend',
+                c => Boolean(c)
+            ];
+            for (const pred of findByPriority) {
+                const idx = handArr.findIndex(pred);
+                if (idx !== -1) return handArr.splice(idx, 1)[0];
+            }
+            return null;
         }
 
         function getAICardCategory(card) {
@@ -15830,18 +15963,7 @@ function spawnToken(tokenKey = 'shield') {
 
             // Charge Phase — Place up to 1 card into Energy Zone (Max 10)
             if (aiEnergyCards.length < 10 && aiHandCards.length > 1) {
-                // Prefer placing Spark cards or highest-cost cards into Energy
-                let chargeIdx = aiHandCards.findIndex(c => c && /spark/i.test(c.text || ''));
-                if (chargeIdx === -1) {
-                    let maxCost = -1;
-                    aiHandCards.forEach((c, idx) => {
-                        const costVal = parseInt(c && c.cost, 10) || 0;
-                        if (costVal > maxCost) { maxCost = costVal; chargeIdx = idx; }
-                    });
-                }
-                if (chargeIdx === -1) chargeIdx = aiHandCards.length - 1;
-
-                const chargeCard = aiHandCards.splice(chargeIdx, 1)[0];
+                const chargeCard = pickAIEnergyCardFromHand(aiHandCards);
                 if (chargeCard) {
                     chargeCard.isRested = false;
                     aiEnergyCards.push(chargeCard);
