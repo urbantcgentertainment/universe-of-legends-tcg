@@ -4383,6 +4383,15 @@
             pointer-events: none;
             box-sizing: border-box;
         }
+        @keyframes uoflTargetHit {
+            0%   { filter: brightness(1); box-shadow: 0 0 0 rgba(239,68,68,0); }
+            30%  { filter: brightness(1.65); box-shadow: 0 0 28px rgba(239,68,68,0.95); transform: translateX(-5px); }
+            60%  { transform: translateX(5px); }
+            100% { filter: brightness(1); box-shadow: 0 0 0 rgba(239,68,68,0); transform: translateX(0); }
+        }
+        .uofl-target-hit {
+            animation: uoflTargetHit 0.34s ease-out;
+        }
     </style>
 
 </head>
@@ -5189,67 +5198,6 @@
         </div>
     </div>
 
-
-    <!-- ================= VIEW 5: HOW TO PLAY (GH0ST INTERACTIVE GUIDE) ================= -->
-    <div id="how-to-play-view" style="display: none;">
-        <!-- Top Navigation Bar -->
-        <div class="htp-top-nav">
-            <div style="display: flex; align-items: center; gap: 10px; flex-shrink: 0;">
-                <button class="btn-blue" onclick="goToStartPage()" style="padding: 5px 12px; font-size: 12px;">Home</button>
-                <img src="Assets/Support_Assets/Mini_Logo.webp" alt="UL" style="height: 20px; width: auto; object-fit: contain;" onerror="handleSupportAssetError(this, 'Mini_Logo.png')">
-                <span style="font-size: 1.05rem; font-weight: 900; color: var(--fantasy-gold); letter-spacing: 1px; text-transform: uppercase;">How to Play</span>
-                <img src="Assets/Support_Assets/Fractures_In_Time.webp" alt="Fractures in Time" style="height: 20px; width: auto; object-fit: contain; margin-left: 4px;" onerror="handleSupportAssetError(this, 'Fractures_In_Time.png')">
-            </div>
-            <div id="htp-step-tabs" class="htp-step-tabs">
-                <!-- Populated dynamically by renderHowToPlayStep() -->
-            </div>
-            <div style="display: flex; gap: 6px; align-items: center; flex-shrink: 0;">
-                <button class="btn-purple" onclick="startInteractiveGhostPractice()" style="padding: 5px 12px; font-size: 11px;">Practice on Board ▶</button>
-                <button class="btn-green" onclick="goToDeckBuilder()" style="padding: 5px 12px; font-size: 11px;">Deck Builder ▶</button>
-            </div>
-        </div>
-
-        <!-- Main Split Stage: Left Gh0st Hologram Guide + Right Interactive Visual Board -->
-        <div class="htp-main-stage">
-            <!-- Left Column: Gh0st Character & Speech Console -->
-            <div class="htp-ghost-column">
-                <div class="htp-ghost-avatar-stage">
-                    <div class="htp-ghost-holo-ring"></div>
-                    <img id="htp-ghost-avatar" src="Assets/Support_Assets/Gh0st_Full.webp" alt="Gh0st, Simulated Tech Partner" class="htp-ghost-img" onerror="handleSupportAssetError(this, 'Gh0st_Full.png')">
-                </div>
-
-                <div class="htp-speech-box">
-                    <div class="htp-speaker-tag">
-                        <img src="Assets/Support_Assets/Tech.webp" class="realm-emblem-glow" alt="" style="width: 14px; height: 14px; object-fit: contain;" onerror="handleSupportAssetError(this, 'Tech.png')">
-                        <span id="htp-speaker-label">GH0ST // SIMULATED TECH PARTNER</span>
-                    </div>
-                    <div id="htp-speech-text" class="htp-speech-text">
-                        Initializing tactical tutorial...
-                    </div>
-                </div>
-
-                <div class="htp-nav-controls">
-                    <button id="htp-prev-btn" class="btn-blue" onclick="prevHowToPlayStep()" style="padding: 6px 12px; font-size: 11px;">◀ Previous</button>
-                    <span id="htp-step-counter" style="font-size: 11px; font-weight: 800; color: var(--fantasy-gold); letter-spacing: 0.8px;">STEP 1 / 7</span>
-                    <button id="htp-next-btn" class="btn-green" onclick="nextHowToPlayStep()" style="padding: 6px 14px; font-size: 11px;">Next Step ▶</button>
-                </div>
-            </div>
-
-            <!-- Right Column: Visual Interactive Guide Board -->
-            <div class="htp-visual-board">
-                <div class="htp-board-header">
-                    <div>
-                        <div id="htp-board-subtitle" class="htp-board-subtitle">MODULE 01 // CORE OBJECTIVE</div>
-                        <div id="htp-board-title" class="htp-board-title">Welcome to Universe of Legends</div>
-                    </div>
-                    <img src="Assets/Support_Assets/White_Logo.webp" alt="Universe of Legends" style="height: 26px; width: auto; opacity: 0.85; object-fit: contain;" onerror="handleSupportAssetError(this, 'White_Logo.png')">
-                </div>
-                <div id="htp-board-content" style="flex-grow: 1; overflow-y: auto; padding-right: 4px;">
-                    <!-- Populated dynamically by renderHowToPlayStep() -->
-                </div>
-            </div>
-        </div>
-    </div>
 
     <!-- ================= APPLICATION MODALS (GLOBAL) ================= -->
 
@@ -6274,6 +6222,18 @@
                         <option value="true">On (2.5D Tabletop Tilt)</option>
                     </select>
                 </div>
+
+                <div style="grid-column: 1 / -1; background: rgba(18, 20, 30, 0.7); border: 1px solid #2a2d40; border-radius: 8px; padding: 12px 14px;">
+                    <label style="display: block; font-size: 12px; font-weight: 800; color: #00e676; margin-bottom: 6px;">
+                        ANIMATION &amp; AI PACING SPEED
+                    </label>
+                    <div style="font-size: 11px; color: #888; margin-bottom: 8px;">Adjust card attack animations, callouts, and G0st AI / multiplayer turn pacing.</div>
+                    <select id="settings-anim-speed-select" style="width: 100%; padding: 8px 10px; background: #0c0e15; border: 1px solid #333d5a; border-radius: 6px; color: #fff; font-size: 12px;">
+                        <option value="fast">Fast (0.6× — Quick Snappy)</option>
+                        <option value="normal" selected>Normal (1.0× — Balanced Default)</option>
+                        <option value="cinematic">Relaxed (1.6× — Easier to Follow)</option>
+                    </select>
+                </div>
             </div>
 
             <div style="display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid #2a2c3d; padding-top: 12px;">
@@ -6304,6 +6264,18 @@
                     </h2>
                     <button class="close-btn" onclick="closeRemovePlayModal()">X</button>
                     <div id="remove-play-modal-grid" class="modal-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 16px; justify-items: center;"></div>
+                </div>
+            </div>
+
+            <!-- Opponent Unknown (Graveyard) Modal -->
+            <div id="opp-unknown-modal" class="modal-hidden">
+                <div class="modal-content" style="width: 92vw; max-width: 1040px; border-color: #ff6b81;">
+                    <h2 style="margin-top: 0; color: #ff6b81; display: flex; justify-content: space-between; align-items: center;">
+                        <span>Opponent's Unknown - <span id="opp-unknown-modal-title-count">0</span> Cards</span>
+                        <span style="font-size: 12px; color: #00e5ff; font-weight: normal;">Click any card to summon it to your Field</span>
+                    </h2>
+                    <button class="close-btn" onclick="closeOpponentUnknownModal()">X</button>
+                    <div id="opp-unknown-modal-grid" class="modal-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 16px; justify-items: center;"></div>
                 </div>
             </div>
 
@@ -8610,6 +8582,7 @@
         let playtestDeck = [];
         let playtestReactionDeck = [];
         let unknownCards = []; // Cards sent to The Unknown (discard pile)
+        let pvpOpponentUnknownCards = []; // Cards in Opponent's Unknown
         let removedFromPlayCards = []; // Cards sent to Removed from Play (banished)
         let playtestBarrierDeck = [];
         let activeBarrier = null;
@@ -9294,8 +9267,57 @@
             sfxEnabled: true,
             actionLogLimit: 50,
             cardZoom: 'standard',
-            tabletopTilt: false
+            tabletopTilt: false,
+            animSpeed: 'normal'
         };
+
+        function getAnimMs(baseMs) {
+            const spd = (typeof playerSettings !== 'undefined' && playerSettings.animSpeed) ? playerSettings.animSpeed : 'normal';
+            const mult = spd === 'fast' ? 0.6 : (spd === 'cinematic' ? 1.6 : 1.0);
+            return Math.max(80, Math.round(baseMs * mult));
+        }
+
+        function playMagitekSfx(kind) {
+            if (typeof playerSettings !== 'undefined' && playerSettings.sfxEnabled === false) return;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                if (!window._uoflAudioCtx) window._uoflAudioCtx = new AudioCtx();
+                const ctx = window._uoflAudioCtx;
+                if (ctx.state === 'suspended') ctx.resume();
+
+                const now = ctx.currentTime;
+                const playTone = (freqStart, freqEnd, dur, type, vol, delay = 0) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freqStart, now + delay);
+                    if (freqEnd !== freqStart) {
+                        osc.frequency.exponentialRampToValueAtTime(Math.max(25, freqEnd), now + delay + dur);
+                    }
+                    gain.gain.setValueAtTime(vol, now + delay);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + delay);
+                    osc.stop(now + delay + dur + 0.02);
+                };
+
+                if (kind === 'play') {
+                    playTone(440, 660, 0.14, 'triangle', 0.07, 0);
+                    playTone(660, 880, 0.16, 'sine', 0.05, 0.06);
+                } else if (kind === 'arrive') {
+                    playTone(587, 587, 0.11, 'sine', 0.06, 0);
+                    playTone(880, 880, 0.12, 'triangle', 0.06, 0.07);
+                    playTone(1175, 1318, 0.22, 'sine', 0.05, 0.14);
+                } else if (kind === 'destroy') {
+                    playTone(180, 48, 0.28, 'sawtooth', 0.08, 0);
+                    playTone(120, 40, 0.26, 'triangle', 0.07, 0.04);
+                } else if (kind === 'attack') {
+                    playTone(320, 130, 0.14, 'triangle', 0.07, 0);
+                }
+            } catch (e) {}
+        }
 
         let playerSettings = Object.assign({}, DEFAULT_PLAYER_SETTINGS);
 
@@ -9372,6 +9394,9 @@
             const tiltSel = document.getElementById('settings-tilt-select');
             if (tiltSel) tiltSel.value = String(Boolean(playerSettings.tabletopTilt));
 
+            const speedSel = document.getElementById('settings-anim-speed-select');
+            if (speedSel) speedSel.value = playerSettings.animSpeed || 'normal';
+
             modal.className = 'modal-visible';
         }
 
@@ -9387,6 +9412,7 @@
             const logSel = document.getElementById('settings-action-log-select');
             const zoomSel = document.getElementById('settings-card-zoom-select');
             const tiltSel = document.getElementById('settings-tilt-select');
+            const speedSel = document.getElementById('settings-anim-speed-select');
 
             playerSettings = {
                 defaultPlaymat: pmSel ? pmSel.value : 'default',
@@ -9394,7 +9420,8 @@
                 sfxEnabled: sfxSel ? (sfxSel.value === 'true') : true,
                 actionLogLimit: logSel ? parseInt(logSel.value, 10) : 50,
                 cardZoom: zoomSel ? zoomSel.value : 'standard',
-                tabletopTilt: tiltSel ? (tiltSel.value === 'true') : false
+                tabletopTilt: tiltSel ? (tiltSel.value === 'true') : false,
+                animSpeed: speedSel ? speedSel.value : 'normal'
             };
 
             try {
@@ -10116,10 +10143,13 @@ Ensure that:
                 updatePvPTurnDisplay();
                 showTurnTransitionBanner(pvpIsMyTurn ? 'myturn' : 'oppturn', pvpIsMyTurn ? `YOUR TURN (T${uoflTurnNumber})` : `OPPONENT TURN (T${uoflTurnNumber})`);
                 logAction(pvpIsMyTurn ? `⚔️ Turn ${uoflTurnNumber}: Opponent passed turn! It is now YOUR TURN!` : `⏳ Turn ${uoflTurnNumber}: Opponent took the turn.`);
-                if (pvpIsMyTurn && typeof autoDrawForTurnStart === 'function') {
-                    const drawCount = window._matchFirstTurnTaken ? 2 : 1;
-                    window._matchFirstTurnTaken = true;
-                    autoDrawForTurnStart(drawCount);
+                if (pvpIsMyTurn) {
+                    if (typeof readyAllCards === 'function') readyAllCards();
+                    if (typeof autoDrawForTurnStart === 'function') {
+                        const drawCount = window._matchFirstTurnTaken ? 2 : 1;
+                        window._matchFirstTurnTaken = true;
+                        autoDrawForTurnStart(drawCount);
+                    }
                 }
                 saveActiveMatchSnapshot();
             } else if (data.type === 'REQUEST_BOARD_SYNC') {
@@ -13542,6 +13572,7 @@ function renderPlaytestBarrier() {
 
         function readyAllCards() {
             document.querySelectorAll('.play-card.rotated, .token.rotated').forEach(c => c.classList.remove('rotated'));
+            if (typeof repositionCardsInZone === 'function') repositionCardsInZone('bottom-fan-zone');
             updatePlayableAndReadyGlows();
         }
 
@@ -14152,8 +14183,10 @@ function spawnToken(tokenKey = 'shield') {
                 : `Readied "${cName}"`;
             logAction(actionText, () => {
                 cardEl.classList.toggle('rotated');
+                if (isEnergyZone && typeof repositionCardsInZone === 'function') repositionCardsInZone('bottom-fan-zone');
                 updatePlayableAndReadyGlows();
             });
+            if (isEnergyZone && typeof repositionCardsInZone === 'function') repositionCardsInZone('bottom-fan-zone');
             updatePlayableAndReadyGlows();
         }
 
@@ -14179,10 +14212,12 @@ function spawnToken(tokenKey = 'shield') {
             callout.style.left = `${Math.max(70, Math.min(pmRect.width - 70, leftPx))}px`;
             callout.style.top = `${Math.max(24, Math.min(pmRect.height - 40, topPx))}px`;
 
+            const durMs = getAnimMs(1300);
+            callout.style.animationDuration = `${durMs}ms`;
             playmat.appendChild(callout);
             setTimeout(() => {
                 if (callout.parentNode) callout.parentNode.removeChild(callout);
-            }, 1300);
+            }, durMs);
         }
 
         function showBoardToast(msg) {
@@ -14198,7 +14233,7 @@ function spawnToken(tokenKey = 'shield') {
 
         function updatePlayableAndReadyGlows() {
             const energyCount = Array.from(document.querySelectorAll('.play-card, .token'))
-                .filter(c => c.dataset.zone === 'bottom-fan-zone').length;
+                .filter(c => c.dataset.zone === 'bottom-fan-zone' && !c.classList.contains('rotated')).length;
 
             document.querySelectorAll('#hand .play-card').forEach(cardEl => {
                 const cd = cardEl.cardData || {};
@@ -14355,10 +14390,126 @@ function spawnToken(tokenKey = 'shield') {
                 repositionCardsInZone(open.id);
                 updateZoneCombatStats(open.id);
                 spawnBoardCallout(cd.name || 'Unit Played', 'play', zoneEl);
+                playMagitekSfx('play');
                 logAction(`Played "${cd.name}" to ${open.id}.`);
                 hideHandQuickActionBar();
                 updatePlayableAndReadyGlows();
                 updateCompactDuelStatusStrip();
+                if (/arrive\s*:/i.test(cd.text || '') && typeof triggerArrivePrompt === 'function') {
+                    triggerArrivePrompt(cd);
+                }
+            }
+        }
+
+        function animateCardAttackStrike(attackerEl, targetEl, onDone) {
+            if (!attackerEl || !targetEl) {
+                if (typeof onDone === 'function') onDone();
+                return;
+            }
+            const aRect = attackerEl.getBoundingClientRect();
+            const tRect = targetEl.getBoundingClientRect();
+            if (!aRect.width || !tRect.width) {
+                if (typeof onDone === 'function') onDone();
+                return;
+            }
+            const surface = document.getElementById('playmat-surface');
+            const isInSurface = surface && surface.contains(attackerEl);
+            const scale = (isInSurface && typeof getPlaymatScale === 'function') ? (getPlaymatScale() || 1) : 1;
+            const dx = (((tRect.left + tRect.width / 2) - (aRect.left + aRect.width / 2)) * 0.78) / scale;
+            const dy = (((tRect.top + tRect.height / 2) - (aRect.top + aRect.height / 2)) * 0.78) / scale;
+
+            const prevTransition = attackerEl.style.transition;
+            const prevTransform = attackerEl.style.transform;
+            const prevZ = attackerEl.style.zIndex;
+
+            const strikeMs = getAnimMs(190);
+            const returnMs = getAnimMs(200);
+            attackerEl.style.zIndex = '950';
+            attackerEl.style.transition = `transform ${strikeMs}ms cubic-bezier(0.2, 0.9, 0.3, 1)`;
+            const isRot = attackerEl.classList.contains('rotated');
+            attackerEl.style.transform = `translate(${dx}px, ${dy}px) scale(1.08)${isRot ? ' rotate(90deg)' : ''}`;
+            playMagitekSfx('attack');
+
+            setTimeout(() => {
+                targetEl.classList.remove('uofl-target-hit');
+                void targetEl.offsetWidth;
+                targetEl.classList.add('uofl-target-hit');
+                setTimeout(() => targetEl.classList.remove('uofl-target-hit'), 360);
+
+                attackerEl.style.transition = `transform ${returnMs}ms ease-out`;
+                attackerEl.style.transform = prevTransform;
+                setTimeout(() => {
+                    attackerEl.style.transition = prevTransition;
+                    attackerEl.style.zIndex = prevZ;
+                    if (typeof onDone === 'function') onDone();
+                }, returnMs);
+            }, strikeMs);
+        }
+
+        function triggerArrivePrompt(card) {
+            if (!card || !/arrive\s*:/i.test(card.text || '')) return;
+            playMagitekSfx('arrive');
+            const m = String(card.text).match(/arrive\s*:\s*([^\n]+)/i);
+            const arriveText = m ? m[1].trim() : card.text;
+            const msg = `${card.name}\n\nArrive: ${arriveText}\n\nTrigger this Arrive effect now?`;
+            const onConfirm = () => {
+                logAction(`✨ [Arrive Triggered]: "${card.name}" — ${arriveText}`);
+                if (typeof spawnBoardCallout === 'function') {
+                    spawnBoardCallout('✨ ARRIVE!', 'spark', document.getElementById('zone-activation'));
+                }
+            };
+            if (typeof window.showAppConfirm === 'function') {
+                window.showAppConfirm(msg, onConfirm, { title: '✨ ARRIVE EFFECT', okText: 'Trigger Effect', cancelText: 'Skip' });
+            }
+        }
+
+        function handlePlayerCardDestroyedOrVaporized(cardData, cardEl, fromField = true) {
+            playMagitekSfx('destroy');
+            if (!cardData) {
+                if (cardEl && cardEl.parentNode) cardEl.parentNode.removeChild(cardEl);
+                return;
+            }
+            const hasVaporize = fromField && /vaporize/i.test(cardData.text || '');
+            if (!hasVaporize) {
+                unknownCards.push({ ...cardData });
+                updateUnknownCount();
+                if (cardEl && cardEl.parentNode) cardEl.parentNode.removeChild(cardEl);
+                return;
+            }
+
+            const surface = document.getElementById('playmat-surface') || document.getElementById('playmat');
+            const actZone = document.getElementById('zone-activation');
+            const el = cardEl || createInteractiveCard(cardData);
+            el.classList.remove('rotated');
+            el.dataset.zone = 'zone-activation';
+            el.style.position = 'absolute';
+            const coords = typeof getActivationZoneCoordinates === 'function' ? getActivationZoneCoordinates() : { left: '1155px', top: '80px' };
+            el.style.left = coords.left;
+            el.style.top = coords.top;
+            el.style.zIndex = '40';
+            if (surface) surface.appendChild(el);
+
+            if (typeof spawnBoardCallout === 'function') {
+                spawnBoardCallout('💀 VAPORIZE!', 'barrier', actZone);
+            }
+            logAction(`💀 [Vaporize Triggered]: "${cardData.name}" moved to Activation Zone.`);
+
+            const finishMoveToUnknown = () => {
+                if (el && el.parentNode) el.parentNode.removeChild(el);
+                unknownCards.push({ ...cardData });
+                updateUnknownCount();
+                logAction(`💀 [Vaporize Resolved]: "${cardData.name}" moved to The Unknown.`);
+            };
+
+            const promptMsg = `${cardData.name}\n\n${cardData.text}\n\nResolve this Vaporize effect, then click OK to move it to The Unknown.`;
+            if (typeof window.showAppConfirm === 'function') {
+                window.showAppConfirm(promptMsg, finishMoveToUnknown, {
+                    title: '💀 VAPORIZE TRIGGERED',
+                    okText: 'Move to Unknown',
+                    cancelText: 'Keep in Activation'
+                });
+            } else {
+                finishMoveToUnknown();
             }
         }
 
@@ -14456,7 +14607,7 @@ function spawnToken(tokenKey = 'shield') {
 
             // Detect target snap zone
             let targetZone = null;
-            document.querySelectorAll('.play-zone, .deck-btn').forEach(zone => {
+            document.querySelectorAll('.play-zone, .deck-btn, .pvp-opp-zone').forEach(zone => {
                 const rect = zone.getBoundingClientRect();
                 if (event.clientX >= rect.left && event.clientX <= rect.right &&
                     event.clientY >= rect.top && event.clientY <= rect.bottom) {
@@ -14537,6 +14688,9 @@ function spawnToken(tokenKey = 'shield') {
 
                     spawnBoardCallout(activeBarrier.name || 'Barrier Set', 'play', targetZone);
                     logAction(`Added barrier "${activeBarrier.name}" (${activeBarrier.color || 'Neutral'}) to Barrier Zone.`);
+                    if (/arrive\s*:/i.test(activeBarrier.text || '') && typeof triggerArrivePrompt === 'function') {
+                        triggerArrivePrompt(activeBarrier);
+                    }
                     return; // Finished handling barrier drop
                 }
 
@@ -14550,7 +14704,8 @@ function spawnToken(tokenKey = 'shield') {
                 if (targetZone) {
                     if (targetZone.classList.contains('snap-stack') || 
                         targetZone.classList.contains('snap-center') || 
-                        targetZone.classList.contains('snap-fan')) {
+                        targetZone.classList.contains('snap-fan') ||
+                        targetZone.id.startsWith('opp-field-zone-')) {
                         willSnap = true;
                     }
                 }
@@ -14566,7 +14721,12 @@ function spawnToken(tokenKey = 'shield') {
                 }
 
                 if (targetZone && (targetZone.id === 'zone-bot-right-1' || targetZone.id === 'unknown-deck-btn')) {
-                    // Dropped into The Unknown! Store in unknownCards array and remove physical element from field
+                    // Dropped into The Unknown! If Vaporize from field, route through Activation Zone first
+                    const fromField = Boolean(oldZone && oldZone.startsWith('mid-zone-'));
+                    if (element.cardData && fromField && /vaporize/i.test(element.cardData.text || '') && typeof handlePlayerCardDestroyedOrVaporized === 'function') {
+                        handlePlayerCardDestroyedOrVaporized({ ...element.cardData }, element, true);
+                        return;
+                    }
                     if (element.cardData) {
                         unknownCards.push({...element.cardData});
                         updateUnknownCount();
@@ -14633,6 +14793,10 @@ function spawnToken(tokenKey = 'shield') {
                     const firstEl = document.getElementById(Array.from(selectedElements)[0]);
                     if (firstEl && firstEl.cardData && firstEl.cardData.name) {
                         spawnBoardCallout(firstEl.cardData.name, 'play', targetZone);
+                        playMagitekSfx('play');
+                        if (/arrive\s*:/i.test(firstEl.cardData.text || '') && typeof triggerArrivePrompt === 'function') {
+                            triggerArrivePrompt(firstEl.cardData);
+                        }
                     }
                 }
                 logAction(`Moved card to ${targetZone.id}`);
@@ -14862,14 +15026,44 @@ function spawnToken(tokenKey = 'shield') {
                     element.style.zIndex = (index === 0 ? 38 : 30 - index);
                 }
                 else if (zone.classList.contains('snap-fan')) {
-                    // Horizontal fan layout for Energy Zone
-                    const gap = 55;
-                    const totalWidth = (cardsInZone.length - 1) * gap;
-                    const startX = zoneCenterX - (totalWidth / 2) - (cardWidth / 2);
+                    // Energy Zone: rested (used) cards group on the LEFT; ready (available) cards fan on the RIGHT
+                    const restedList = cardsInZone.filter(c => c.classList.contains('rotated'));
+                    const readyList = cardsInZone.filter(c => !c.classList.contains('rotated'));
+                    const rIdx = restedList.indexOf(element);
+                    if (rIdx !== -1) {
+                        const usedGap = Math.min(42, Math.max(24, Math.floor(230 / Math.max(1, restedList.length))));
+                        element.style.left = (zoneLeft + 34 + (rIdx * usedGap)) + 'px';
+                        element.style.top = (zoneCenterY - cardHeight / 2) + 'px';
+                        element.style.zIndex = 10 + rIdx;
+                    } else {
+                        const aIdx = readyList.indexOf(element);
+                        const readyGap = 54;
+                        const readyTotalW = (readyList.length - 1) * readyGap + cardWidth;
+                        const rightAreaStart = zoneLeft + (restedList.length > 0 ? Math.max(300, Math.floor(zoneW * 0.42)) : Math.floor((zoneW - readyTotalW) / 2));
+                        const maxStart = zoneLeft + zoneW - 18 - readyTotalW;
+                        const startX = Math.min(rightAreaStart, maxStart);
+                        element.style.left = (Math.max(zoneLeft + 18, startX) + (aIdx * readyGap)) + 'px';
+                        element.style.top = (zoneCenterY - cardHeight / 2) + 'px';
+                        element.style.zIndex = 20 + aIdx;
+                    }
+                }
+                else if (zoneId.startsWith('opp-field-zone-')) {
+                    const sRect = surfaceEl ? surfaceEl.getBoundingClientRect() : { left: 0, top: 0 };
+                    const zRect = zone.getBoundingClientRect();
+                    const sc = typeof getPlaymatScale === 'function' ? (getPlaymatScale() || 1) : 1;
+                    const relLeft = (zRect.left - sRect.left) / sc;
+                    const relTop = (zRect.top - sRect.top) / sc;
+                    const zW = zRect.width / sc;
+                    element.style.position = 'absolute';
+                    element.style.left = (relLeft + (zW - cardWidth) / 2) + 'px';
+                    element.style.top = (relTop + 12 + (index * 14)) + 'px';
+                    element.style.zIndex = 36 + index;
 
-                    element.style.left = (startX + (index * gap)) + 'px';
-                    element.style.top = (zoneCenterY - cardHeight / 2) + 'px';
-                    element.style.zIndex = 10 + index;
+                    const zNum = zoneId.replace('opp-field-zone-', '');
+                    const tokName = ((element.cardData && element.cardData.name) || element.title || element.src || '').toLowerCase();
+                    if (/seal/i.test(tokName) && typeof pvpOpponentField !== 'undefined' && pvpOpponentField[`zone-${zNum}`]) {
+                        pvpOpponentField[`zone-${zNum}`].forEach(u => { u.isSealed = true; });
+                    }
                 }
             });
 
@@ -14922,540 +15116,13 @@ function spawnToken(tokenKey = 'shield') {
 
 
         // =====================================================================
-        // --- INTERACTIVE HOW TO PLAY GUIDE WITH GH0ST (7 LESSONS) ---
-        // =====================================================================
-        let currentHowToPlayStep = 0;
-
-        const HOW_TO_PLAY_STEPS = [
-            {
-                tabLabel: "1. Objective",
-                subtitle: "MODULE 01 // HOW TO WIN & THE BATTLEFIELD",
-                title: "Welcome to Universe of Legends TCG",
-                avatar: "Assets/Support_Assets/Gh0st_Full.webp",
-                avatarPng: "Gh0st_Full.png",
-                speech: "Greetings, Traveler! I am <b>Gh0st, your Simulated Tech Partner</b>. In <i>Universe of Legends TCG</i>, your mission is simple: <b>break all 5 of your opponent's Barriers, then land one final unblocked attack to destroy their Universe and claim victory!</b>",
-                proTip: "<b>No Summoning Sickness:</b> Units can attack the very turn they are played during your Main Phase!",
-                renderBoard: () => `
-                    <!-- 2 Core Winning Phases -->
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
-                        <div class="htp-info-card" style="border-left-color: var(--crystal-blue); padding: 12px 14px;">
-                            <div class="htp-info-card-title">
-                                <img src="Assets/Barrier_Card_Back.webp" onerror="this.src='Assets/Barrier_Card_Back.png'">
-                                <span>Phase 1: Break 5 Barriers</span>
-                            </div>
-                            <div class="htp-info-card-body" style="font-size: 12px; line-height: 1.45;">
-                                Both players start with <b>5 unique Barrier cards</b> protecting their Universe. Every unblocked attack against their Barrier Zone destroys the active Barrier and flips the next one into play.
-                            </div>
-                        </div>
-
-                        <div class="htp-info-card" style="border-left-color: var(--crystal-red); padding: 12px 14px;">
-                            <div class="htp-info-card-title">
-                                <img src="Assets/Support_Assets/ic_attack.webp" onerror="handleSupportAssetError(this,'ic_attack.png')">
-                                <span>Phase 2: Strike the Final Blow</span>
-                            </div>
-                            <div class="htp-info-card-body" style="font-size: 12px; line-height: 1.45;">
-                                Once an opponent has <b>0 Barriers remaining</b>, their Universe is exposed. Land one more unblocked attack with any unit to shatter their Universe and win the duel!
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Battlefield Zones Graphic -->
-                    <div style="font-size: 12px; font-weight: 800; color: var(--tech-cyan); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px;">
-                        The Battlefield &amp; Zones Layout
-                    </div>
-                    <div style="text-align: center; margin-bottom: 14px;">
-                        <img src="Assets/Support_Assets/UofL_Play_Area.webp" alt="Battlefield Layout" style="width: 100%; max-height: 320px; object-fit: contain; border-radius: 8px; border: 1.5px solid #2a3550; box-shadow: 0 4px 18px rgba(0,0,0,0.6);" onerror="handleSupportAssetError(this, 'UofL_Play_Area.png')">
-                    </div>
-
-                    <!-- Key Zone Descriptions in 3 Clean Cards -->
-                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
-                        <div class="htp-info-card" style="padding: 10px 12px; border-left-color: var(--fantasy-gold);">
-                            <div style="font-size: 11.5px; font-weight: 800; color: var(--fantasy-gold);">1. BARRIER ZONE</div>
-                            <div style="font-size: 11px; color: #cbd5e1; line-height: 1.4;">Holds your 5 life Barrier cards. The top Barrier is always face-up with active abilities.</div>
-                        </div>
-                        <div class="htp-info-card" style="padding: 10px 12px; border-left-color: var(--tech-cyan);">
-                            <div style="font-size: 11.5px; font-weight: 800; color: var(--tech-cyan);">2. 4 FIELD ZONES</div>
-                            <div style="font-size: 11px; color: #cbd5e1; line-height: 1.4;">Where you summon Units and Anchors. Units can stack and declare attacks.</div>
-                        </div>
-                        <div class="htp-info-card" style="padding: 10px 12px; border-left-color: var(--crystal-green);">
-                            <div style="font-size: 11.5px; font-weight: 800; color: var(--crystal-green);">3. ENERGY ZONE</div>
-                            <div style="font-size: 11px; color: #cbd5e1; line-height: 1.4;">Holds charged energy cards (max 10) to pay costs. Cards with SPARK activate here!</div>
-                        </div>
-                    </div>
-                `
-            },
-            {
-                tabLabel: "2. Realms & Colors",
-                subtitle: "MODULE 02 // THE THREE REALMS & SIX BARRIER COLORS",
-                title: "Realms, Color Affinities & Deck Requirements",
-                avatar: "Assets/Support_Assets/Gh0st_Full.webp",
-                avatarPng: "Gh0st_Full.png",
-                speech: "Every card belongs to one of <b>Three Realms</b> and carries a <b>Color Requirement</b>. The 5 Barrier cards in your Barrier Zone determine which card colors you can include in your deck!",
-                proTip: "<b>Color Requirement:</b> To play a colored card, you must have at least that many Barrier cards of that color in your Barrier Zone!",
-                renderBoard: () => `
-                    <!-- The 3 Realms in 3 Clean Cards -->
-                    <div style="font-size: 12px; font-weight: 800; color: var(--fantasy-gold); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px;">
-                        The Three Realms of Universe of Legends
-                    </div>
-                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px;">
-                        <div class="htp-info-card" style="border-left-color: #9d4edd; padding: 12px 14px;">
-                            <div class="htp-info-card-title" style="color: #c77dff;">
-                                <img src="Assets/Support_Assets/Magic.webp" onerror="handleSupportAssetError(this, 'Magic.png')">
-                                <span>Magic Realm</span>
-                            </div>
-                            <div class="htp-info-card-body" style="font-size: 11.5px;">
-                                Mystical spellcraft, deck manipulation, and illusion. Excels at card draw and counterplay.
-                            </div>
-                        </div>
-
-                        <div class="htp-info-card" style="border-left-color: #ffd700; padding: 12px 14px;">
-                            <div class="htp-info-card-title" style="color: #ffe066;">
-                                <img src="Assets/Support_Assets/Fantasy.webp" onerror="handleSupportAssetError(this, 'Fantasy.png')">
-                                <span>Fantasy Realm</span>
-                            </div>
-                            <div class="htp-info-card-body" style="font-size: 11.5px;">
-                                Mighty champions, weapons, and monsters. Strongest unit stacking and item equipment.
-                            </div>
-                        </div>
-
-                        <div class="htp-info-card" style="border-left-color: #00e5ff; padding: 12px 14px;">
-                            <div class="htp-info-card-title" style="color: #64dfdf;">
-                                <img src="Assets/Support_Assets/Tech.webp" onerror="handleSupportAssetError(this, 'Tech.png')">
-                                <span>Technology Realm</span>
-                            </div>
-                            <div class="htp-info-card-body" style="font-size: 11.5px;">
-                                Cybernetic units, tactical anchors, and tokens. Master of automated triggers and control.
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- The 6 Card Colors in a Clean Grid -->
-                    <div style="font-size: 12px; font-weight: 800; color: var(--tech-cyan); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px;">
-                        The 6 Official Colors &amp; Playstyles
-                    </div>
-                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
-                        <div style="background: rgba(10, 14, 26, 0.85); border: 1.5px solid #00b4ff; border-radius: 6px; padding: 10px 12px; display: flex; align-items: center; gap: 10px;">
-                            <img src="Assets/Support_Assets/Blue_Color.webp" alt="Blue" style="width: 32px; height: 32px; object-fit: contain;" onerror="handleSupportAssetError(this, 'Blue_Color.png')">
-                            <div><b style="color: #00b4ff; font-size: 12px;">Blue</b><div style="font-size: 11px; color: #cbd5e1;">Control, Card Draw &amp; Disruption</div></div>
-                        </div>
-
-                        <div style="background: rgba(10, 14, 26, 0.85); border: 1.5px solid #00e676; border-radius: 6px; padding: 10px 12px; display: flex; align-items: center; gap: 10px;">
-                            <img src="Assets/Support_Assets/Green_Color.webp" alt="Green" style="width: 32px; height: 32px; object-fit: contain;" onerror="handleSupportAssetError(this, 'Green_Color.png')">
-                            <div><b style="color: #00e676; font-size: 12px;">Green</b><div style="font-size: 11px; color: #cbd5e1;">Energy Acceleration &amp; Ramp</div></div>
-                        </div>
-
-                        <div style="background: rgba(10, 14, 26, 0.85); border: 1.5px solid #ff3d57; border-radius: 6px; padding: 10px 12px; display: flex; align-items: center; gap: 10px;">
-                            <img src="Assets/Support_Assets/Red_Color.webp" alt="Red" style="width: 32px; height: 32px; object-fit: contain;" onerror="handleSupportAssetError(this, 'Red_Color.png')">
-                            <div><b style="color: #ff3d57; font-size: 12px;">Red</b><div style="font-size: 11px; color: #cbd5e1;">Direct Damage &amp; Fast Aggression</div></div>
-                        </div>
-
-                        <div style="background: rgba(10, 14, 26, 0.85); border: 1.5px solid #ffd700; border-radius: 6px; padding: 10px 12px; display: flex; align-items: center; gap: 10px;">
-                            <img src="Assets/Support_Assets/Yellow_Color.webp" alt="Yellow" style="width: 32px; height: 32px; object-fit: contain;" onerror="handleSupportAssetError(this, 'Yellow_Color.png')">
-                            <div><b style="color: #ffd700; font-size: 12px;">Yellow</b><div style="font-size: 11px; color: #cbd5e1;">Defensive Barriers &amp; Order</div></div>
-                        </div>
-
-                        <div style="background: rgba(10, 14, 26, 0.85); border: 1.5px solid #b388ff; border-radius: 6px; padding: 10px 12px; display: flex; align-items: center; gap: 10px;">
-                            <img src="Assets/Support_Assets/Purple_Color.webp" alt="Purple" style="width: 32px; height: 32px; object-fit: contain;" onerror="handleSupportAssetError(this, 'Purple_Color.png')">
-                            <div><b style="color: #b388ff; font-size: 12px;">Purple</b><div style="font-size: 11px; color: #cbd5e1;">Destruction &amp; Graveyard Revival</div></div>
-                        </div>
-
-                        <div style="background: rgba(10, 14, 26, 0.85); border: 1.5px solid #e2e8f0; border-radius: 6px; padding: 10px 12px; display: flex; align-items: center; gap: 10px;">
-                            <img src="Assets/Support_Assets/Neutral_Color.webp" alt="Neutral" style="width: 32px; height: 32px; object-fit: contain;" onerror="handleSupportAssetError(this, 'Neutral_Color.png')">
-                            <div><b style="color: #e2e8f0; font-size: 12px;">White / Neutral</b><div style="font-size: 11px; color: #cbd5e1;">Playable with any Barrier setup</div></div>
-                        </div>
-                    </div>
-                `
-            },
-            {
-                tabLabel: "3. Card Types",
-                subtitle: "MODULE 03 // CARD ANATOMY & CLASSIFICATIONS",
-                title: "How to Read a Card & The 5 Card Types",
-                avatar: "Assets/Support_Assets/Gh0st_Full.webp",
-                avatarPng: "Gh0st_Full.png",
-                speech: "Every card shows its **Energy Cost**, **Attack (ATK)**, **Defense (DEF)**, and **Rules Text**. Legends also feature **Item Slots** that let you equip weapons and armor to boost their power!",
-                proTip: "<b>Item Slots:</b> Legends have Item Slots that allow you to equip Item cards under them up to their total weight capacity!",
-                renderBoard: () => `
-                    <!-- Annotated Official Card Anatomy Showcase -->
-                    <div style="display: grid; grid-template-columns: 290px 1fr; gap: 16px; align-items: center; background: rgba(14, 18, 28, 0.7); border: 1.5px solid #2a3550; border-radius: 8px; padding: 14px; margin-bottom: 14px;">
-                        <img src="Assets/Support_Assets/Parts_of_card.webp" alt="Official Card Anatomy" style="width: 100%; max-height: 380px; object-fit: contain; border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,0.75);" onerror="handleSupportAssetError(this, 'Parts_of_card.png')">
-                        <div style="font-size: 12px; color: #cbd5e1; line-height: 1.55;">
-                            <div style="font-size: 13px; font-weight: 800; color: var(--tech-cyan); margin-bottom: 8px; text-transform: uppercase;">Official Card Anatomy Key</div>
-                            <div style="margin-bottom: 6px;"><b>1. Card Name:</b> The title of the unit, item, or spell.</div>
-                            <div style="margin-bottom: 6px;"><b>2. Card Type &amp; Realm:</b> Minion, Legend, Celestial, Item, Anchor, or Re/Action.</div>
-                            <div style="margin-bottom: 6px;"><b>3. Energy Cost:</b> Energy needed to summon or play this card.</div>
-                            <div style="margin-bottom: 6px;"><b>4. Affinity Pip:</b> Requires a matching Barrier color in your deck.</div>
-                            <div style="margin-bottom: 6px;"><b>5. Text &amp; Keywords:</b> Arrive triggers, SPARK, MOBILIZE, and abilities.</div>
-                            <div style="margin-bottom: 6px;"><b>6. Attack (ATK):</b> Damage dealt simultaneously in combat.</div>
-                            <div><b>7. Defense (DEF):</b> Health; destroyed if reduced to 0 in battle.</div>
-                        </div>
-                    </div>
-
-                    <!-- 5 Card Types Breakdown -->
-                    <div style="font-size: 12px; font-weight: 800; color: var(--fantasy-gold); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px;">
-                        The 5 Core Card Types
-                    </div>
-                    <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;">
-                        <div class="htp-info-card" style="padding: 8px 10px; border-left-color: var(--fantasy-gold);">
-                            <div style="font-size: 11px; font-weight: 800; color: var(--fantasy-gold);">LEGENDS</div>
-                            <div style="font-size: 10.5px; color: #bbb; line-height: 1.35;">Commanders with Item Slots. Max 1 copy per deck.</div>
-                        </div>
-                        <div class="htp-info-card" style="padding: 8px 10px; border-left-color: var(--tech-cyan);">
-                            <div style="font-size: 11px; font-weight: 800; color: var(--tech-cyan);">MINIONS</div>
-                            <div style="font-size: 10.5px; color: #bbb; line-height: 1.35;">Army units. Max 3 copies. Can stack with MOBILIZE.</div>
-                        </div>
-                        <div class="htp-info-card" style="padding: 8px 10px; border-left-color: var(--crystal-purple);">
-                            <div style="font-size: 11px; font-weight: 800; color: var(--crystal-purple);">ITEMS</div>
-                            <div style="font-size: 10.5px; color: #bbb; line-height: 1.35;">Equip under units to grant bonus ATK, DEF, and traits.</div>
-                        </div>
-                        <div class="htp-info-card" style="padding: 8px 10px; border-left-color: var(--crystal-green);">
-                            <div style="font-size: 11px; font-weight: 800; color: var(--crystal-green);">ANCHORS</div>
-                            <div style="font-size: 10.5px; color: #bbb; line-height: 1.35;">Relics deployed to field zones for persistent buffs.</div>
-                        </div>
-                        <div class="htp-info-card" style="padding: 8px 10px; border-left-color: var(--crystal-blue);">
-                            <div style="font-size: 11px; font-weight: 800; color: var(--crystal-blue);">RE/ACTIONS</div>
-                            <div style="font-size: 10.5px; color: #bbb; line-height: 1.35;">Fast spells played to The Flow to counter actions.</div>
-                        </div>
-                    </div>
-                `
-            },
-            {
-                tabLabel: "4. Deck & Setup",
-                subtitle: "MODULE 04 // DECK BUILDING & 4-STEP MATCH SETUP",
-                title: "Deck Construction & 4-Step Match Setup",
-                avatar: "Assets/Support_Assets/Gh0st_Full.webp",
-                avatarPng: "Gh0st_Full.png",
-                speech: "Every player builds **Three Decks**: 5 Barriers, a 40–50 card Universe Deck, and up to 10 Re/Actions. When sitting down to duel, follow these **4 Pre-Game Steps** to start!",
-                proTip: "<b>Mulligan Tip:</b> Because you place 2 cards into your Energy Zone right after your Mulligan, keep at least one card with SPARK in your opening hand!",
-                renderBoard: () => `
-                    <!-- The 3 Decks Summary -->
-                    <div style="font-size: 12px; font-weight: 800; color: var(--tech-cyan); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px;">
-                        The Three Decks of Universe of Legends
-                    </div>
-                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px;">
-                        <div class="htp-info-card" style="border-left-color: var(--fantasy-gold); padding: 10px 12px;">
-                            <div class="htp-info-card-title">
-                                <img src="Assets/Barrier_Card_Back.webp" onerror="this.src='Assets/Barrier_Card_Back.png'">
-                                <span>Barrier Deck (5 Cards)</span>
-                            </div>
-                            <div class="htp-info-card-body" style="font-size: 11.5px;">
-                                Exactly 5 unique Barrier cards. Top card begins face-up. Determines your legal card colors.
-                            </div>
-                        </div>
-
-                        <div class="htp-info-card" style="border-left-color: var(--tech-cyan); padding: 10px 12px;">
-                            <div class="htp-info-card-title">
-                                <img src="Assets/Regular_Card_Back.webp" onerror="this.src='Assets/Regular_Card_Back.png'">
-                                <span>Universe Deck (40–50)</span>
-                            </div>
-                            <div class="htp-info-card-body" style="font-size: 11.5px;">
-                                Your main army: Units, Items, and Anchors. Up to 3 copies per Minion; 1 per Legend.
-                            </div>
-                        </div>
-
-                        <div class="htp-info-card" style="border-left-color: var(--crystal-blue); padding: 10px 12px;">
-                            <div class="htp-info-card-title">
-                                <img src="Assets/Reaction.webp" onerror="this.src='Assets/Reaction.png'">
-                                <span>Re/Action Deck (0–10)</span>
-                            </div>
-                            <div class="htp-info-card-body" style="font-size: 11.5px;">
-                                Fast reaction spells. Max 1 copy per unique card, and at most 1 Alpha card per deck.
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 4-Step Match Setup Timeline -->
-                    <div style="font-size: 12px; font-weight: 800; color: var(--crystal-green); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px;">
-                        The 4-Step Match Setup Timeline
-                    </div>
-                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;">
-                        <div class="htp-info-card" style="padding: 10px 12px; border-left-color: var(--tech-cyan);">
-                            <div style="font-size: 11px; font-weight: 800; color: var(--tech-cyan);">STEP 1: SHUFFLE &amp; DRAW 7</div>
-                            <div style="font-size: 11px; color: #cbd5e1; line-height: 1.4;">Shuffle Universe &amp; Barrier decks into zones. Draw your initial <b>7-card hand</b>.</div>
-                        </div>
-                        <div class="htp-info-card" style="padding: 10px 12px; border-left-color: var(--fantasy-gold);">
-                            <div style="font-size: 11px; font-weight: 800; color: var(--fantasy-gold);">STEP 2: MULLIGAN</div>
-                            <div style="font-size: 11px; color: #cbd5e1; line-height: 1.4;">Optionally place any number of cards on the bottom of your deck, then redraw back to 7.</div>
-                        </div>
-                        <div class="htp-info-card" style="padding: 10px 12px; border-left-color: var(--crystal-green);">
-                            <div style="font-size: 11px; font-weight: 800; color: var(--crystal-green);">STEP 3: CHARGE 2 ENERGY</div>
-                            <div style="font-size: 11px; color: #cbd5e1; line-height: 1.4;">Choose 2 cards from your hand and place them face-up into your <b>Energy Zone</b>.</div>
-                        </div>
-                        <div class="htp-info-card" style="padding: 10px 12px; border-left-color: var(--crystal-purple);">
-                            <div style="font-size: 11px; font-weight: 800; color: var(--crystal-purple);">STEP 4: FLIP TOP BARRIER</div>
-                            <div style="font-size: 11px; color: #cbd5e1; line-height: 1.4;">Flip your top Barrier face-up. Roll for first turn. (Turn 1 player skips draw).</div>
-                        </div>
-                    </div>
-                `
-            },
-            {
-                tabLabel: "5. Turn Phases",
-                subtitle: "MODULE 05 // FLUID TURN PHASES & ENERGY ECONOMY",
-                title: "Draw Phase, Charge Phase & Fluid Main Phase",
-                avatar: "Assets/Support_Assets/Gh0st_Full.webp",
-                avatarPng: "Gh0st_Full.png",
-                speech: "Unlike rigid turn games, *Universe of Legends* gives you **Fluid Turns**! After drawing and charging energy, you can summon units, attack, equip items, and cast abilities in **any sequence you desire**!",
-                proTip: "<b>Resting &amp; Standing:</b> In the Testing Arena, <b>double-click</b> (or double-tap) any card to rest it! Resting energy generates resource points; resting units declares attacks.",
-                renderBoard: () => `
-                    <!-- 3 Turn Phases -->
-                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px;">
-                        <div class="htp-info-card" style="border-left-color: var(--crystal-blue); padding: 12px 14px;">
-                            <div class="htp-info-card-title">
-                                <span>1. Draw Phase</span>
-                            </div>
-                            <div class="htp-info-card-body" style="font-size: 12px;">
-                                <b>Draw 1 card</b> from your Universe deck into your hand. <i>(Player going first skips this on Turn 1).</i>
-                            </div>
-                        </div>
-
-                        <div class="htp-info-card" style="border-left-color: var(--crystal-green); padding: 12px 14px;">
-                            <div class="htp-info-card-title">
-                                <span>2. Charge Phase</span>
-                            </div>
-                            <div class="htp-info-card-body" style="font-size: 12px;">
-                                Stand all your rested cards. You may choose <b>1 card from hand</b> and place it into your Energy Zone (Max 10).
-                            </div>
-                        </div>
-
-                        <div class="htp-info-card" style="border-left-color: var(--fantasy-gold); padding: 12px 14px;">
-                            <div class="htp-info-card-title">
-                                <span>3. Fluid Main Phase</span>
-                            </div>
-                            <div class="htp-info-card-body" style="font-size: 12px;">
-                                Summon units, equip items, and declare attacks in <b>any order you choose</b>!
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Energy & SPARK Spotlight -->
-                    <div style="background: rgba(14, 18, 28, 0.85); border: 1.5px solid #283045; border-radius: 8px; padding: 14px;">
-                        <div style="font-size: 12px; font-weight: 800; color: var(--tech-cyan); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px;">
-                            Energy Economy &amp; The SPARK Keyword
-                        </div>
-                        <div style="font-size: 12px; color: #cbd5e1; line-height: 1.5;">
-                            Cards placed in your Energy Zone provide <b>1 Energy each</b> when rested. In addition, cards with the <b>SPARK</b> symbol possess abilities that can be activated directly while charging in the Energy Zone, turning your resources into ongoing tactical superpowers!
-                        </div>
-                    </div>
-                `
-            },
-            {
-                tabLabel: "6. Combat & The Flow",
-                subtitle: "MODULE 06 // COMBAT RESOLUTION & THE FLOW CHAIN",
-                title: "Attacking, Blocking & Priority on The Flow",
-                avatar: "Assets/Support_Assets/Gh0st_Full.webp",
-                avatarPng: "Gh0st_Full.png",
-                speech: "Combat in *Universe of Legends* is direct and simultaneous! Rest an active unit to declare an attack against an opponent's Barrier or rested unit. And whenever any action or ability triggers, both players enter **The Flow** to respond with Re-Actions!",
-                proTip: "<b>The Flow (LIFO):</b> The Flow resolves in **Last-In, First-Out** order! The last Re-Action played resolves first, allowing players to counter and negate opposing plays.",
-                renderBoard: () => `
-                    <!-- Combat Resolution 3 Steps -->
-                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px;">
-                        <div class="htp-info-card" style="border-left-color: var(--crystal-red); padding: 12px 14px;">
-                            <div class="htp-info-card-title">
-                                <span>1. Attack Declaration</span>
-                            </div>
-                            <div class="htp-info-card-body" style="font-size: 12px;">
-                                Rest an active unit in your Field Zone. Declare attack against an opponent's Barrier or any rested unit.
-                            </div>
-                        </div>
-
-                        <div class="htp-info-card" style="border-left-color: var(--crystal-blue); padding: 12px 14px;">
-                            <div class="htp-info-card-title">
-                                <span>2. The Flow Response</span>
-                            </div>
-                            <div class="htp-info-card-body" style="font-size: 12px;">
-                                The Flow opens! Defending player may respond with fast Re-Actions from hand or active field triggers.
-                            </div>
-                        </div>
-
-                        <div class="htp-info-card" style="border-left-color: var(--fantasy-gold); padding: 12px 14px;">
-                            <div class="htp-info-card-title">
-                                <span>3. Simultaneous Clash</span>
-                            </div>
-                            <div class="htp-info-card-body" style="font-size: 12px;">
-                                Battling units deal ATK to each other's DEF simultaneously! If DEF reaches 0, the unit is destroyed.
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Flow Diagram Graphic -->
-                    <div style="font-size: 12px; font-weight: 800; color: var(--crystal-blue); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px;">
-                        The Flow Priority Chain Flowchart
-                    </div>
-                    <div style="text-align: center;">
-                        <img src="Assets/Support_Assets/UofL_Play_Reaction.webp" alt="The Flow Chain" style="width: 100%; max-height: 290px; object-fit: contain; border-radius: 8px; border: 1.5px solid #2a3550; box-shadow: 0 4px 16px rgba(0,0,0,0.6);" onerror="handleSupportAssetError(this, 'UofL_Play_Reaction.png')">
-                    </div>
-                `
-            },
-            {
-                tabLabel: "7. Stacking & Tokens",
-                subtitle: "MODULE 07 // STACKING MECHANICS & OFFICIAL TOKENS",
-                title: "Stacking Rules, Keywords & Official Tokens",
-                avatar: "Assets/Support_Assets/Gh0st_Full.webp",
-                avatarPng: "Gh0st_Full.png",
-                speech: "Combine your forces through **Stacking** and deploy tactical **Tokens**! A Stack counts as a **single Unit** with combined ATK and DEF. And when using tokens, you have 3 official types at your disposal in the Testing Arena!",
-                proTip: "<b>Stack Destruction:</b> If a Stack's total DEF drops to 0, all cards in that stack (minions, items) enter The Unknown together!",
-                renderBoard: () => `
-                    <!-- 3 Stacking Core Rules -->
-                    <div style="font-size: 12px; font-weight: 800; color: var(--tech-cyan); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px;">
-                        The Three Ways to Stack Cards
-                    </div>
-                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px;">
-                        <div class="htp-info-card" style="border-left-color: var(--fantasy-gold); padding: 12px 14px;">
-                            <div style="font-size: 12px; font-weight: 800; color: var(--fantasy-gold); margin-bottom: 4px;">1. MOBILIZE STACKING</div>
-                            <div style="font-size: 11.5px; color: #cbd5e1; line-height: 1.45;">Minions with the <b>MOBILIZE</b> keyword can stack on top of or beneath other MOBILIZE units.</div>
-                        </div>
-
-                        <div class="htp-info-card" style="border-left-color: var(--crystal-purple); padding: 12px 14px;">
-                            <div style="font-size: 12px; font-weight: 800; color: var(--crystal-purple); margin-bottom: 4px;">2. FAMILIAR STACKING</div>
-                            <div style="font-size: 11.5px; color: #cbd5e1; line-height: 1.45;">Minions with the <b>FAMILIAR</b> keyword can stack under any Legend, lending their power to the leader.</div>
-                        </div>
-
-                        <div class="htp-info-card" style="border-left-color: var(--crystal-green); padding: 12px 14px;">
-                            <div style="font-size: 12px; font-weight: 800; color: var(--crystal-green); margin-bottom: 4px;">3. ITEM EQUIPPING</div>
-                            <div style="font-size: 11.5px; color: #cbd5e1; line-height: 1.45;">Items equip under Legends up to their Item Slot limit, boosting total ATK, DEF, and traits.</div>
-                        </div>
-                    </div>
-
-                    <!-- 3 Official Playable Tokens in Clean Cards -->
-                    <div style="font-size: 12px; font-weight: 800; color: var(--fantasy-gold); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px;">
-                        Official Playable Tokens (Spawnable in Testing Arena)
-                    </div>
-                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px;">
-                        <div style="display: flex; gap: 10px; align-items: center; background: rgba(14, 18, 28, 0.85); border: 1.5px solid #ffd700; border-radius: 6px; padding: 10px 12px;">
-                            <img src="Assets/Tokens/Shield.webp" alt="Shield Token" style="width: 50px; height: auto; border-radius: 4px;" onerror="this.src='Assets/Tokens/Shield.png'">
-                            <div style="font-size: 11.5px; color: #cbd5e1; line-height: 1.4;">
-                                <b style="color: #ffd700;">Shield Token</b><br>
-                                <span style="font-size: 10.5px; color: #aaa;">Tech • 0 Cost</span><br>
-                                If this unit would be destroyed, remove this card instead.
-                            </div>
-                        </div>
-
-                        <div style="display: flex; gap: 10px; align-items: center; background: rgba(14, 18, 28, 0.85); border: 1.5px solid #00e5ff; border-radius: 6px; padding: 10px 12px;">
-                            <img src="Assets/Tokens/Sealed.webp" alt="Sealed Token" style="width: 50px; height: auto; border-radius: 4px;" onerror="this.src='Assets/Tokens/Sealed.png'">
-                            <div style="font-size: 11.5px; color: #cbd5e1; line-height: 1.4;">
-                                <b style="color: #00e5ff;">Sealed Token</b><br>
-                                <span style="font-size: 10.5px; color: #aaa;">Tech • 0 Cost</span><br>
-                                Unit cannot attack, block, activate abilities, or stand.
-                            </div>
-                        </div>
-
-                        <div style="display: flex; gap: 10px; align-items: center; background: rgba(14, 18, 28, 0.85); border: 1.5px solid #b388ff; border-radius: 6px; padding: 10px 12px;">
-                            <img src="Assets/Tokens/Temptation.webp" alt="Temptation Token" style="width: 50px; height: auto; border-radius: 4px;" onerror="this.src='Assets/Tokens/Temptation.png'">
-                            <div style="font-size: 11.5px; color: #cbd5e1; line-height: 1.4;">
-                                <b style="color: #b388ff;">Temptation Token</b><br>
-                                <span style="font-size: 10.5px; color: #aaa;">Magic • -1 ATK / -1 DEF</span><br>
-                                A unit must be played on this card.
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Core Rules Glossary -->
-                    <div style="background: rgba(10, 14, 26, 0.85); border: 1.5px solid #2a3550; border-radius: 8px; padding: 12px 16px;">
-                        <div style="font-size: 12px; font-weight: 800; color: var(--crystal-green); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px;">
-                            Core Keywords Reference
-                        </div>
-                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; font-size: 11.5px; color: #cbd5e1; line-height: 1.45;">
-                            <div><b>ARRIVE:</b> Triggers the instant this card enters play from hand or deck.</div>
-                            <div><b>VAPORIZE:</b> Triggers when this card is destroyed and sent to The Unknown.</div>
-                            <div><b>SPARK:</b> Ability can be activated directly from your Energy Zone!</div>
-                        </div>
-                    </div>
-                `
-            }
-        ];
-
-        function goToHowToPlay(stepIndex = 0) {
-            if (!currentAccessRole) {
-                alert("Please enter a valid access passcode on the start screen to continue.");
-                showPasscodeGate();
-                return;
-            }
-            closeSaveDeckModal();
-            closeBackendModal();
-            closeCardEditorModal();
-
-            document.getElementById('start-view').style.display = 'none';
-            document.getElementById('builder-view').style.display = 'none';
-            document.getElementById('playtest-view').style.display = 'none';
-            document.getElementById('top-nav-bar').style.display = 'none';
-            const packView = document.getElementById('pack-opening-view');
-            if (packView) packView.style.display = 'none';
-
-            const htpView = document.getElementById('how-to-play-view');
-            if (htpView) htpView.style.display = 'flex';
-
-            renderHowToPlayStep(stepIndex);
+        // --- HOW TO PLAY GUIDE (MOVED TO DEDICATED PUBLIC how-to-play.html) ---
+        function goToHowToPlay() {
+            window.location.href = 'how-to-play.html';
         }
-
-        function renderHowToPlayStep(idx) {
-            if (idx < 0) idx = 0;
-            if (idx >= HOW_TO_PLAY_STEPS.length) idx = HOW_TO_PLAY_STEPS.length - 1;
-            currentHowToPlayStep = idx;
-
-            const step = HOW_TO_PLAY_STEPS[idx];
-            const tabsContainer = document.getElementById('htp-step-tabs');
-            if (tabsContainer) {
-                tabsContainer.innerHTML = HOW_TO_PLAY_STEPS.map((s, i) =>
-                    `<button class="htp-step-tab ${i === idx ? 'active' : ''}" onclick="renderHowToPlayStep(${i})">${s.tabLabel}</button>`
-                ).join('');
-            }
-
-            const avatar = document.getElementById('htp-ghost-avatar');
-            if (avatar) {
-                avatar.dataset.triedPng = '';
-                avatar.dataset.triedSpaceDir = '';
-                avatar.src = step.avatar;
-                avatar.onerror = () => handleSupportAssetError(avatar, step.avatarPng);
-            }
-
-                        const speechEl = document.getElementById('htp-speech-text');
-            if (speechEl) {
-                speechEl.innerHTML = step.speech + (step.proTip ? `<div class="htp-protip-card">${step.proTip}</div>` : '');
-            }
-
-            const subEl = document.getElementById('htp-board-subtitle');
-            if (subEl) subEl.innerText = step.subtitle;
-
-            const titleEl = document.getElementById('htp-board-title');
-            if (titleEl) titleEl.innerText = step.title;
-
-            const contentEl = document.getElementById('htp-board-content');
-            if (contentEl) contentEl.innerHTML = step.renderBoard();
-
-            const counterEl = document.getElementById('htp-step-counter');
-            if (counterEl) counterEl.innerText = `STEP ${idx + 1} / ${HOW_TO_PLAY_STEPS.length}`;
-
-            const prevBtn = document.getElementById('htp-prev-btn');
-            if (prevBtn) prevBtn.disabled = (idx === 0);
-
-            const nextBtn = document.getElementById('htp-next-btn');
-            if (nextBtn) {
-                if (idx === HOW_TO_PLAY_STEPS.length - 1) {
-                    nextBtn.innerText = 'Start Deck Builder ▶';
-                    nextBtn.onclick = () => goToDeckBuilder();
-                } else {
-                    nextBtn.innerText = 'Next Step ▶';
-                    nextBtn.onclick = () => nextHowToPlayStep();
-                }
-            }
-        }
-
-        function nextHowToPlayStep() {
-            if (currentHowToPlayStep < HOW_TO_PLAY_STEPS.length - 1) {
-                renderHowToPlayStep(currentHowToPlayStep + 1);
-            } else {
-                goToDeckBuilder();
-            }
-        }
-
-        function prevHowToPlayStep() {
-            if (currentHowToPlayStep > 0) {
-                renderHowToPlayStep(currentHowToPlayStep - 1);
-            }
-        }
-
 
         // =====================================================================
-        // --- INTERACTIVE ON-PLAYMAT GH0ST PRACTICE DRILL (6 LIVE STEPS) ---
+        // --- INTERACTIVE ON-PLAYMAT G0ST PRACTICE DRILL (6 LIVE STEPS) ---
         // =====================================================================
         let isGhostPracticeActive = false;
         let currentGhostPracticeStep = 0;
@@ -15672,6 +15339,10 @@ function spawnToken(tokenKey = 'shield') {
                 const vp = new URLSearchParams(window.location.search).get('view');
                 if (vp) {
                     window._pendingDeepLinkView = vp.toLowerCase();
+                    if (window._pendingDeepLinkView === 'howtoplay') {
+                        window.location.replace('how-to-play.html');
+                        return;
+                    }
                     if (window._pendingDeepLinkView === 'builder' || window._pendingDeepLinkView === 'explorer') {
                         if (!currentAccessRole && typeof enterAsGuest === 'function') enterAsGuest();
                     }
@@ -15940,6 +15611,7 @@ function spawnToken(tokenKey = 'shield') {
             pvpOpponentEnergy = aiEnergyCount;
             pvpOpponentHandCount = aiHandCards.length;
             pvpOpponentField = { 'zone-1': [], 'zone-2': [], 'zone-3': [], 'zone-4': [] };
+            pvpOpponentUnknownCards = [];
 
             // Draw Player's 7 cards and let Player choose 2 starting Energy after the coin toss
             window._pendingStartingHand = [];
@@ -16154,7 +15826,7 @@ function spawnToken(tokenKey = 'shield') {
 
             setTimeout(() => {
                 executeAIAttackPhase();
-            }, 650);
+            }, getAnimMs(650));
         }
 
 
@@ -16321,8 +15993,8 @@ function spawnToken(tokenKey = 'shield') {
                 </div>
 
                 <!-- Opponent Backrow (Mirrored Top Row: Unknown | Universe Deck | Energy Zone | Re/Action Deck) -->
-                <div id="opp-zone-unknown" class="pvp-opp-zone" style="position: absolute; top: 58px; left: calc(50% - 660px); width: 126px; height: 150px; display:flex; flex-direction:column; align-items:center; justify-content:center; border: 1.5px solid #888; border-radius: 6px; background: linear-gradient(145deg, #1f1f2e, #13131c);">
-                    <span style="font-size:10px; color:#bbb; font-weight:bold; text-align:center;">UNKNOWN<br>(Graveyard)</span>
+                <div id="opp-zone-unknown" class="pvp-opp-zone" oncontextmenu="event.preventDefault(); openOpponentUnknownModal();" onclick="openOpponentUnknownModal()" title="Right-click or click to view Opponent's Unknown" style="position: absolute; top: 58px; left: calc(50% - 660px); width: 126px; height: 150px; display:flex; flex-direction:column; align-items:center; justify-content:center; border: 1.5px solid #888; border-radius: 6px; background: linear-gradient(145deg, #1f1f2e, #13131c); cursor: pointer;">
+                    <span style="font-size:10px; color:#bbb; font-weight:bold; text-align:center;">UNKNOWN<br>(Graveyard)<br>(${typeof pvpOpponentUnknownCards !== 'undefined' ? pvpOpponentUnknownCards.length : 0})</span>
                 </div>
 
                 <div id="opp-zone-deck" class="pvp-opp-zone" style="position: absolute; top: 58px; left: calc(50% - 516px); width: 126px; height: 150px; display:flex; flex-direction:column; align-items:center; justify-content:center; border: 1.5px solid #ffd700; border-radius: 6px; background: #111422 url('Assets/Regular_Card_Back.png') center/cover no-repeat;">
@@ -16479,12 +16151,11 @@ function spawnToken(tokenKey = 'shield') {
             if (typeof isAIModeActive !== 'undefined' && isAIModeActive) {
                 if (!pvpIsMyTurn) return;
                 pvpIsMyTurn = false;
-                readyAllCards();
                 updatePvPTurnDisplay();
                 logAction(`You passed turn to ${pvpRemotePlayer ? pvpRemotePlayer.name : 'AI'}.`);
                 setTimeout(() => {
                     runAITurn();
-                }, 600);
+                }, getAnimMs(600));
                 return;
             }
 
@@ -16496,7 +16167,7 @@ function spawnToken(tokenKey = 'shield') {
             pvpIsMyTurn = !pvpIsMyTurn;
             uoflTurnNumber++;
             resetTurnClock();
-            readyAllCards();
+            if (pvpIsMyTurn) readyAllCards();
             updatePvPTurnDisplay();
             showTurnTransitionBanner(pvpIsMyTurn ? 'myturn' : 'oppturn', pvpIsMyTurn ? `YOUR TURN (T${uoflTurnNumber})` : `OPPONENT TURN (T${uoflTurnNumber})`);
 
@@ -16729,24 +16400,33 @@ function spawnToken(tokenKey = 'shield') {
 
             logAction(`⚔️ [Attack Declared]: You attacked Opponent's ${targetType === 'barrier' ? 'Barrier Zone' : 'Unit'} with "${attackerName}" (ATK: ${attackerAtk})!`);
 
-            // In AI Mode: Automatically resolve reaction priority locally after 700ms!
-            if (typeof isAIModeActive !== 'undefined' && isAIModeActive) {
+            const targetEl = document.getElementById(targetZoneId || (targetType === 'barrier' ? 'opp-zone-barrier' : 'opp-field-zone-1'));
+            const proceedAfterStrike = () => {
+                // In AI Mode: Automatically resolve reaction priority locally
+                if (typeof isAIModeActive !== 'undefined' && isAIModeActive) {
+                    openPvPFlowModalAsAttacker();
+                    setTimeout(() => {
+                        handleAICombatReaction();
+                    }, getAnimMs(550));
+                    return;
+                }
+
+                // In WebRTC Multiplayer Mode: Broadcast to peer
+                if (pvpConnection && pvpConnection.open) {
+                    sendPvPPacket({
+                        type: 'ATTACK_DECLARED',
+                        combat: pvpActiveCombat
+                    });
+                }
+
                 openPvPFlowModalAsAttacker();
-                setTimeout(() => {
-                    handleAICombatReaction();
-                }, 750);
-                return;
-            }
+            };
 
-            // In WebRTC Multiplayer Mode: Broadcast to peer
-            if (pvpConnection && pvpConnection.open) {
-                sendPvPPacket({
-                    type: 'ATTACK_DECLARED',
-                    combat: pvpActiveCombat
-                });
+            if (typeof animateCardAttackStrike === 'function' && targetEl) {
+                animateCardAttackStrike(attacker, targetEl, proceedAfterStrike);
+            } else {
+                proceedAfterStrike();
             }
-
-            openPvPFlowModalAsAttacker();
         }
 
         function handleAICombatReaction() {
@@ -16758,10 +16438,14 @@ function spawnToken(tokenKey = 'shield') {
             if (pvpActiveCombat.targetType === 'barrier') {
                 pvpOpponentBarriers = Math.max(0, pvpOpponentBarriers - 1);
                 aiBarriersRemaining = pvpOpponentBarriers;
+                if (typeof aiActiveBarrier !== 'undefined' && aiActiveBarrier) {
+                    pvpOpponentUnknownCards.push({ ...aiActiveBarrier });
+                }
                 if (typeof aiBarrierCards !== 'undefined' && Array.isArray(aiBarrierCards) && pvpOpponentBarriers > 0) {
                     aiActiveBarrier = aiBarrierCards.pop() || aiActiveBarrier;
                 }
 
+                playMagitekSfx('destroy');
                 spawnBoardCallout('BARRIER BROKEN', 'barrier', document.getElementById('opp-zone-barrier'));
                 logAction(`💥 [Barrier Shattered]: You struck ${pvpRemotePlayer.name}'s Barrier! (${pvpOpponentBarriers}/5 barriers remain).`);
 
@@ -16781,7 +16465,10 @@ function spawnToken(tokenKey = 'shield') {
 
                     spawnBoardCallout(`${atkPower} ATK vs ${defDef} DEF`, 'combat', document.getElementById(pvpActiveCombat.targetZoneId));
                     if (atkPower >= defDef) {
+                        const destroyed = pvpOpponentField[`zone-${zoneNum}`] || [];
+                        destroyed.forEach(c => pvpOpponentUnknownCards.push({ ...c }));
                         pvpOpponentField[`zone-${zoneNum}`] = [];
+                        playMagitekSfx('destroy');
                         logAction(`💥 [Combat]: Your "${pvpActiveCombat.attacker.name}" (ATK: ${atkPower}) destroyed ${pvpRemotePlayer.name}'s "${defUnit.name}" (DEF: ${defDef})!`);
                     } else {
                         logAction(`🛡️ [Combat]: ${pvpRemotePlayer.name}'s "${defUnit.name}" (DEF: ${defDef}) absorbed the blow from "${pvpActiveCombat.attacker.name}" (ATK: ${atkPower})!`);
@@ -16937,15 +16624,19 @@ function spawnToken(tokenKey = 'shield') {
 
             // Check if blocker destroyed
             if (atkPower >= blockerDef) {
-                if (blocker.cardData) {
-                    unknownCards.push({ ...blocker.cardData });
-                    updateUnknownCount();
-                }
-                if (blocker.element && blocker.element.parentNode) {
-                    blocker.element.parentNode.removeChild(blocker.element);
+                if (blocker.cardData && typeof handlePlayerCardDestroyedOrVaporized === 'function') {
+                    handlePlayerCardDestroyedOrVaporized({ ...blocker.cardData }, blocker.element, true);
+                } else {
+                    if (blocker.cardData) {
+                        unknownCards.push({ ...blocker.cardData });
+                        updateUnknownCount();
+                    }
+                    if (blocker.element && blocker.element.parentNode) {
+                        blocker.element.parentNode.removeChild(blocker.element);
+                    }
                 }
                 if (blocker.zoneId) updateZoneCombatStats(blocker.zoneId);
-                logAction(`💥 [Unit Defeated]: Your "${blockerName}" was destroyed and sent to The Unknown!`);
+                logAction(`💥 [Unit Defeated]: Your "${blockerName}" was destroyed!`);
             } else {
                 logAction(`🛡️ [Attack Absorbed]: Your "${blockerName}" survived the attack (${blockerDef - atkPower} DEF remaining).`);
             }
@@ -16986,7 +16677,7 @@ function spawnToken(tokenKey = 'shield') {
             let nextItem = null;
             while (queue.length > 0) {
                 const candidate = queue.shift();
-                if (candidate && candidate.unit && !candidate.unit.isRested && !candidate.unit.isAnchor) {
+                if (candidate && candidate.unit && !candidate.unit.isRested && !candidate.unit.isAnchor && !candidate.unit.isSealed) {
                     nextItem = candidate;
                     break;
                 }
@@ -17018,21 +16709,31 @@ function spawnToken(tokenKey = 'shield') {
                     }
                 }
 
-                if (targetPlayerCard && targetPlayerCard.cardData) {
-                    const defName = targetPlayerCard.cardData.name;
-                    logAction(`⚔️ [AI Combat]: ${pvpRemotePlayer.name}'s "${atkName}" (ATK: ${atkPower}) attacked your rested "${defName}"!`);
-                    openPvPFlowModalAsDefender({
-                        attacker: { name: atkName, atk: atkPower, def: parseInt(attackerUnit.hp, 10) || 2 },
-                        targetType: 'unit',
-                        targetZoneId: targetPlayerZone
-                    });
+                const openFlow = () => {
+                    if (targetPlayerCard && targetPlayerCard.cardData) {
+                        const defName = targetPlayerCard.cardData.name;
+                        logAction(`⚔️ [AI Combat]: ${pvpRemotePlayer.name}'s "${atkName}" (ATK: ${atkPower}) attacked your rested "${defName}"!`);
+                        openPvPFlowModalAsDefender({
+                            attacker: { name: atkName, atk: atkPower, def: parseInt(attackerUnit.hp, 10) || 2 },
+                            targetType: 'unit',
+                            targetZoneId: targetPlayerZone
+                        });
+                    } else {
+                        logAction(`⚔️ [AI Combat]: ${pvpRemotePlayer.name}'s "${atkName}" (ATK: ${atkPower}) attacked your Barrier Zone!`);
+                        openPvPFlowModalAsDefender({
+                            attacker: { name: atkName, atk: atkPower, def: parseInt(attackerUnit.hp, 10) || 2 },
+                            targetType: 'barrier',
+                            targetZoneId: 'zone-top-left'
+                        });
+                    }
+                };
+
+                const aiAttackerEl = document.querySelector(`#opp-cards-zone-${nextItem.zoneIdx} img`);
+                const aiTargetEl = document.getElementById(targetPlayerZone || 'zone-top-left');
+                if (typeof animateCardAttackStrike === 'function' && aiAttackerEl && aiTargetEl) {
+                    animateCardAttackStrike(aiAttackerEl, aiTargetEl, openFlow);
                 } else {
-                    logAction(`⚔️ [AI Combat]: ${pvpRemotePlayer.name}'s "${atkName}" (ATK: ${atkPower}) attacked your Barrier Zone!`);
-                    openPvPFlowModalAsDefender({
-                        attacker: { name: atkName, atk: atkPower, def: parseInt(attackerUnit.hp, 10) || 2 },
-                        targetType: 'barrier',
-                        targetZoneId: 'zone-top-left'
-                    });
+                    openFlow();
                 }
             } else {
                 endAITurn();
@@ -18421,6 +18122,83 @@ function spawnToken(tokenKey = 'shield') {
             });
         }
 
+        function closeOpponentUnknownModal() {
+            const m = document.getElementById('opp-unknown-modal');
+            if (m) m.className = 'modal-hidden';
+        }
+
+        function openOpponentUnknownModal() {
+            const modal = document.getElementById('opp-unknown-modal');
+            const grid = document.getElementById('opp-unknown-modal-grid');
+            const cnt = document.getElementById('opp-unknown-modal-title-count');
+            if (!modal || !grid) return;
+            const list = Array.isArray(pvpOpponentUnknownCards) ? pvpOpponentUnknownCards : [];
+            if (cnt) cnt.innerText = String(list.length);
+            grid.innerHTML = '';
+
+            if (list.length === 0) {
+                grid.innerHTML = '<div style="grid-column: 1 / -1; padding: 40px; text-align: center; color: #888; font-size: 14px;">Opponent\'s Unknown is currently empty.</div>';
+            } else {
+                list.forEach((card, index) => {
+                    const wrap = document.createElement('div');
+                    wrap.style.cssText = 'display:flex; flex-direction:column; align-items:center; cursor:pointer;';
+                    const img = document.createElement('img');
+                    const code = (card.code && /^FIT-/i.test(card.code)) ? card.code : ((card.id && /^FIT-/i.test(card.id)) ? card.id : '');
+                    img.src = code ? `Card_Images/${code}.webp` : (card.url || getCardSvg(card));
+                    img.onerror = () => handleCardImageError(img, card);
+                    img.className = 'card-thumb';
+                    img.style.width = '150px';
+                    img.onmouseover = () => updatePlaytestDetailView(card);
+                    wrap.onclick = () => summonFromOpponentUnknown(index);
+                    const lbl = document.createElement('div');
+                    lbl.innerText = card.name || 'Card';
+                    lbl.style.cssText = 'font-size:11px; color:#fca5a5; margin-top:4px; text-align:center; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;';
+                    wrap.appendChild(img);
+                    wrap.appendChild(lbl);
+                    grid.appendChild(wrap);
+                });
+            }
+            modal.className = 'modal-visible';
+        }
+
+        function summonFromOpponentUnknown(index) {
+            if (!Array.isArray(pvpOpponentUnknownCards) || !pvpOpponentUnknownCards[index]) return;
+            const card = pvpOpponentUnknownCards.splice(index, 1)[0];
+            closeOpponentUnknownModal();
+
+            const surface = document.getElementById('playmat-surface') || document.getElementById('playmat');
+            const zones = ['mid-zone-1', 'mid-zone-2', 'mid-zone-3', 'mid-zone-4'];
+            const counts = zones.map(zId => ({
+                id: zId,
+                count: Array.from(document.querySelectorAll('.play-card, .token')).filter(c => c.dataset.zone === zId).length
+            }));
+            const open = counts.find(z => z.count === 0) || counts.find(z => z.count < 3);
+
+            const el = createInteractiveCard(card);
+            if (open) {
+                el.dataset.zone = open.id;
+                if (surface) surface.appendChild(el);
+                repositionCardsInZone(open.id);
+                updateZoneCombatStats(open.id);
+                spawnBoardCallout(card.name, 'play', document.getElementById(open.id));
+            } else {
+                el.dataset.zone = 'zone-activation';
+                el.style.position = 'absolute';
+                const coords = getActivationZoneCoordinates();
+                el.style.left = coords.left;
+                el.style.top = coords.top;
+                el.style.zIndex = '30';
+                if (surface) surface.appendChild(el);
+            }
+            playMagitekSfx('play');
+            renderOpponentBoardView();
+            updatePlayableAndReadyGlows();
+            logAction(`🔮 Summoned "${card.name}" from Opponent's Unknown to your field!`);
+            if (/arrive\s*:/i.test(card.text || '') && typeof triggerArrivePrompt === 'function') {
+                triggerArrivePrompt(card);
+            }
+        }
+
         function closePvPVictoryModal() {
             const m = document.getElementById('pvp-victory-modal');
             if (m) m.className = 'modal-hidden';
@@ -18439,12 +18217,19 @@ function spawnToken(tokenKey = 'shield') {
                     if (typeof playtestBarrierDeck !== 'undefined' && playtestBarrierDeck.length > 0) {
                         const broken = activeBarrier;
                         if (broken) {
-                            unknownCards.push({ ...broken });
-                            updateUnknownCount();
+                            if (/vaporize/i.test(broken.text || '') && typeof handlePlayerCardDestroyedOrVaporized === 'function') {
+                                handlePlayerCardDestroyedOrVaporized({ ...broken }, null, true);
+                            } else {
+                                unknownCards.push({ ...broken });
+                                updateUnknownCount();
+                            }
                         }
                         activeBarrier = playtestBarrierDeck.pop();
                         renderPlaytestBarrier();
                         logAction(`💥 [Barrier Broken]: "${broken ? broken.name : 'Barrier'}" was broken! Next barrier: "${activeBarrier.name}".`);
+                        if (activeBarrier && /arrive\s*:/i.test(activeBarrier.text || '') && typeof triggerArrivePrompt === 'function') {
+                            triggerArrivePrompt(activeBarrier);
+                        }
                     } else if (activeBarrier) {
                         unknownCards.push({ ...activeBarrier });
                         updateUnknownCount();
@@ -18463,9 +18248,13 @@ function spawnToken(tokenKey = 'shield') {
                         const atkPower = parseInt(combat.attacker && combat.attacker.atk, 10) || 1;
                         spawnBoardCallout(`${atkPower} ATK vs ${defVal} DEF`, 'combat', pZone);
                         if (atkPower >= defVal) {
-                            unknownCards.push({ ...pCard.cardData });
-                            updateUnknownCount();
-                            pCard.remove();
+                            if (typeof handlePlayerCardDestroyedOrVaporized === 'function') {
+                                handlePlayerCardDestroyedOrVaporized({ ...pCard.cardData }, pCard, true);
+                            } else {
+                                unknownCards.push({ ...pCard.cardData });
+                                updateUnknownCount();
+                                pCard.remove();
+                            }
                             updateZoneCombatStats(combat.targetZoneId);
                             logAction(`💥 [Combat]: "${combat.attacker.name}" (ATK ${atkPower}) destroyed your "${pCard.cardData.name}" (DEF ${defVal}).`);
                         } else {

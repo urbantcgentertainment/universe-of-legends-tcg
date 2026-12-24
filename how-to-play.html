@@ -7,60 +7,178 @@
     <link rel="stylesheet" href="site_styles.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
+        .htp-guide-shell {
+            background: rgba(11, 16, 30, 0.94);
+            border: 1.5px solid rgba(0, 229, 255, 0.35);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 36px;
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.7);
+        }
+        .htp-step-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 12px 16px;
+            background: #070b16;
+            border-bottom: 1px solid #1e293b;
+        }
+        .htp-step-tab {
+            padding: 6px 12px;
+            font-size: 11.5px;
+            font-weight: 800;
+            background: rgba(14, 18, 32, 0.9);
+            border: 1px solid rgba(0, 229, 255, 0.25);
+            border-left: 3px solid rgba(255, 215, 0, 0.5);
+            border-radius: 6px;
+            color: #9aa8c2;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s, border-color 0.15s;
+        }
+        .htp-step-tab:hover { color: #fff; border-color: var(--tech-cyan); }
+        .htp-step-tab.active {
+            background: linear-gradient(135deg, rgba(0, 229, 255, 0.28), rgba(157, 78, 221, 0.35));
+            color: #fff;
+            border-color: var(--fantasy-gold);
+            box-shadow: 0 0 12px rgba(0, 229, 255, 0.3);
+        }
+        .htp-main-stage {
+            display: grid;
+            grid-template-columns: 310px 1fr;
+            gap: 18px;
+            padding: 18px;
+            align-items: start;
+        }
+        @media (max-width: 920px) {
+            .htp-main-stage { grid-template-columns: 1fr; }
+        }
+        .htp-g0st-col {
+            background: linear-gradient(160deg, rgba(10, 16, 32, 0.95), rgba(18, 14, 34, 0.98));
+            border: 1.5px solid rgba(0, 229, 255, 0.35);
+            border-left: 4px solid var(--tech-cyan);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .htp-g0st-stage {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 170px;
+        }
+        .htp-g0st-ring {
+            position: absolute;
+            width: 156px;
+            height: 156px;
+            border-radius: 50%;
+            border: 1.5px dashed rgba(0, 229, 255, 0.5);
+            box-shadow: 0 0 28px rgba(0, 229, 255, 0.22);
+        }
+        .htp-g0st-img {
+            position: relative;
+            z-index: 2;
+            height: 160px;
+            width: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.85));
+        }
+        .htp-speech-box {
+            background: rgba(7, 10, 20, 0.94);
+            border: 1px solid rgba(0, 229, 255, 0.4);
+            border-left: 3px solid var(--fantasy-gold);
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 13px;
+            color: #e2e8f0;
+            line-height: 1.5;
+        }
+        .htp-protip-card {
+            margin-top: 10px;
+            padding: 8px 10px;
+            background: rgba(255, 215, 0, 0.08);
+            border: 1px solid rgba(255, 215, 0, 0.35);
+            border-radius: 6px;
+            font-size: 12px;
+            color: #fde68a;
+        }
+        .htp-nav-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        .htp-visual-board {
+            background: rgba(8, 12, 24, 0.85);
+            border: 1px solid #1e293b;
+            border-radius: 12px;
+            padding: 18px;
+        }
+        .htp-board-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #1e293b;
+            padding-bottom: 10px;
+            margin-bottom: 14px;
+            gap: 12px;
+        }
+        .htp-board-subtitle { font-size: 11px; font-weight: 800; color: var(--tech-cyan); letter-spacing: 1px; text-transform: uppercase; }
+        .htp-board-title { font-size: 18px; font-weight: 900; color: #fff; margin-top: 2px; }
+        .htp-info-card {
+            background: rgba(14, 18, 28, 0.9);
+            border: 1px solid #24304d;
+            border-left: 3.5px solid var(--tech-cyan);
+            border-radius: 8px;
+            padding: 12px 14px;
+        }
+        .htp-info-card-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 6px;
+        }
+        .htp-info-card-title img { width: 28px; height: 28px; object-fit: contain; border-radius: 4px; }
+        .htp-info-card-body { font-size: 12.5px; color: #cbd5e1; line-height: 1.45; }
+        .htp-feature-img {
+            width: 100%;
+            height: auto;
+            max-height: 460px;
+            object-fit: contain;
+            border-radius: 10px;
+            border: 1.5px solid #2a3550;
+            box-shadow: 0 6px 22px rgba(0, 0, 0, 0.65);
+            display: block;
+            background: #060913;
+        }
         .rules-win-banner {
             background: linear-gradient(135deg, rgba(255, 215, 0, 0.16), rgba(0, 229, 255, 0.14));
             border: 1.5px solid rgba(255, 215, 0, 0.5);
             border-radius: 14px;
             padding: 20px 24px;
-            margin-bottom: 28px;
+            margin-bottom: 24px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 16px;
         }
-        .rules-grid-3 {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 16px;
-        }
-        .rules-grid-2 {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            gap: 18px;
-        }
-        .rules-card {
-            background: var(--bg-panel);
-            border: 1px solid #24304d;
-            border-radius: 12px;
-            padding: 18px;
-        }
-        .rules-card h3 {
-            margin: 0 0 8px 0;
-            font-size: 16px;
-            color: #fff;
-        }
-        .rules-card p, .rules-card li {
-            font-size: 13.5px;
-            color: #cbd5e1;
-            line-height: 1.55;
-        }
-        .rules-card ul {
-            margin: 8px 0 0;
-            padding-left: 18px;
-        }
+        .rules-grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+        .rules-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+        .rules-card { background: var(--bg-panel); border: 1px solid #24304d; border-radius: 12px; padding: 18px; }
+        .rules-card h3 { margin: 0 0 8px 0; font-size: 16px; color: #fff; }
+        .rules-card p, .rules-card li { font-size: 13.5px; color: #cbd5e1; line-height: 1.55; }
+        .rules-card ul { margin: 8px 0 0; padding-left: 18px; }
         .kw-pill {
-            display: inline-block;
-            font-size: 11px;
-            font-weight: 900;
-            letter-spacing: 0.7px;
-            text-transform: uppercase;
-            padding: 3px 9px;
-            border-radius: 6px;
-            background: rgba(0, 229, 255, 0.14);
-            color: var(--tech-cyan);
-            border: 1px solid rgba(0, 229, 255, 0.35);
-            margin-bottom: 8px;
+            display: inline-block; font-size: 11px; font-weight: 900; letter-spacing: 0.7px;
+            text-transform: uppercase; padding: 3px 9px; border-radius: 6px;
+            background: rgba(0, 229, 255, 0.14); color: var(--tech-cyan);
+            border: 1px solid rgba(0, 229, 255, 0.35); margin-bottom: 8px;
         }
     </style>
 </head>
@@ -68,9 +186,9 @@
     <div id="site-header-mount"></div>
 
     <section class="section">
-        <div class="section-eyebrow">Official Rules &amp; Training &bull; v1.1</div>
+        <div class="section-eyebrow">Official Rules &amp; Interactive Training &bull; v1.1</div>
         <h1 class="section-title">How to Play Universe of Legends</h1>
-        <p class="section-sub">Learn the core rules in 3 minutes—no account required. Master Barriers, Energy, Stacking, and The Flow before jumping into the Digital Origins Sandbox.</p>
+        <p class="section-sub">Learn the rules in 3 minutes with G0st's 7-step interactive field guide—no account required.</p>
 
         <!-- Win Condition Banner -->
         <div class="rules-win-banner">
@@ -80,6 +198,41 @@
                 <div style="font-size:13.5px; color:#cbd5e1;">Every Barrier broken flips the next one into play. Once all 5 Barriers are shattered, one final unblocked attack wins the match.</div>
             </div>
             <a href="UofL_v5.html?view=builder" class="btn btn-gold">▶ Try It in the Web Sandbox</a>
+        </div>
+
+        <!-- Interactive 7-Step G0st Field Guide -->
+        <div class="htp-guide-shell">
+            <div id="htp-step-tabs" class="htp-step-tabs"></div>
+            <div class="htp-main-stage">
+                <aside class="htp-g0st-col">
+                    <div class="htp-g0st-stage">
+                        <div class="htp-g0st-ring"></div>
+                        <img id="htp-g0st-avatar" src="Assets/Support_Assets/Gh0st_Full.webp" alt="G0st, Simulated Tech Partner" class="htp-g0st-img" onerror="this.src='Assets/Support_Assets/Gh0st_Full.png'">
+                    </div>
+                    <div class="htp-speech-box">
+                        <div style="font-size:10.5px; font-weight:900; color:var(--tech-cyan); letter-spacing:0.6px; margin-bottom:6px;">
+                            🤖 G0ST // SIMULATED TECH PARTNER
+                        </div>
+                        <div id="htp-speech-text">Loading guide...</div>
+                    </div>
+                    <div class="htp-nav-controls">
+                        <button id="htp-prev-btn" class="btn btn-cyan" onclick="prevHowToPlayStep()" style="padding:6px 12px; font-size:12px;">◀ Prev</button>
+                        <span id="htp-step-counter" style="font-size:11.5px; font-weight:800; color:var(--fantasy-gold);">STEP 1 / 7</span>
+                        <button id="htp-next-btn" class="btn btn-green" onclick="nextHowToPlayStep()" style="padding:6px 12px; font-size:12px;">Next ▶</button>
+                    </div>
+                </aside>
+
+                <div class="htp-visual-board">
+                    <div class="htp-board-header">
+                        <div>
+                            <div id="htp-board-subtitle" class="htp-board-subtitle">MODULE 01 // HOW TO WIN &amp; THE BATTLEFIELD</div>
+                            <div id="htp-board-title" class="htp-board-title">Welcome to Universe of Legends TCG</div>
+                        </div>
+                        <a href="UofL_v5.html" class="btn btn-purple" style="padding:6px 12px; font-size:12px;">Practice on Board ▶</a>
+                    </div>
+                    <div id="htp-board-content"></div>
+                </div>
+            </div>
         </div>
 
         <!-- Video Tutorial -->
@@ -93,94 +246,6 @@
             </div>
             <div style="margin-top:10px; font-size:12.5px; color:var(--text-muted);">
                 Prefer YouTube directly? <a href="https://www.youtube.com/watch?v=fcmYQyUy_Yk" target="_blank" rel="noopener noreferrer" style="color:var(--tech-cyan); font-weight:700;">Watch the Official Tutorial on YouTube →</a>
-            </div>
-        </div>
-
-        <!-- The 6 Card Types -->
-        <div style="margin-bottom: 38px;">
-            <div class="section-eyebrow">Know Your Arsenal</div>
-            <h2 class="section-title" style="font-size:1.55rem;">The 6 Card Types</h2>
-            <div class="rules-grid-3">
-                <div class="rules-card">
-                    <span class="kw-pill">1. Units</span>
-                    <h3>Minions, Legends &amp; Celestials</h3>
-                    <p>Your frontline fighters in the 4 Play Zones. <strong>Minions</strong> (up to 3 copies) form your core squad; <strong>Legends</strong> (1 copy each) lead your strategy and can equip Items; <strong>Celestials</strong> (1 copy each) command cosmic power.</p>
-                </div>
-                <div class="rules-card">
-                    <span class="kw-pill" style="color:var(--fantasy-gold); border-color:rgba(255,215,0,0.35); background:rgba(255,215,0,0.12);">2. Items</span>
-                    <h3>Gear &amp; Upgrades (Weight 0–3)</h3>
-                    <p>Equip under Legends that have open <strong>Item Slots</strong> (up to 3 slots per Legend). Each Item has a Weight (0–3) and boosts ATK, DEF, or grants new abilities.</p>
-                </div>
-                <div class="rules-card">
-                    <span class="kw-pill" style="color:#c084fc; border-color:rgba(168,85,247,0.35); background:rgba(168,85,247,0.14);">3. Anchors</span>
-                    <h3>Field Relics (Max 1 Copy)</h3>
-                    <p>Permanent artifacts placed in a Play Zone that reshape the battlefield with ongoing passive effects or activated abilities.</p>
-                </div>
-                <div class="rules-card">
-                    <span class="kw-pill">4. Actions</span>
-                    <h3>Your Turn Spells</h3>
-                    <p>Stored in your 10-card Re/Action Deck and cast from the Activation Zone during your Main Phase to swing tempo or disrupt your opponent.</p>
-                </div>
-                <div class="rules-card">
-                    <span class="kw-pill" style="color:#f472b6; border-color:rgba(244,114,182,0.35); background:rgba(244,114,182,0.14);">5. Re-Actions</span>
-                    <h3>The Flow Responses</h3>
-                    <p>Instant-speed plays cast in response to attacks or effects on <strong>The Flow</strong>. Includes at most 1 powerhouse <strong>ALPHA</strong> card per deck.</p>
-                </div>
-                <div class="rules-card">
-                    <span class="kw-pill" style="color:#4ade80; border-color:rgba(74,222,128,0.35); background:rgba(74,222,128,0.12);">6. Barriers</span>
-                    <h3>Life &amp; Deck Identity</h3>
-                    <p>5 unique horizontal Barrier cards act as both your life total and your deck-building color license. Breaking a Barrier flips the next one face up.</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Deck Construction & Setup -->
-        <div style="margin-bottom: 38px;">
-            <div class="section-eyebrow">v1.1 Official Ruleset</div>
-            <h2 class="section-title" style="font-size:1.55rem;">Deck Construction &amp; Match Setup</h2>
-            <div class="rules-grid-2">
-                <div class="rules-card">
-                    <h3>Deck Building Rules</h3>
-                    <ul>
-                        <li><strong>5 Different Barriers:</strong> Choose 5 unique Barriers. Color requirements apply during deck building only: <strong>1-Crystal</strong> = 1 matching Barrier, <strong>2-Crystal</strong> = 2 matching Barriers, <strong>Gray / White</strong> = Neutral.</li>
-                        <li><strong>40–50 Card Universe Deck:</strong> Up to <strong>3 copies</strong> of any Minion or Item; max <strong>1 copy</strong> of any Legend, Celestial, or Anchor.</li>
-                        <li><strong>Up to 10-Card Re/Action Deck:</strong> Max <strong>1 copy</strong> of each card, and at most <strong>1 ALPHA</strong> Action or Re-Action per deck.</li>
-                    </ul>
-                </div>
-                <div class="rules-card">
-                    <h3>Match Start Sequence</h3>
-                    <ul>
-                        <li><strong>High Roll / Coin Toss:</strong> Determine who takes the first turn.</li>
-                        <li><strong>Barrier Reveal:</strong> Place your 5 Barriers in your Barrier Zone and reveal the top Barrier.</li>
-                        <li><strong>Draw 7 + Mulligan:</strong> Draw 7 cards (you may mulligan once), then place <strong>2 Starting Energy cards</strong> from your hand into your Energy Zone (Max 10).</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-
-        <!-- Turn Phases & Combat -->
-        <div style="margin-bottom: 38px;">
-            <div class="section-eyebrow">Turn Structure</div>
-            <h2 class="section-title" style="font-size:1.55rem;">Turn Phases, Combat &amp; The Flow</h2>
-            <div class="rules-grid-2">
-                <div class="rules-card">
-                    <h3>4 Turn Phases</h3>
-                    <ul>
-                        <li><strong>1. Draw Phase:</strong> Draw <strong>2 cards</strong> (the starting player draws <strong>1 card</strong> on Turn 1).</li>
-                        <li><strong>2. Charge Phase:</strong> Ready all rested Units &amp; Energy cards, then place up to <strong>1 card</strong> from your hand into your Energy Zone (Max 10).</li>
-                        <li><strong>3. Main Phase:</strong> Fluidly play Units, Items, Anchors, and Actions, activate abilities, and declare attacks in any order.</li>
-                        <li><strong>4. End Phase:</strong> Damage on surviving Units clears at the end of each turn.</li>
-                    </ul>
-                </div>
-                <div class="rules-card">
-                    <h3>Combat &amp; The Flow</h3>
-                    <ul>
-                        <li><strong>No Summoning Sickness:</strong> Units can attack on the same turn they are played.</li>
-                        <li><strong>Legal Targets:</strong> Rest your attacker to target a <strong>rested enemy Unit</strong> or the opponent's <strong>Barrier Zone</strong>.</li>
-                        <li><strong>The Flow (LIFO Chain):</strong> Defenders may block with a standing Unit or chain Re-Actions. Effects resolve Last-In, First-Out.</li>
-                        <li><strong>Simultaneous Combat:</strong> Units deal ATK vs. DEF simultaneously; if damage &ge; DEF, the Unit goes to <strong>The Unknown</strong>.</li>
-                    </ul>
-                </div>
             </div>
         </div>
 
@@ -250,5 +315,235 @@
     </div>
 
     <script src="site_shared.js"></script>
+    <script>
+        let currentHowToPlayStep = 0;
+
+        const HOW_TO_PLAY_STEPS = [
+            {
+                tabLabel: "1. Objective",
+                subtitle: "MODULE 01 // HOW TO WIN & THE BATTLEFIELD",
+                title: "Welcome to Universe of Legends TCG",
+                speech: "Greetings, Traveler! I am <b>G0st, your Simulated Tech Partner</b>. In <i>Universe of Legends TCG</i>, your mission is simple: <b>break all 5 of your opponent's Barriers, then land one final unblocked attack to destroy their Universe and claim victory!</b>",
+                proTip: "<b>No Summoning Sickness:</b> Units can attack the very turn they are played during your Main Phase!",
+                renderBoard: () => `
+                    <div class="rules-grid-2" style="margin-bottom: 14px;">
+                        <div class="htp-info-card" style="border-left-color: #38bdf8;">
+                            <div class="htp-info-card-title">
+                                <img src="Assets/Barrier_Card_Back.webp" onerror="this.src='Assets/Barrier_Card_Back.png'">
+                                <span>Phase 1: Break 5 Barriers</span>
+                            </div>
+                            <div class="htp-info-card-body">Both players start with <b>5 unique Barrier cards</b> protecting their Universe. Every unblocked attack against their Barrier Zone destroys the active Barrier and flips the next one into play.</div>
+                        </div>
+                        <div class="htp-info-card" style="border-left-color: #ef4444;">
+                            <div class="htp-info-card-title">
+                                <img src="Assets/Support_Assets/ic_attack.webp" onerror="this.src='Assets/Support_Assets/ic_attack.png'">
+                                <span>Phase 2: Strike the Final Blow</span>
+                            </div>
+                            <div class="htp-info-card-body">Once an opponent has <b>0 Barriers remaining</b>, their Universe is exposed. Land one more unblocked attack with any unit to shatter their Universe and win the duel!</div>
+                        </div>
+                    </div>
+                    <div style="font-size: 12px; font-weight: 800; color: var(--tech-cyan); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px;">The Battlefield &amp; Zones Layout</div>
+                    <div style="margin-bottom: 14px;">
+                        <img src="Assets/Support_Assets/UofL_Play_Area.webp" alt="Battlefield Layout" class="htp-feature-img" onerror="this.src='Assets/Support_Assets/UofL_Play_Area.png'">
+                    </div>
+                    <div class="rules-grid-3">
+                        <div class="htp-info-card" style="border-left-color: var(--fantasy-gold);">
+                            <div style="font-size: 12px; font-weight: 800; color: var(--fantasy-gold); margin-bottom: 4px;">1. BARRIER ZONE</div>
+                            <div class="htp-info-card-body">Holds your 5 life Barrier cards. The top Barrier is always face-up with active abilities.</div>
+                        </div>
+                        <div class="htp-info-card" style="border-left-color: var(--tech-cyan);">
+                            <div style="font-size: 12px; font-weight: 800; color: var(--tech-cyan); margin-bottom: 4px;">2. 4 FIELD ZONES</div>
+                            <div class="htp-info-card-body">Where you summon Units and Anchors. Units can stack and declare attacks.</div>
+                        </div>
+                        <div class="htp-info-card" style="border-left-color: var(--crystal-green);">
+                            <div style="font-size: 12px; font-weight: 800; color: var(--crystal-green); margin-bottom: 4px;">3. ENERGY ZONE</div>
+                            <div class="htp-info-card-body">Holds charged energy cards (max 10) to pay costs. Cards with SPARK activate here!</div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                tabLabel: "2. Realms & Colors",
+                subtitle: "MODULE 02 // THE THREE REALMS & SIX BARRIER COLORS",
+                title: "Realms, Color Affinities & Deck Requirements",
+                speech: "Every card belongs to one of <b>Three Realms</b> and carries a <b>Color Requirement</b>. The 5 Barrier cards in your Barrier Zone determine which card colors you can include during deck building!",
+                proTip: "<b>Color Requirement:</b> 1-Crystal = 1 matching Barrier; 2-Crystal = 2 matching Barriers; Gray/White = Neutral (fits any deck).",
+                renderBoard: () => `
+                    <div style="font-size: 12px; font-weight: 800; color: var(--fantasy-gold); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px;">The Three Realms</div>
+                    <div class="rules-grid-3" style="margin-bottom: 16px;">
+                        <div class="htp-info-card" style="border-left-color: #9d4edd;">
+                            <div class="htp-info-card-title" style="color:#c77dff;"><img src="Assets/Support_Assets/Magic.webp" onerror="this.src='Assets/Support_Assets/Magic.png'"><span>Magic Realm</span></div>
+                            <div class="htp-info-card-body">Mystical spellcraft, deck manipulation, and illusion. Excels at card draw and counterplay.</div>
+                        </div>
+                        <div class="htp-info-card" style="border-left-color: #ffd700;">
+                            <div class="htp-info-card-title" style="color:#ffe066;"><img src="Assets/Support_Assets/Fantasy.webp" onerror="this.src='Assets/Support_Assets/Fantasy.png'"><span>Fantasy Realm</span></div>
+                            <div class="htp-info-card-body">Mighty champions, weapons, and monsters. Strongest unit stacking and item equipment.</div>
+                        </div>
+                        <div class="htp-info-card" style="border-left-color: #00e5ff;">
+                            <div class="htp-info-card-title" style="color:#64dfdf;"><img src="Assets/Support_Assets/Tech.webp" onerror="this.src='Assets/Support_Assets/Tech.png'"><span>Technology Realm</span></div>
+                            <div class="htp-info-card-body">Cybernetic units, tactical anchors, and tokens. Master of automated triggers and control.</div>
+                        </div>
+                    </div>
+                    <div style="font-size: 12px; font-weight: 800; color: var(--tech-cyan); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px;">The 6 Official Colors</div>
+                    <div class="rules-grid-3">
+                        <div class="htp-info-card" style="border-left-color:#00b4ff; display:flex; align-items:center; gap:10px;"><img src="Assets/Support_Assets/Blue_Color.webp" style="width:36px;height:36px;object-fit:contain;" onerror="this.src='Assets/Support_Assets/Blue_Color.png'"><div><b style="color:#00b4ff;">Blue</b><div class="htp-info-card-body">Control, Card Draw &amp; Disruption</div></div></div>
+                        <div class="htp-info-card" style="border-left-color:#00e676; display:flex; align-items:center; gap:10px;"><img src="Assets/Support_Assets/Green_Color.webp" style="width:36px;height:36px;object-fit:contain;" onerror="this.src='Assets/Support_Assets/Green_Color.png'"><div><b style="color:#00e676;">Green</b><div class="htp-info-card-body">Energy Acceleration &amp; Ramp</div></div></div>
+                        <div class="htp-info-card" style="border-left-color:#ff3d57; display:flex; align-items:center; gap:10px;"><img src="Assets/Support_Assets/Red_Color.webp" style="width:36px;height:36px;object-fit:contain;" onerror="this.src='Assets/Support_Assets/Red_Color.png'"><div><b style="color:#ff3d57;">Red</b><div class="htp-info-card-body">Direct Damage &amp; Fast Aggression</div></div></div>
+                        <div class="htp-info-card" style="border-left-color:#ffd700; display:flex; align-items:center; gap:10px;"><img src="Assets/Support_Assets/Yellow_Color.webp" style="width:36px;height:36px;object-fit:contain;" onerror="this.src='Assets/Support_Assets/Yellow_Color.png'"><div><b style="color:#ffd700;">Yellow</b><div class="htp-info-card-body">Defensive Barriers &amp; Order</div></div></div>
+                        <div class="htp-info-card" style="border-left-color:#b388ff; display:flex; align-items:center; gap:10px;"><img src="Assets/Support_Assets/Purple_Color.webp" style="width:36px;height:36px;object-fit:contain;" onerror="this.src='Assets/Support_Assets/Purple_Color.png'"><div><b style="color:#b388ff;">Purple</b><div class="htp-info-card-body">Destruction &amp; Graveyard Revival</div></div></div>
+                        <div class="htp-info-card" style="border-left-color:#e2e8f0; display:flex; align-items:center; gap:10px;"><img src="Assets/Support_Assets/Neutral_Color.webp" style="width:36px;height:36px;object-fit:contain;" onerror="this.src='Assets/Support_Assets/Neutral_Color.png'"><div><b style="color:#e2e8f0;">White / Neutral</b><div class="htp-info-card-body">Playable with any Barrier setup</div></div></div>
+                    </div>
+                `
+            },
+            {
+                tabLabel: "3. Card Types",
+                subtitle: "MODULE 03 // CARD ANATOMY & CLASSIFICATIONS",
+                title: "How to Read a Card & The 6 Card Types",
+                speech: "Every card shows its <b>Energy Cost</b>, <b>Attack (ATK)</b>, <b>Defense (DEF)</b>, and <b>Rules Text</b>. Legends also feature <b>Item Slots</b> (up to 3) to equip weapons and armor!",
+                proTip: "<b>Item Weight:</b> Items have Weight 0–3. Equip Items under Legends with open Item Slots!",
+                renderBoard: () => `
+                    <div style="display: grid; grid-template-columns: minmax(240px, 320px) 1fr; gap: 18px; align-items: center; background: rgba(14, 18, 28, 0.75); border: 1.5px solid #2a3550; border-radius: 10px; padding: 14px; margin-bottom: 14px;">
+                        <img src="Assets/Support_Assets/Parts_of_card.webp" alt="Official Card Anatomy" class="htp-feature-img" style="max-height: 410px;" onerror="this.src='Assets/Support_Assets/Parts_of_card.png'">
+                        <div style="font-size: 13px; color: #cbd5e1; line-height: 1.6;">
+                            <div style="font-size: 13.5px; font-weight: 800; color: var(--tech-cyan); margin-bottom: 8px; text-transform: uppercase;">Official Card Anatomy Key</div>
+                            <div><b>1. Card Name:</b> Title of the unit, item, or spell.</div>
+                            <div><b>2. Card Type &amp; Realm:</b> Minion, Legend, Celestial, Item, Anchor, or Re/Action.</div>
+                            <div><b>3. Energy Cost:</b> Energy needed to summon or play this card.</div>
+                            <div><b>4. Affinity Pip:</b> Requires matching Barrier colors when building your deck.</div>
+                            <div><b>5. Text &amp; Keywords:</b> Arrive, Vaporize, Spark, Mobilize, and abilities.</div>
+                            <div><b>6. Attack (ATK):</b> Damage dealt simultaneously in combat.</div>
+                            <div><b>7. Defense (DEF):</b> Health; destroyed if damage &ge; DEF.</div>
+                        </div>
+                    </div>
+                    <div class="rules-grid-3">
+                        <div class="htp-info-card" style="border-left-color:var(--fantasy-gold);"><div style="font-weight:800;color:var(--fantasy-gold);font-size:12px;">UNITS (LEGENDS / MINIONS / CELESTIALS)</div><div class="htp-info-card-body">Max 3 Minions; max 1 Legend or Celestial per deck.</div></div>
+                        <div class="htp-info-card" style="border-left-color:var(--crystal-purple);"><div style="font-weight:800;color:var(--crystal-purple);font-size:12px;">ITEMS &amp; ANCHORS</div><div class="htp-info-card-body">Items (Weight 0–3, up to 3 copies) equip to Legends; Anchors (max 1) persist in Play Zones.</div></div>
+                        <div class="htp-info-card" style="border-left-color:var(--tech-cyan);"><div style="font-weight:800;color:var(--tech-cyan);font-size:12px;">ACTIONS, RE-ACTIONS &amp; BARRIERS</div><div class="htp-info-card-body">Up to 10 Re/Actions (max 1 each, max 1 ALPHA) + 5 unique Barriers.</div></div>
+                    </div>
+                `
+            },
+            {
+                tabLabel: "4. Deck & Setup",
+                subtitle: "MODULE 04 // DECK BUILDING & 4-STEP MATCH SETUP",
+                title: "Deck Construction & 4-Step Match Setup",
+                speech: "Every player brings <b>Three Decks</b>: 5 Barriers, a 40–50 card Universe Deck, and up to 10 Re/Actions. Follow these <b>4 Pre-Game Steps</b> to begin!",
+                proTip: "<b>Opening Energy Tip:</b> Keep at least one <b>SPARK</b> card in your opening 7 so you can place it as Starting Energy for an instant bonus!",
+                renderBoard: () => `
+                    <div class="rules-grid-3" style="margin-bottom: 14px;">
+                        <div class="htp-info-card" style="border-left-color:var(--fantasy-gold);">
+                            <div class="htp-info-card-title"><img src="Assets/Barrier_Card_Back.webp" onerror="this.src='Assets/Barrier_Card_Back.png'"><span>Barrier Deck (5)</span></div>
+                            <div class="htp-info-card-body">5 unique Barrier cards. Top card flips face-up. Sets your deck-building color license.</div>
+                        </div>
+                        <div class="htp-info-card" style="border-left-color:var(--tech-cyan);">
+                            <div class="htp-info-card-title"><img src="Assets/Regular_Card_Back.webp" onerror="this.src='Assets/Regular_Card_Back.png'"><span>Universe Deck (40–50)</span></div>
+                            <div class="htp-info-card-body">Units, Items, and Anchors. Up to 3 copies per Minion/Item; 1 per Legend/Celestial/Anchor.</div>
+                        </div>
+                        <div class="htp-info-card" style="border-left-color:#38bdf8;">
+                            <div class="htp-info-card-title"><img src="Assets/Reaction.webp" onerror="this.src='Assets/Reaction.png'"><span>Re/Action Deck (0–10)</span></div>
+                            <div class="htp-info-card-body">Fast spells. Max 1 copy per unique card, and at most 1 ALPHA card per deck.</div>
+                        </div>
+                    </div>
+                    <div class="rules-grid-2">
+                        <div class="htp-info-card"><b style="color:var(--tech-cyan);">STEP 1: SHUFFLE &amp; DRAW 7</b><div class="htp-info-card-body">Shuffle Universe &amp; Barrier decks. Draw your initial <b>7-card hand</b>.</div></div>
+                        <div class="htp-info-card" style="border-left-color:var(--fantasy-gold);"><b style="color:var(--fantasy-gold);">STEP 2: MULLIGAN</b><div class="htp-info-card-body">Optionally bottom any cards and redraw back to 7.</div></div>
+                        <div class="htp-info-card" style="border-left-color:var(--crystal-green);"><b style="color:var(--crystal-green);">STEP 3: PLACE 2 STARTING ENERGY</b><div class="htp-info-card-body">Choose <b>2 cards</b> from your 7-card hand to place into your Energy Zone.</div></div>
+                        <div class="htp-info-card" style="border-left-color:#c084fc;"><b style="color:#c084fc;">STEP 4: HIGH ROLL &amp; BARRIER REVEAL</b><div class="htp-info-card-body">Flip your top Barrier face-up and roll for first turn.</div></div>
+                    </div>
+                `
+            },
+            {
+                tabLabel: "5. Turn Phases",
+                subtitle: "MODULE 05 // FLUID TURN PHASES & ENERGY ECONOMY",
+                title: "Draw Phase, Charge Phase & Fluid Main Phase",
+                speech: "<i>Universe of Legends</i> uses <b>Fluid Turns</b>! After drawing and charging energy, you can summon units, attack, equip items, and cast abilities in <b>any order</b>!",
+                proTip: "<b>Draw Rule (v1.1):</b> Players draw <b>2 cards</b> at the start of their turn—except the starting player draws <b>1 card</b> on Turn 1.",
+                renderBoard: () => `
+                    <div class="rules-grid-3" style="margin-bottom: 14px;">
+                        <div class="htp-info-card" style="border-left-color:#38bdf8;"><div style="font-weight:800;color:#38bdf8;margin-bottom:4px;">1. DRAW PHASE</div><div class="htp-info-card-body"><b>Draw 2 cards</b> at the start of your turn (starting player draws <b>1 card</b> on Turn 1).</div></div>
+                        <div class="htp-info-card" style="border-left-color:var(--crystal-green);"><div style="font-weight:800;color:var(--crystal-green);margin-bottom:4px;">2. CHARGE PHASE</div><div class="htp-info-card-body">Stand all rested cards, then place up to <b>1 card</b> from hand into your Energy Zone (Max 10).</div></div>
+                        <div class="htp-info-card" style="border-left-color:var(--fantasy-gold);"><div style="font-weight:800;color:var(--fantasy-gold);margin-bottom:4px;">3. FLUID MAIN PHASE</div><div class="htp-info-card-body">Play units, equip Items, cast Actions, and attack in <b>any order</b>. Damage clears at End Phase.</div></div>
+                    </div>
+                    <div class="htp-info-card" style="border-left-color:var(--tech-cyan);">
+                        <div style="font-weight:800;color:var(--tech-cyan);margin-bottom:4px;">ENERGY ECONOMY &amp; THE SPARK KEYWORD</div>
+                        <div class="htp-info-card-body">Each card in your Energy Zone provides <b>1 Energy</b> when rested. Cards with <b>SPARK</b> trigger bonus abilities right inside your Energy Zone!</div>
+                    </div>
+                `
+            },
+            {
+                tabLabel: "6. Combat & The Flow",
+                subtitle: "MODULE 06 // COMBAT RESOLUTION & THE FLOW CHAIN",
+                title: "Attacking, Blocking & Priority on The Flow",
+                speech: "Rest an active unit to attack a <b>rested enemy unit</b> or the opponent's <b>Barrier Zone</b>. Defenders can block with standing units or respond on <b>The Flow</b>!",
+                proTip: "<b>The Flow (LIFO):</b> Effects resolve in <b>Last-In, First-Out</b> order—the most recent Re-Action resolves first.",
+                renderBoard: () => `
+                    <div class="rules-grid-3" style="margin-bottom: 14px;">
+                        <div class="htp-info-card" style="border-left-color:#ef4444;"><div style="font-weight:800;color:#ef4444;margin-bottom:4px;">1. DECLARE ATTACK</div><div class="htp-info-card-body">Rest a ready unit and target a rested enemy unit or the opponent's Barrier Zone.</div></div>
+                        <div class="htp-info-card" style="border-left-color:#38bdf8;"><div style="font-weight:800;color:#38bdf8;margin-bottom:4px;">2. THE FLOW WINDOW</div><div class="htp-info-card-body">Defender may block with a standing unit or chain Re-Actions onto The Flow.</div></div>
+                        <div class="htp-info-card" style="border-left-color:var(--fantasy-gold);"><div style="font-weight:800;color:var(--fantasy-gold);margin-bottom:4px;">3. SIMULTANEOUS CLASH</div><div class="htp-info-card-body">Units deal ATK vs. DEF simultaneously; destroyed units move to The Unknown (or Activation if Vaporize).</div></div>
+                    </div>
+                    <div style="font-size: 12px; font-weight: 800; color: #38bdf8; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px;">The Flow Priority Chain Flowchart</div>
+                    <img src="Assets/Support_Assets/UofL_Play_Reaction.webp" alt="The Flow Chain" class="htp-feature-img" onerror="this.src='Assets/Support_Assets/UofL_Play_Reaction.png'">
+                `
+            },
+            {
+                tabLabel: "7. Stacking & Tokens",
+                subtitle: "MODULE 07 // STACKING MECHANICS & OFFICIAL TOKENS",
+                title: "Stacking Rules & Official Tokens",
+                speech: "Combine forces through <b>Stacking</b> (up to 3 cards per Play Zone) and deploy tactical <b>Tokens</b>! A Stack fights as a single combined Unit.",
+                proTip: "<b>Stack Destruction:</b> If a Stack is destroyed, all cards in that stack go to The Unknown together.",
+                renderBoard: () => `
+                    <div class="rules-grid-3" style="margin-bottom: 14px;">
+                        <div class="htp-info-card" style="border-left-color:var(--fantasy-gold);"><div style="font-weight:800;color:var(--fantasy-gold);margin-bottom:4px;">1. MOBILIZE STACKING</div><div class="htp-info-card-body">Minions with <b>MOBILIZE</b> stack over/under other Mobilize units.</div></div>
+                        <div class="htp-info-card" style="border-left-color:#c084fc;"><div style="font-weight:800;color:#c084fc;margin-bottom:4px;">2. FAMILIAR STACKING</div><div class="htp-info-card-body">Minions with <b>FAMILIAR</b> stack under any Legend to grant Stack Abilities.</div></div>
+                        <div class="htp-info-card" style="border-left-color:var(--crystal-green);"><div style="font-weight:800;color:var(--crystal-green);margin-bottom:4px;">3. ITEM EQUIPPING</div><div class="htp-info-card-body">Equip Items under Legends up to their Item Slot limit.</div></div>
+                    </div>
+                    <div class="rules-grid-3">
+                        <div class="htp-info-card" style="border-left-color:#ffd700; display:flex; gap:10px; align-items:center;"><img src="Assets/Tokens/Shield.webp" style="width:52px;border-radius:4px;" onerror="this.src='Assets/Tokens/Shield.png'"><div class="htp-info-card-body"><b style="color:#ffd700;">Shield Token</b><br>If this unit would be destroyed, remove this token instead.</div></div>
+                        <div class="htp-info-card" style="border-left-color:#00e5ff; display:flex; gap:10px; align-items:center;"><img src="Assets/Tokens/Sealed.webp" style="width:52px;border-radius:4px;" onerror="this.src='Assets/Tokens/Sealed.png'"><div class="htp-info-card-body"><b style="color:#00e5ff;">Sealed Token</b><br>Unit cannot attack, block, activate abilities, or stand.</div></div>
+                        <div class="htp-info-card" style="border-left-color:#b388ff; display:flex; gap:10px; align-items:center;"><img src="Assets/Tokens/Temptation.webp" style="width:52px;border-radius:4px;" onerror="this.src='Assets/Tokens/Temptation.png'"><div class="htp-info-card-body"><b style="color:#b388ff;">Temptation Token</b><br>Magic • -1 ATK / -1 DEF. A unit must be played on this card.</div></div>
+                    </div>
+                `
+            }
+        ];
+
+        function renderHowToPlayStep(idx) {
+            if (idx < 0) idx = 0;
+            if (idx >= HOW_TO_PLAY_STEPS.length) idx = HOW_TO_PLAY_STEPS.length - 1;
+            currentHowToPlayStep = idx;
+
+            const step = HOW_TO_PLAY_STEPS[idx];
+            const tabsEl = document.getElementById('htp-step-tabs');
+            if (tabsEl) {
+                tabsEl.innerHTML = HOW_TO_PLAY_STEPS.map((s, i) =>
+                    `<button type="button" class="htp-step-tab ${i === idx ? 'active' : ''}" onclick="renderHowToPlayStep(${i})">${s.tabLabel}</button>`
+                ).join('');
+            }
+            const speechEl = document.getElementById('htp-speech-text');
+            if (speechEl) speechEl.innerHTML = step.speech + (step.proTip ? `<div class="htp-protip-card">${step.proTip}</div>` : '');
+            document.getElementById('htp-board-subtitle').innerText = step.subtitle;
+            document.getElementById('htp-board-title').innerText = step.title;
+            document.getElementById('htp-board-content').innerHTML = step.renderBoard();
+            document.getElementById('htp-step-counter').innerText = `STEP ${idx + 1} / ${HOW_TO_PLAY_STEPS.length}`;
+            document.getElementById('htp-prev-btn').disabled = (idx === 0);
+
+            const nextBtn = document.getElementById('htp-next-btn');
+            if (nextBtn) {
+                if (idx === HOW_TO_PLAY_STEPS.length - 1) {
+                    nextBtn.innerText = 'Try Sandbox ▶';
+                    nextBtn.onclick = () => { window.location.href = 'UofL_v5.html?view=builder'; };
+                } else {
+                    nextBtn.innerText = 'Next ▶';
+                    nextBtn.onclick = () => nextHowToPlayStep();
+                }
+            }
+        }
+        function nextHowToPlayStep() {
+            if (currentHowToPlayStep < HOW_TO_PLAY_STEPS.length - 1) renderHowToPlayStep(currentHowToPlayStep + 1);
+        }
+        function prevHowToPlayStep() {
+            if (currentHowToPlayStep > 0) renderHowToPlayStep(currentHowToPlayStep - 1);
+        }
+        document.addEventListener('DOMContentLoaded', () => renderHowToPlayStep(0));
+    </script>
 </body>
 </html>
