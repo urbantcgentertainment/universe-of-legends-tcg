@@ -103,6 +103,7 @@ Sorted by category in this exact order, alphabetically within each category:
 ### Key Implemented Features
 - **Deck Context Menu & Top-Deck Management:** Right-click the Universe Deck for *Reveal Top 1/3/5*, *Search Deck*, *Shuffle*, **Manage Top X Cards (Reorder)** modal, **Draw X**, **Toggle Top Card Visibility** (with live badge on deck), and **Give Top Card Hidden**.
 - **Hand & Combat UX:** Drag-to-reorder hand, stationary glowing dice roller (no tumbling animation), Turn Clock (`T1 • 00:00`) + Turn Transition Banner, collapsible turn-grouped color-coded Action Log, Side-Rift swap modal (up to 10 cards between games), and Stream/Spectator HUD toggle (`🎥 HUD`).
+- **Cosmetic & Tabletop Polish:** Floating on-board callouts (`spawnBoardCallout` / `#uofl-board-toast`), `.hand-card-playable` & `.unit-ready-glow` visual highlights, mobile-friendly Tap-to-Act hand bar (`#hand-quick-action-bar`), compact mirrored 5-pip duel status strip (`#compact-duel-status-strip`), contextual phase/targeting hint bar (`#playmat-context-hint`), docked Pass Turn pill (`#docked-pass-turn-btn`), and optional 2.5D tabletop tilt (`#settings-tilt-select`, stored in `uofl_settings.tabletopTilt`, default `false`).
 - **Online PvP (PeerJS WebRTC):**
   - `#pvp-lobby-modal` tabs: *1. Host a Match*, *2. Join a Match*, *3. 💬 Discord Online* (with live Server Widget + *Copy Match Challenge* button).
   - Grouped *Your Saved Decks* vs. *Preconstructed Decks* with stacked visual card previews.

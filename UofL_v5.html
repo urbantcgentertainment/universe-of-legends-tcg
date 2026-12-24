@@ -4054,6 +4054,169 @@
         body.stream-hud-active #deck-counter {
             font-size: 13px !important;
         }
+
+        /* --- COSMETIC & UX POLISH (CALLOUTS, GLOWS, TAP BAR, PIPS, TILT) --- */
+        @keyframes uoflCalloutFloat {
+            0% { opacity: 0; transform: translate(-50%, 6px) scale(0.88); }
+            18% { opacity: 1; transform: translate(-50%, -8px) scale(1.04); }
+            80% { opacity: 1; transform: translate(-50%, -26px) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -42px) scale(0.96); }
+        }
+        .uofl-board-callout {
+            position: absolute;
+            z-index: 950;
+            pointer-events: none;
+            font-weight: 900;
+            font-size: 13px;
+            letter-spacing: 0.9px;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 999px;
+            white-space: nowrap;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.9);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.6);
+            animation: uoflCalloutFloat 1.3s ease-out forwards;
+        }
+        .uofl-callout-energy { background: rgba(16, 185, 129, 0.92); color: #fff; border: 1.5px solid #ffd700; }
+        .uofl-callout-play   { background: rgba(10, 18, 34, 0.92); color: #00e5ff; border: 1.5px solid #ffd700; }
+        .uofl-callout-combat { background: rgba(245, 158, 11, 0.94); color: #111; border: 1.5px solid #ef4444; }
+        .uofl-callout-barrier{ background: rgba(239, 68, 68, 0.95); color: #fff; border: 1.5px solid #fca5a5; }
+        .uofl-callout-spark  { background: rgba(255, 215, 0, 0.95); color: #111; border: 1.5px solid #fff; }
+
+        #uofl-board-toast {
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%) translateY(8px);
+            z-index: 940;
+            pointer-events: none;
+            background: rgba(9, 13, 24, 0.94);
+            border: 1px solid rgba(0, 229, 255, 0.55);
+            color: #e2e8f0;
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 700;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.65);
+            opacity: 0;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+        #uofl-board-toast.toast-show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .hand-card-playable {
+            box-shadow: 0 0 12px rgba(0, 229, 255, 0.72), 0 0 4px rgba(0, 229, 255, 0.45) !important;
+            border-color: #00e5ff !important;
+        }
+        .unit-ready-glow {
+            box-shadow: 0 0 14px rgba(0, 230, 118, 0.65), 0 0 5px rgba(0, 229, 255, 0.55) !important;
+        }
+
+        #hand-quick-action-bar {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            padding: 5px 10px;
+            margin: 0 auto 4px;
+            background: rgba(11, 16, 30, 0.96);
+            border: 1px solid rgba(0, 229, 255, 0.55);
+            border-radius: 999px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
+            z-index: 60;
+        }
+        #hand-quick-action-bar .quick-act-label {
+            font-size: 11px;
+            font-weight: 800;
+            color: #ffd700;
+            max-width: 150px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            margin-right: 4px;
+        }
+        #hand-quick-action-bar button {
+            padding: 3px 9px;
+            font-size: 11px;
+            font-weight: 700;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+
+        #compact-duel-status-strip {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 4px 12px;
+            background: rgba(9, 13, 24, 0.92);
+            border-bottom: 1px solid #26324d;
+            font-size: 11px;
+            color: #cbd5e1;
+        }
+        .duel-strip-side {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .duel-pips-row {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+        .duel-pip {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.45);
+            transition: opacity 0.2s, transform 0.2s;
+        }
+        .duel-pip.pip-opp { background: #ff3d57; box-shadow: 0 0 6px rgba(255, 61, 87, 0.7); }
+        .duel-pip.pip-ply { background: #00e5ff; box-shadow: 0 0 6px rgba(0, 229, 255, 0.7); }
+        .duel-pip.pip-broken { background: #1e293b; box-shadow: none; opacity: 0.35; border-color: #475569; }
+
+        #playmat-context-hint {
+            padding: 3px 12px;
+            background: rgba(10, 15, 28, 0.88);
+            border-bottom: 1px solid rgba(0, 229, 255, 0.18);
+            color: #94a3b8;
+            font-size: 11px;
+            font-weight: 700;
+            text-align: center;
+            letter-spacing: 0.3px;
+        }
+
+        #playmat-surface.tabletop-25d-tilt {
+            transform: perspective(1400px) rotateX(8deg);
+            transform-origin: center 65%;
+            transition: transform 0.25s ease;
+        }
+
+        #docked-pass-turn-btn {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 55;
+            padding: 8px 13px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #ffd700, #f59e0b);
+            color: #090d18;
+            border: 1.5px solid #fff3b0;
+            font-size: 11.5px;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(255, 215, 0, 0.35);
+            transition: transform 0.15s, filter 0.15s;
+        }
+        #docked-pass-turn-btn:hover {
+            transform: translateY(-50%) scale(1.04);
+            filter: brightness(1.08);
+        }
     </style>
 
 
@@ -4781,7 +4944,23 @@
                 </select>
             </div>
 
+            <div id="compact-duel-status-strip">
+                <div class="duel-strip-side">
+                    <strong style="color:#ff6b81;">OPP</strong>
+                    <div id="strip-opp-pips" class="duel-pips-row"></div>
+                    <span id="strip-opp-stats">Barriers 5 | Energy 0/10 | Hand 0</span>
+                </div>
+                <div class="duel-strip-side">
+                    <strong style="color:#00e5ff;">YOU</strong>
+                    <div id="strip-ply-pips" class="duel-pips-row"></div>
+                    <span id="strip-ply-stats">Barriers 5 | Energy 0/10 | Deck 0</span>
+                </div>
+            </div>
+            <div id="playmat-context-hint">★ Your Turn — Drag or tap a card to place Energy, play units, or attack</div>
+
             <div id="playmat" ondrop="dropOnPlaymat(event)" ondragover="allowDrop(event)" onclick="clearSelection(event)">
+                <div id="uofl-board-toast"></div>
+                <button id="docked-pass-turn-btn" onclick="advanceLocalTurn()" title="Pass / Next Turn">Pass Turn ⏩</button>
                 <div id="playmat-surface">
                     <div id="playmat-zones">
                     <!-- Top-Left: Barrier Zone (Horizontal Landscape Format) -->
@@ -4866,6 +5045,16 @@
                 </div>
             </div> <!-- End #playmat-surface -->
         </div> <!-- End #playmat -->
+
+            <!-- Tap-to-Act Hand Quick-Action Bar (Mobile-Friendly) -->
+            <div id="hand-quick-action-bar">
+                <span id="quick-act-card-name" class="quick-act-label">Card</span>
+                <button class="btn-green" onclick="quickActHandCard('energy')">⚡ Set as Energy</button>
+                <button class="btn-blue" onclick="quickActHandCard('field')">⚔️ Play to Field</button>
+                <button class="btn-purple" onclick="quickActHandCard('activation')">🌀 Activation Zone</button>
+                <button class="btn-outline" onclick="quickActHandCard('inspect')" style="background:#1e293b; color:#e2e8f0; border:1px solid #475569;">🔍 Inspect</button>
+                <button onclick="hideHandQuickActionBar()" style="background:transparent; color:#94a3b8; border:1px solid #334155;">✕</button>
+            </div>
 
             <!-- Bottom Hand Area (Centered at bottom of the page) -->
             <div id="hand" ondrop="dropOnHand(event)" ondragover="allowDrop(event)" onclick="clearSelection(event)"></div>
@@ -5857,7 +6046,7 @@
 
             <!-- Trigger Action Display -->
             <div id="pvp-flow-trigger-box" style="background: rgba(14, 20, 36, 0.85); border: 1.5px solid #00b4ff; border-radius: 8px; padding: 12px; margin-bottom: 14px;">
-                <div style="font-size: 11px; text-transform: uppercase; color: #aaa; letter-spacing: 0.8px; margin-bottom: 4px;">Incoming Action:</div>
+                <div style="font-size: 11px; text-transform: uppercase; color: #00e5ff; letter-spacing: 0.8px; margin-bottom: 4px; font-weight: 800;">⚡ Attacker → Target Summary</div>
                 <div id="pvp-flow-trigger-text" style="font-size: 14px; font-weight: bold; color: #fff;">Opponent declared an attack!</div>
             </div>
 
@@ -5866,9 +6055,9 @@
                 <div id="pvp-flow-prompt-text" style="font-size: 12.5px; color: #ffd700; margin-bottom: 10px;">
                     Do you want to chain a Re/Action to The Flow?
                 </div>
-                <div style="display: flex; justify-content: center; gap: 12px;">
+                <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
                     <button id="pvp-flow-react-btn" class="btn-blue" onclick="togglePvPReactionDeckGrid()" style="padding: 8px 18px; font-size: 12px; font-weight: bold;">⚡ Cast Re/Action</button>
-                    <button id="pvp-flow-pass-btn" class="btn-green" onclick="passPvPFlowPriority()" style="padding: 8px 20px; font-size: 12px; font-weight: bold; background: #2e7d32;">Pass Priority ⏩</button>
+                    <button id="pvp-flow-pass-btn" class="btn-green" onclick="passPvPFlowPriority()" style="padding: 9px 22px; font-size: 12.5px; font-weight: 900; background: #2e7d32; border: 1.5px solid #69f0ae; box-shadow: 0 0 14px rgba(0, 230, 118, 0.35);">Pass / No Block ⏩</button>
                 </div>
             </div>
 
@@ -6111,17 +6300,30 @@
                 </div>
             </div>
 
-            <!-- Setting 5: Card Text Detail Level -->
-            <div style="background: rgba(18, 20, 30, 0.7); border: 1px solid #2a2d40; border-radius: 8px; padding: 12px 14px; margin-bottom: 16px;">
-                <label style="display: block; font-size: 12px; font-weight: 800; color: #ffd700; margin-bottom: 6px;">
-                    CARD DETAIL TEXT ZOOM
-                </label>
-                <div style="font-size: 11px; color: #888; margin-bottom: 8px;">Adjust readability scaling in the Deck Builder inspection pane.</div>
-                <select id="settings-card-zoom-select" style="width: 100%; padding: 8px 10px; background: #0c0e15; border: 1px solid #333d5a; border-radius: 6px; color: #fff; font-size: 12px;">
-                    <option value="standard" selected>Standard (Default Typography)</option>
-                    <option value="compact">Compact (Higher Density)</option>
-                    <option value="large">Large / High Visibility (14px+)</option>
-                </select>
+            <!-- Setting 5 & 6: Card Text Detail Level & 2.5D Tabletop Tilt -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
+                <div style="background: rgba(18, 20, 30, 0.7); border: 1px solid #2a2d40; border-radius: 8px; padding: 12px 14px;">
+                    <label style="display: block; font-size: 12px; font-weight: 800; color: #ffd700; margin-bottom: 6px;">
+                        CARD DETAIL TEXT ZOOM
+                    </label>
+                    <div style="font-size: 11px; color: #888; margin-bottom: 8px;">Adjust readability scaling in the Deck Builder inspection pane.</div>
+                    <select id="settings-card-zoom-select" style="width: 100%; padding: 8px 10px; background: #0c0e15; border: 1px solid #333d5a; border-radius: 6px; color: #fff; font-size: 12px;">
+                        <option value="standard" selected>Standard (Default Typography)</option>
+                        <option value="compact">Compact (Higher Density)</option>
+                        <option value="large">Large / High Visibility (14px+)</option>
+                    </select>
+                </div>
+
+                <div style="background: rgba(18, 20, 30, 0.7); border: 1px solid #2a2d40; border-radius: 8px; padding: 12px 14px;">
+                    <label style="display: block; font-size: 12px; font-weight: 800; color: var(--tech-cyan); margin-bottom: 6px;">
+                        2.5D TABLETOP PERSPECTIVE
+                    </label>
+                    <div style="font-size: 11px; color: #888; margin-bottom: 8px;">Subtle angled playmat depth (cosmetic only).</div>
+                    <select id="settings-tilt-select" style="width: 100%; padding: 8px 10px; background: #0c0e15; border: 1px solid #333d5a; border-radius: 6px; color: #fff; font-size: 12px;">
+                        <option value="false" selected>Off (Flat 2D — Default)</option>
+                        <option value="true">On (2.5D Tabletop Tilt)</option>
+                    </select>
+                </div>
             </div>
 
             <div style="display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid #2a2c3d; padding-top: 12px;">
@@ -9104,7 +9306,8 @@
             splashHero: 'bass',
             sfxEnabled: true,
             actionLogLimit: 50,
-            cardZoom: 'standard'
+            cardZoom: 'standard',
+            tabletopTilt: false
         };
 
         let playerSettings = Object.assign({}, DEFAULT_PLAYER_SETTINGS);
@@ -9150,6 +9353,12 @@
                     detailSec.style.transform = 'none';
                 }
             }
+
+            // 4. Apply 2.5D Tabletop Perspective Tilt
+            const pmSurface = document.getElementById('playmat-surface');
+            if (pmSurface) {
+                pmSurface.classList.toggle('tabletop-25d-tilt', Boolean(playerSettings.tabletopTilt));
+            }
         }
 
         function openSettingsModal() {
@@ -9172,6 +9381,9 @@
             const zoomSel = document.getElementById('settings-card-zoom-select');
             if (zoomSel) zoomSel.value = playerSettings.cardZoom || 'standard';
 
+            const tiltSel = document.getElementById('settings-tilt-select');
+            if (tiltSel) tiltSel.value = String(Boolean(playerSettings.tabletopTilt));
+
             modal.className = 'modal-visible';
         }
 
@@ -9186,13 +9398,15 @@
             const sfxSel = document.getElementById('settings-sfx-select');
             const logSel = document.getElementById('settings-action-log-select');
             const zoomSel = document.getElementById('settings-card-zoom-select');
+            const tiltSel = document.getElementById('settings-tilt-select');
 
             playerSettings = {
                 defaultPlaymat: pmSel ? pmSel.value : 'default',
                 splashHero: spSel ? spSel.value : 'bass',
                 sfxEnabled: sfxSel ? (sfxSel.value === 'true') : true,
                 actionLogLimit: logSel ? parseInt(logSel.value, 10) : 50,
-                cardZoom: zoomSel ? zoomSel.value : 'standard'
+                cardZoom: zoomSel ? zoomSel.value : 'standard',
+                tabletopTilt: tiltSel ? (tiltSel.value === 'true') : false
             };
 
             try {
@@ -13185,11 +13399,16 @@ function renderPlaytestBarrier() {
                 playtestDeck.push(card);
                 if (dCounter) dCounter.innerText = `Main: ${playtestDeck.length}`;
                 if (dCounterCard) dCounterCard.innerText = `Main: ${playtestDeck.length}`;
+                updatePlayableAndReadyGlows();
+                updateCompactDuelStatusStrip();
             });
+            updatePlayableAndReadyGlows();
+            updateCompactDuelStatusStrip();
         }
 
         function readyAllCards() {
             document.querySelectorAll('.play-card.rotated, .token.rotated').forEach(c => c.classList.remove('rotated'));
+            updatePlayableAndReadyGlows();
         }
 
         function searchDeckModal(e) {
@@ -13270,7 +13489,11 @@ function renderPlaytestBarrier() {
                 });
                 if (dCounter) dCounter.innerText = `Main: ${playtestDeck.length}`;
                 if (counterCard) counterCard.innerText = `Main: ${playtestDeck.length}`;
+                updatePlayableAndReadyGlows();
+                updateCompactDuelStatusStrip();
             });
+            updatePlayableAndReadyGlows();
+            updateCompactDuelStatusStrip();
         }
 
         // --- MULLIGAN SYSTEM ---
@@ -13740,7 +13963,226 @@ function spawnToken(tokenKey = 'shield') {
                 : `Readied "${cName}"`;
             logAction(actionText, () => {
                 cardEl.classList.toggle('rotated');
+                updatePlayableAndReadyGlows();
             });
+            updatePlayableAndReadyGlows();
+        }
+
+        // --- COSMETIC CALLOUTS, TOASTS, GLOWS & TAP-TO-ACT HAND BAR ---
+        function spawnBoardCallout(text, variant = 'play', anchorEl = null) {
+            const playmat = document.getElementById('playmat');
+            if (!playmat || !text) return;
+
+            const callout = document.createElement('div');
+            callout.className = `uofl-board-callout uofl-callout-${variant}`;
+            callout.innerText = text;
+
+            const pmRect = playmat.getBoundingClientRect();
+            let leftPx = pmRect.width / 2;
+            let topPx = pmRect.height / 2;
+            if (anchorEl && typeof anchorEl.getBoundingClientRect === 'function') {
+                const aRect = anchorEl.getBoundingClientRect();
+                if (aRect.width > 0 || aRect.height > 0) {
+                    leftPx = (aRect.left - pmRect.left) + (aRect.width / 2);
+                    topPx = (aRect.top - pmRect.top) + Math.min(28, aRect.height / 3);
+                }
+            }
+            callout.style.left = `${Math.max(70, Math.min(pmRect.width - 70, leftPx))}px`;
+            callout.style.top = `${Math.max(24, Math.min(pmRect.height - 40, topPx))}px`;
+
+            playmat.appendChild(callout);
+            setTimeout(() => {
+                if (callout.parentNode) callout.parentNode.removeChild(callout);
+            }, 1300);
+        }
+
+        function showBoardToast(msg) {
+            const toast = document.getElementById('uofl-board-toast');
+            if (!toast || !msg) return;
+            toast.innerText = msg;
+            toast.classList.add('toast-show');
+            clearTimeout(window._uoflToastTimer);
+            window._uoflToastTimer = setTimeout(() => {
+                toast.classList.remove('toast-show');
+            }, 2400);
+        }
+
+        function updatePlayableAndReadyGlows() {
+            const energyCount = Array.from(document.querySelectorAll('.play-card, .token'))
+                .filter(c => c.dataset.zone === 'bottom-fan-zone').length;
+
+            document.querySelectorAll('#hand .play-card').forEach(cardEl => {
+                const cd = cardEl.cardData || {};
+                const isBarrier = (cd.type || '').toLowerCase().includes('barrier');
+                const costNum = parseInt(cd.cost, 10);
+                if (!isBarrier && !isNaN(costNum) && costNum <= energyCount) {
+                    cardEl.classList.add('hand-card-playable');
+                } else {
+                    cardEl.classList.remove('hand-card-playable');
+                }
+            });
+
+            const canAct = (typeof isOnlinePvPActive === 'undefined' || !isOnlinePvPActive || pvpIsMyTurn)
+                && (typeof isAIModeActive === 'undefined' || !isAIModeActive || pvpIsMyTurn);
+
+            document.querySelectorAll('.play-card, .token').forEach(el => {
+                const z = el.dataset ? (el.dataset.zone || '') : '';
+                if (z.startsWith('mid-zone-') && !el.classList.contains('rotated') && canAct) {
+                    el.classList.add('unit-ready-glow');
+                } else {
+                    el.classList.remove('unit-ready-glow');
+                }
+            });
+        }
+
+        function updateCompactDuelStatusStrip() {
+            const strip = document.getElementById('compact-duel-status-strip');
+            if (!strip) return;
+            const inDuel = (typeof isOnlinePvPActive !== 'undefined' && isOnlinePvPActive)
+                || (typeof isAIModeActive !== 'undefined' && isAIModeActive);
+            strip.style.display = inDuel ? 'flex' : 'none';
+            if (!inDuel) return;
+
+            const oppBarriers = typeof pvpOpponentBarriers === 'number' ? pvpOpponentBarriers : 5;
+            const oppEnergy = typeof pvpOpponentEnergy === 'number' ? pvpOpponentEnergy : 0;
+            const oppHand = typeof pvpOpponentHandCount === 'number' ? pvpOpponentHandCount : 0;
+
+            const plyBarriers = (typeof playtestBarrierDeck !== 'undefined' ? playtestBarrierDeck.length : 0) + (activeBarrier ? 1 : 0);
+            const plyEnergy = Array.from(document.querySelectorAll('.play-card, .token')).filter(c => c.dataset.zone === 'bottom-fan-zone').length;
+            const plyDeck = typeof playtestDeck !== 'undefined' ? playtestDeck.length : 0;
+
+            const oppPipsEl = document.getElementById('strip-opp-pips');
+            const plyPipsEl = document.getElementById('strip-ply-pips');
+            if (oppPipsEl) {
+                oppPipsEl.innerHTML = Array.from({ length: 5 }, (_, i) =>
+                    `<span class="duel-pip pip-opp ${i >= oppBarriers ? 'pip-broken' : ''}"></span>`
+                ).join('');
+            }
+            if (plyPipsEl) {
+                plyPipsEl.innerHTML = Array.from({ length: 5 }, (_, i) =>
+                    `<span class="duel-pip pip-ply ${i >= plyBarriers ? 'pip-broken' : ''}"></span>`
+                ).join('');
+            }
+
+            const oppStatsEl = document.getElementById('strip-opp-stats');
+            const plyStatsEl = document.getElementById('strip-ply-stats');
+            if (oppStatsEl) oppStatsEl.innerText = `Barriers ${oppBarriers} | Energy ${oppEnergy}/10 | Hand ${oppHand}`;
+            if (plyStatsEl) plyStatsEl.innerText = `Barriers ${plyBarriers} | Energy ${plyEnergy}/10 | Deck ${plyDeck}`;
+        }
+
+        function updatePlaymatContextHint() {
+            const hint = document.getElementById('playmat-context-hint');
+            if (!hint) return;
+            const flowModal = document.getElementById('pvp-flow-modal');
+            if (flowModal && flowModal.className === 'modal-visible') {
+                hint.innerText = '⚡ The Flow Active — Chain a Re/Action or Pass Priority';
+                hint.style.color = '#00e5ff';
+                return;
+            }
+            if (typeof isPvPAttackTargeting !== 'undefined' && isPvPAttackTargeting) {
+                hint.innerText = '🎯 Select a target: Opponent Barrier or Opponent Unit';
+                hint.style.color = '#ffd700';
+                return;
+            }
+            const inDuel = (typeof isOnlinePvPActive !== 'undefined' && isOnlinePvPActive)
+                || (typeof isAIModeActive !== 'undefined' && isAIModeActive);
+            if (inDuel && !pvpIsMyTurn) {
+                hint.innerText = "⏳ Opponent's Turn — Watch The Flow for Re/Action windows";
+                hint.style.color = '#fca5a5';
+                return;
+            }
+            hint.innerText = '★ Your Turn — Drag or tap a card to place Energy, play units, or attack';
+            hint.style.color = '#94a3b8';
+        }
+
+        let activeHandQuickCardId = null;
+
+        function showHandQuickActionBar(cardEl) {
+            const bar = document.getElementById('hand-quick-action-bar');
+            const nameEl = document.getElementById('quick-act-card-name');
+            if (!bar || !cardEl) return;
+            activeHandQuickCardId = cardEl.id;
+            if (nameEl) nameEl.innerText = (cardEl.cardData && cardEl.cardData.name) ? cardEl.cardData.name : 'Selected Card';
+            bar.style.display = 'flex';
+        }
+
+        function hideHandQuickActionBar() {
+            activeHandQuickCardId = null;
+            const bar = document.getElementById('hand-quick-action-bar');
+            if (bar) bar.style.display = 'none';
+        }
+
+        function quickActHandCard(action) {
+            if (!activeHandQuickCardId) return;
+            const cardEl = document.getElementById(activeHandQuickCardId);
+            if (!cardEl || !cardEl.parentElement || cardEl.parentElement.id !== 'hand') {
+                hideHandQuickActionBar();
+                return;
+            }
+            const cd = cardEl.cardData || { name: 'Card', text: '' };
+            const surface = document.getElementById('playmat-surface') || document.getElementById('playmat');
+
+            if (action === 'inspect') {
+                updatePlaytestDetailView(cd);
+                showBoardToast(`Inspecting ${cd.name}`);
+                hideHandQuickActionBar();
+                return;
+            }
+
+            if (action === 'energy') {
+                const zone = document.getElementById('bottom-fan-zone');
+                cardEl.dataset.zone = 'bottom-fan-zone';
+                if (surface) surface.appendChild(cardEl);
+                repositionCardsInZone('bottom-fan-zone');
+                spawnBoardCallout('+1 ENERGY', 'energy', zone);
+                if (/spark/i.test(cd.text || '')) {
+                    setTimeout(() => spawnBoardCallout('⚡ SPARK', 'spark', zone), 180);
+                }
+                logAction(`Placed "${cd.name}" into Energy Zone.`);
+                hideHandQuickActionBar();
+                updatePlayableAndReadyGlows();
+                updateCompactDuelStatusStrip();
+                return;
+            }
+
+            if (action === 'activation') {
+                const zone = document.getElementById('zone-activation');
+                cardEl.dataset.zone = 'zone-activation';
+                cardEl.style.position = 'absolute';
+                const actCoords = getActivationZoneCoordinates();
+                cardEl.style.left = actCoords.left;
+                cardEl.style.top = actCoords.top;
+                cardEl.style.zIndex = 30;
+                if (surface) surface.appendChild(cardEl);
+                spawnBoardCallout(cd.name || 'Activated', 'play', zone);
+                logAction(`Placed "${cd.name}" in Activation Zone.`);
+                hideHandQuickActionBar();
+                updatePlayableAndReadyGlows();
+                return;
+            }
+
+            if (action === 'field') {
+                const zones = ['mid-zone-1', 'mid-zone-2', 'mid-zone-3', 'mid-zone-4'];
+                const counts = zones.map(zId => ({
+                    id: zId,
+                    count: Array.from(document.querySelectorAll('.play-card, .token')).filter(c => c.dataset.zone === zId).length
+                }));
+                const open = counts.find(z => z.count === 0) || counts.find(z => z.count < 3);
+                if (!open) {
+                    showBoardToast('All 4 Play Zones already have 3 cards stacked.');
+                    return;
+                }
+                const zoneEl = document.getElementById(open.id);
+                cardEl.dataset.zone = open.id;
+                if (surface) surface.appendChild(cardEl);
+                repositionCardsInZone(open.id);
+                updateZoneCombatStats(open.id);
+                spawnBoardCallout(cd.name || 'Unit Played', 'play', zoneEl);
+                logAction(`Played "${cd.name}" to ${open.id}.`);
+                hideHandQuickActionBar();
+                updatePlayableAndReadyGlows();
+                updateCompactDuelStatusStrip();
+            }
         }
 
         // --- DRAG, DROP & MULTI-SELECT ---
@@ -13762,8 +14204,14 @@ function spawnToken(tokenKey = 'shield') {
             updateSelectionVisuals();
 
             // Single click on card on field highlights it and locks info in left area
-            if (target.cardData) {
-                selectFieldCardForInspection(target, target.cardData);
+            if (target.parentElement && target.parentElement.id === 'hand') {
+                showHandQuickActionBar(target);
+                if (target.cardData) updatePlaytestDetailView(target.cardData);
+            } else {
+                hideHandQuickActionBar();
+                if (target.cardData) {
+                    selectFieldCardForInspection(target, target.cardData);
+                }
             }
         }
 
@@ -13772,6 +14220,7 @@ function spawnToken(tokenKey = 'shield') {
                 selectedElements.clear();
                 updateSelectionVisuals();
                 clearFieldCardInspection();
+                hideHandQuickActionBar();
             }
         }
 
@@ -13909,6 +14358,7 @@ function spawnToken(tokenKey = 'shield') {
                     const stackInd = document.getElementById('barrier-stack-indicator');
                     if (stackInd) stackInd.innerText = `Stack: ${playtestBarrierDeck.length}`;
 
+                    spawnBoardCallout(activeBarrier.name || 'Barrier Set', 'play', targetZone);
                     logAction(`Added barrier "${activeBarrier.name}" (${activeBarrier.color || 'Neutral'}) to Barrier Zone.`);
                     return; // Finished handling barrier drop
                 }
@@ -13979,11 +14429,25 @@ function spawnToken(tokenKey = 'shield') {
                     el.style.top = actCoords.top;
                     el.style.zIndex = 30;
                     surface.appendChild(el);
+                    if (el.cardData && el.cardData.name) spawnBoardCallout(el.cardData.name, 'play', targetZone);
                 });
                 logAction(`Moved card to Activation Area`);
             } else if (targetZone && (targetZone.id === 'zone-bot-right-1' || targetZone.id === 'unknown-deck-btn')) {
                 logAction(`Discarded to The Unknown`);
             } else if (targetZone) {
+                if (targetZone.id === 'bottom-fan-zone') {
+                    spawnBoardCallout('+1 ENERGY', 'energy', targetZone);
+                    const hasSpark = Array.from(selectedElements).some(id => {
+                        const el = document.getElementById(id);
+                        return el && el.cardData && /spark/i.test(el.cardData.text || '');
+                    });
+                    if (hasSpark) setTimeout(() => spawnBoardCallout('⚡ SPARK', 'spark', targetZone), 180);
+                } else if (targetZone.id.startsWith('mid-zone-')) {
+                    const firstEl = document.getElementById(Array.from(selectedElements)[0]);
+                    if (firstEl && firstEl.cardData && firstEl.cardData.name) {
+                        spawnBoardCallout(firstEl.cardData.name, 'play', targetZone);
+                    }
+                }
                 logAction(`Moved card to ${targetZone.id}`);
             }
 
@@ -13993,7 +14457,10 @@ function spawnToken(tokenKey = 'shield') {
             }
             selectedElements.clear();
             updateSelectionVisuals();
+            hideHandQuickActionBar();
             ['mid-zone-1', 'mid-zone-2', 'mid-zone-3', 'mid-zone-4'].forEach(z => updateZoneCombatStats(z));
+            updatePlayableAndReadyGlows();
+            updateCompactDuelStatusStrip();
 
             if (barrierMovedAway) {
                 renderPlaytestBarrier();
@@ -14020,9 +14487,12 @@ function spawnToken(tokenKey = 'shield') {
             });
 
             zonesToUpdate.forEach(zId => repositionCardsInZone(zId));
+            selectedElements.forEach(() => {});
             selectedElements.clear();
             updateSelectionVisuals();
             ['mid-zone-1', 'mid-zone-2', 'mid-zone-3', 'mid-zone-4'].forEach(z => updateZoneCombatStats(z));
+            updatePlayableAndReadyGlows();
+            updateCompactDuelStatusStrip();
 
             if (barrierMovedAway) {
                 renderPlaytestBarrier();
@@ -14112,6 +14582,8 @@ function spawnToken(tokenKey = 'shield') {
             if (zoneId === 'bottom-fan-zone') {
                 const eText = document.getElementById('energy-count-live');
                 if (eText) eText.innerText = `${cardsInZone.length} / ${MAX_ENERGY}`;
+                if (typeof updatePlayableAndReadyGlows === 'function') updatePlayableAndReadyGlows();
+                if (typeof updateCompactDuelStatusStrip === 'function') updateCompactDuelStatusStrip();
 
                 // Golden yellow highlight for cards with SPARK keyword in Energy Zone
                 cardsInZone.forEach(c => {
@@ -15829,6 +16301,9 @@ function spawnToken(tokenKey = 'shield') {
                     turnHud.style.display = 'none';
                 }
             }
+            if (typeof updateCompactDuelStatusStrip === 'function') updateCompactDuelStatusStrip();
+            if (typeof updatePlaymatContextHint === 'function') updatePlaymatContextHint();
+            if (typeof updatePlayableAndReadyGlows === 'function') updatePlayableAndReadyGlows();
         }
 
         function passPvPTurn() {
@@ -16000,6 +16475,7 @@ function spawnToken(tokenKey = 'shield') {
             if (!attackerEl || !isMyTurn()) return;
             pvpSelectedAttacker = attackerEl;
             isPvPAttackTargeting = true;
+            if (typeof updatePlaymatContextHint === 'function') updatePlaymatContextHint();
 
             const attackerName = attackerEl.cardData ? attackerEl.cardData.name : 'Unit';
             const attackerAtk = attackerEl.cardData ? (attackerEl.cardData.atk || '0') : '0';
@@ -16054,6 +16530,7 @@ function spawnToken(tokenKey = 'shield') {
             }
 
             updatePvPTurnDisplay();
+            if (typeof updatePlaymatContextHint === 'function') updatePlaymatContextHint();
         }
 
         function confirmPvPAttackTarget(targetType, targetZoneId) {
@@ -16113,6 +16590,7 @@ function spawnToken(tokenKey = 'shield') {
                 pvpOpponentBarriers = Math.max(0, pvpOpponentBarriers - 1);
                 aiBarriersRemaining = pvpOpponentBarriers;
 
+                spawnBoardCallout('BARRIER BROKEN', 'barrier', document.getElementById('opp-zone-barrier'));
                 logAction(`💥 [Barrier Shattered]: You struck ${pvpRemotePlayer.name}'s Barrier! (${pvpOpponentBarriers}/5 barriers remain).`);
 
                 if (pvpOpponentBarriers === 0) {
@@ -16120,6 +16598,7 @@ function spawnToken(tokenKey = 'shield') {
                     triggerPvPMatchEnd(true);
                 } else {
                     renderOpponentBoardView();
+                    updateCompactDuelStatusStrip();
                 }
             } else if (pvpActiveCombat.targetType === 'unit') {
                 const zoneNum = pvpActiveCombat.targetZoneId ? pvpActiveCombat.targetZoneId.replace('opp-field-zone-', '') : '1';
@@ -16128,6 +16607,7 @@ function spawnToken(tokenKey = 'shield') {
                     const defDef = parseInt(defUnit.hp) || 4;
                     const atkPower = pvpActiveCombat.attacker.atk;
 
+                    spawnBoardCallout(`${atkPower} ATK vs ${defDef} DEF`, 'combat', document.getElementById(pvpActiveCombat.targetZoneId));
                     if (atkPower >= defDef) {
                         pvpOpponentField[`zone-${zoneNum}`] = [];
                         logAction(`💥 [Combat]: Your "${pvpActiveCombat.attacker.name}" (ATK: ${atkPower}) destroyed ${pvpRemotePlayer.name}'s "${defUnit.name}" (DEF: ${defDef})!`);
@@ -16158,6 +16638,7 @@ function spawnToken(tokenKey = 'shield') {
             if (passBtn) passBtn.style.display = 'none';
 
             if (modal) modal.className = 'modal-visible';
+            if (typeof updatePlaymatContextHint === 'function') updatePlaymatContextHint();
         }
 
         function openPvPFlowModalAsDefender(combatData) {
@@ -16228,6 +16709,7 @@ function spawnToken(tokenKey = 'shield') {
             if (passBtn) passBtn.style.display = 'inline-block';
 
             if (modal) modal.className = 'modal-visible';
+            if (typeof updatePlaymatContextHint === 'function') updatePlaymatContextHint();
         }
 
         function showBlockerSelectionPrompt(blockers) {
@@ -16378,6 +16860,7 @@ function spawnToken(tokenKey = 'shield') {
             readyAllCards();
             drawCard();
             updatePvPTurnDisplay();
+            if (typeof updatePlaymatContextHint === 'function') updatePlaymatContextHint();
         }
 
         // Base PvP Match End handler + Story Chapter unlock hook
@@ -17894,6 +18377,8 @@ function spawnToken(tokenKey = 'shield') {
             resetTurnClock();
             if (typeof readyAllCards === 'function') readyAllCards();
             showTurnTransitionBanner('solo', `TURN ${uoflTurnNumber}`);
+            if (typeof showBoardToast === 'function') showBoardToast(`Turn ${uoflTurnNumber} — All cards readied`);
+            if (typeof updatePlaymatContextHint === 'function') updatePlaymatContextHint();
             if (typeof logAction === 'function') logAction(`▶ Turn ${uoflTurnNumber} started (all cards readied).`);
         }
 
