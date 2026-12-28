@@ -13709,10 +13709,7 @@ function renderPlaytestBarrier() {
                 const cardEl = createInteractiveCard(activeBarrier);
                 cardEl.dataset.zone = 'zone-top-left';
                 cardEl.dataset.isBarrier = 'true';
-                cardEl.className = 'play-card';
-            if (card && /barrier/i.test(card.type || '')) {
-                cardEl.classList.add('barrier-horizontal');
-            }
+                cardEl.className = 'play-card barrier-horizontal';
                 cardEl.style.position = 'absolute';
                 cardEl.style.width = '210px';
                 cardEl.style.height = '145px';
@@ -16078,50 +16075,53 @@ function spawnToken(tokenKey = 'shield') {
         function startAIPlaytestArena(playerDeckName, aiDeckName, aiDisplayName, aiHeroId, difficulty) {
             window._lastAIMatchArgs = { playerDeckName, aiDeckName, aiDisplayName, aiHeroId, difficulty };
             // 1. Properly load player deck from unified loader if key is cloud:/sheet:/precon:
+            let loadedViaUnified = false;
             if (playerDeckName && playerDeckName !== '__active_built_deck__' && typeof loadDeckIntoActiveState === 'function') {
-                loadDeckIntoActiveState(playerDeckName);
+                loadedViaUnified = Boolean(loadDeckIntoActiveState(playerDeckName));
             }
-            let targetDeckData = null;
-            const allDecks = [...(typeof loadedSavedDecks !== 'undefined' ? loadedSavedDecks : []), ...(typeof DEFAULT_SEED_DECKS !== 'undefined' ? DEFAULT_SEED_DECKS : [])];
-            
-            if (playerDeckName && playerDeckName !== '__active_built_deck__') {
-                const found = allDecks.find(d => d.deckName === playerDeckName);
-                if (found && found.deckDataJson) {
+            if (!loadedViaUnified) {
+                let targetDeckData = null;
+                const allDecks = [...(typeof loadedSavedDecks !== 'undefined' ? loadedSavedDecks : []), ...(typeof DEFAULT_SEED_DECKS !== 'undefined' ? DEFAULT_SEED_DECKS : [])];
+                
+                if (playerDeckName && playerDeckName !== '__active_built_deck__') {
+                    const found = allDecks.find(d => d.deckName === playerDeckName);
+                    if (found && found.deckDataJson) {
+                        try {
+                            targetDeckData = typeof found.deckDataJson === 'object' ? found.deckDataJson : JSON.parse(found.deckDataJson);
+                        } catch(e) {}
+                    }
+                } else if (typeof mainDeck !== 'undefined' && mainDeck.length > 0) {
+                    targetDeckData = {
+                        mainDeck: mainDeck.map(c => c.id || c.name),
+                        barriers: barrierDeck.map(c => c.id || c.name),
+                        reactionDeck: reactionDeck.map(c => c.id || c.name)
+                    };
+                }
+
+                if (!targetDeckData && allDecks.length > 0 && allDecks[0].deckDataJson) {
                     try {
-                        targetDeckData = typeof found.deckDataJson === 'object' ? found.deckDataJson : JSON.parse(found.deckDataJson);
+                        targetDeckData = typeof allDecks[0].deckDataJson === 'object' ? allDecks[0].deckDataJson : JSON.parse(allDecks[0].deckDataJson);
                     } catch(e) {}
                 }
-            } else if (typeof mainDeck !== 'undefined' && mainDeck.length > 0) {
-                targetDeckData = {
-                    mainDeck: mainDeck.map(c => c.id || c.name),
-                    barriers: barrierDeck.map(c => c.id || c.name),
-                    reactionDeck: reactionDeck.map(c => c.id || c.name)
-                };
-            }
 
-            if (!targetDeckData && allDecks.length > 0 && allDecks[0].deckDataJson) {
-                try {
-                    targetDeckData = typeof allDecks[0].deckDataJson === 'object' ? allDecks[0].deckDataJson : JSON.parse(allDecks[0].deckDataJson);
-                } catch(e) {}
-            }
+                mainDeck = [];
+                barrierDeck = [];
+                reactionDeck = [];
 
-            mainDeck = [];
-            barrierDeck = [];
-            reactionDeck = [];
-
-            if (targetDeckData) {
-                (targetDeckData.barriers || []).forEach(id => {
-                    const found = catalog.find(c => c.id === id || c.code === id || c.legacyId === id || c.name === id);
-                    if (found) barrierDeck.push({ ...found });
-                });
-                (targetDeckData.mainDeck || []).forEach(id => {
-                    const found = catalog.find(c => c.id === id || c.code === id || c.legacyId === id || c.name === id);
-                    if (found) mainDeck.push({ ...found });
-                });
-                (targetDeckData.reactionDeck || []).forEach(id => {
-                    const found = catalog.find(c => c.id === id || c.code === id || c.legacyId === id || c.name === id);
-                    if (found) reactionDeck.push({ ...found });
-                });
+                if (targetDeckData) {
+                    (targetDeckData.barriers || []).forEach(id => {
+                        const found = catalog.find(c => c.id === id || c.code === id || c.legacyId === id || c.name === id);
+                        if (found) barrierDeck.push({ ...found });
+                    });
+                    (targetDeckData.mainDeck || []).forEach(id => {
+                        const found = catalog.find(c => c.id === id || c.code === id || c.legacyId === id || c.name === id);
+                        if (found) mainDeck.push({ ...found });
+                    });
+                    (targetDeckData.reactionDeck || []).forEach(id => {
+                        const found = catalog.find(c => c.id === id || c.code === id || c.legacyId === id || c.name === id);
+                        if (found) reactionDeck.push({ ...found });
+                    });
+                }
             }
 
             // Guarantee separation: NO BARRIERS in mainDeck!
