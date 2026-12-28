@@ -4454,153 +4454,6 @@
         </button>
     </div>
 
-    <!-- ================= START PAGE VIEW (MASTER DUEL SPLIT MAGITEK LAYOUT) ================= -->
-    <div id="start-view">
-        <!-- Atmospheric Crystalline Shards (5 Barrier Colors) -->
-        <div class="magitek-bg-decor">
-            <div class="crystal-shard shard-blue"></div>
-            <div class="crystal-shard shard-purple"></div>
-            <div class="crystal-shard shard-gold"></div>
-            <div class="crystal-shard shard-green"></div>
-            <div class="crystal-shard shard-red"></div>
-        </div>
-
-        <!-- Top Unified Site Header Bar -->
-        <header class="uofl-site-header">
-            <div class="uofl-header-inner">
-                <a href="index.html" class="uofl-brand-link">
-                    <img src="Assets/Support_Assets/Mini_Logo.webp" alt="Universe of Legends" onerror="handleSupportAssetError(this, 'Mini_Logo.png')">
-                    <span class="uofl-brand-title">UNIVERSE OF LEGENDS</span>
-                </a>
-                <nav class="uofl-nav-links">
-                    <a href="index.html">Home</a>
-                    <a href="discover.html">Discover</a>
-                    <a href="cards.html">Card Database</a>
-                    <a href="packs.html">Pack Simulator</a>
-                    <a href="products.html">Products</a>
-                    <a href="news.html">News</a>
-                    <a href="UofL_v5.html" class="active">Play Online</a>
-                </nav>
-                <div class="uofl-header-cta">
-                    <div id="start-auth-status" style="display: none; align-items: center; gap: 10px;">
-                        <span id="start-role-badge" style="font-size: 11.5px; padding: 5px 12px; clip-path: var(--clip-btn); font-weight: 800; letter-spacing: 0.6px;"></span>
-                        <button class="btn-blue" onclick="logoutPasscode()" style="padding: 5px 12px; font-size: 11px;">Sign Out</button>
-                    </div>
-                    <a href="#start-gate-section" class="uofl-play-pill">▶ Game Terminal</a>
-                </div>
-            </div>
-        </header>
-
-        <!-- Master Duel Split Center Content -->
-        <div class="start-split-layout">
-            <!-- LEFT COLUMN: Passcode Gate & Vertical Menu Blades -->
-            <div class="start-left-column">
-                <div class="start-command-title">D-Ranger Club Terminal</div>
-
-                <!-- 1. D-Ranger Cloud Account Gate Section (Shown if unauthenticated) -->
-                <div id="start-gate-section" style="display: flex; flex-direction: column; align-items: stretch; gap: 10px; width: 100%;">
-                    <div style="font-size: 14px; font-weight: 800; color: var(--fantasy-gold); letter-spacing: 1px; text-transform: uppercase;">
-                        🌌 D-Ranger Cloud Account
-                    </div>
-                    <div style="font-size: 11.5px; color: #9aa8c2; line-height: 1.35;">
-                        Sign in to sync your Universes across devices, or jump straight into Guest Sandbox mode to build decks and explore.
-                    </div>
-
-                    <!-- Mode Toggle Tabs: Existing Player Login vs New Player Sign Up -->
-                    <div style="display: flex; gap: 6px; width: 100%;">
-                        <button id="start-gate-tab-signin" class="btn-green" onclick="switchStartGateMode('signin')" style="flex: 1; padding: 7px 10px; font-size: 11.5px; font-weight: 800;">Existing Player Login</button>
-                        <button id="start-gate-tab-signup" class="btn-gray" onclick="switchStartGateMode('signup')" style="flex: 1; padding: 7px 10px; font-size: 11.5px; font-weight: 800;">New Player Sign Up</button>
-                    </div>
-
-                    <!-- New Player Username Field -->
-                    <div id="start-gate-username-wrap" style="display: none; width: 100%;">
-                        <input type="text" id="start-gate-username" placeholder="Choose Duelist Handle (e.g. ViviSpin)..." style="width: 100%; box-sizing: border-box; background: #070912; border: 1.5px solid var(--tech-cyan-dim); border-radius: 4px; padding: 8px 11px; color: #fff; font-size: 12.5px; outline: none;">
-                    </div>
-
-                    <!-- Email & Password Fields -->
-                    <input type="email" id="start-gate-email" onkeydown="if(event.key==='Enter') submitStartCloudAuth()" placeholder="Email Address..." style="width: 100%; box-sizing: border-box; background: #070912; border: 1.5px solid var(--tech-cyan-dim); border-radius: 4px; padding: 8px 11px; color: #fff; font-size: 12.5px; outline: none;">
-                    <input type="password" id="start-gate-password" onkeydown="if(event.key==='Enter') submitStartCloudAuth()" placeholder="Password (min 6 characters)..." style="width: 100%; box-sizing: border-box; background: #070912; border: 1.5px solid var(--tech-cyan-dim); border-radius: 4px; padding: 8px 11px; color: #fff; font-size: 12.5px; outline: none;">
-
-                    <button id="start-gate-submit-btn" class="btn-green" onclick="submitStartCloudAuth()" style="width: 100%; padding: 9px 14px; font-size: 12.5px; font-weight: 800;">Sign In &amp; Enter Universe ▶</button>
-                    <button id="start-guest-btn" class="btn-blue" onclick="enterAsGuest()" style="width: 100%; padding: 8px 14px; font-size: 12px; font-weight: 800; border-color: #00e5ff; color: #00e5ff; background: rgba(0, 229, 255, 0.1);">🧪 Continue as Guest (Sandbox &amp; Builder Preview)</button>
-                    <div id="start-passcode-error" style="color: var(--crystal-red); font-size: 11.5px; font-weight: 700; display: none;"></div>
-
-                    <!-- Collapsible Admin Override (Dev-Only, hidden in production) -->
-                    <details id="start-admin-override-details" style="display: none; width: 100%; margin-top: 2px; font-size: 10.5px; color: #64748b;">
-                        <summary style="cursor: pointer; user-select: none;">🔑 Developer / Admin Passcode Override</summary>
-                        <div style="display: flex; gap: 6px; margin-top: 6px;">
-                            <input type="password" id="start-passcode-input" onkeydown="if(event.key==='Enter') submitStartPasscode()" placeholder="Admin Code..." style="flex: 1; background: #070912; border: 1px solid #334155; border-radius: 4px; padding: 5px 8px; color: #fff; font-size: 11.5px;">
-                            <button id="start-passcode-submit-btn" class="btn-purple" onclick="submitStartPasscode()" style="padding: 5px 10px; font-size: 11px;">Unlock</button>
-                        </div>
-                    </details>
-                </div>
-
-                <!-- 2. Master Duel Vertical Menu Blades (Enabled once authenticated) -->
-                <div id="start-menu-buttons-container" class="start-menu-buttons" style="display: none; flex-direction: column; gap: 8px;">
-                    <!-- 1. Battle Modes Hub (Consolidated PvP, Story, AI Duel, Sandbox) -->
-                    <button id="start-battle-hub-btn" class="start-btn start-btn-primary" onclick="openBattleHubModal()" style="border-color: #ffd700; background: linear-gradient(135deg, rgba(255, 215, 0, 0.22) 0%, rgba(20, 16, 36, 0.95) 100%); box-shadow: 0 0 18px rgba(255, 215, 0, 0.3);">
-                        <span>⚔️ Battle Modes (Hub)</span>
-                    </button>
-
-                    <!-- 2. Deck Builder & Collection -->
-                    <button id="start-deckbuilder-btn" class="start-btn start-btn-secondary" onclick="goToDeckBuilder()">
-                        <span>🎴 Deck Builder</span>
-                    </button>
-
-                    <!-- 2b. Multiverse Explorer -->
-                    <button id="start-explorer-btn" class="start-btn start-btn-secondary" onclick="openMultiverseExplorer()" style="border-color: #00e5ff; background: linear-gradient(135deg, rgba(0, 229, 255, 0.16) 0%, rgba(16, 22, 42, 0.95) 100%);">
-                        <span>🌌 Multiverse Explorer</span>
-                    </button>
-
-                    <!-- 3. Pack Opening Simulator -->
-                    <button id="start-pack-btn" class="start-btn start-btn-pack" onclick="window.location.href='packs.html'">
-                        <span>🎁 Pack Simulator</span>
-                    </button>
-
-                    <!-- 4. How to Play (Gh0st Guide) -->
-                    <button id="start-howtoplay-btn" class="start-btn start-btn-howto" onclick="goToHowToPlay()">
-                        <span>📖 How to Play Guide</span>
-                    </button>
-
-                    <!-- Compact Utility Icon Bar -->
-                    <div id="start-utility-bar" style="display: flex; gap: 8px; margin-top: 6px; width: 100%;">
-                        <button id="start-website-btn" class="btn-magitek" onclick="window.location.href='index.html'" style="flex: 1; padding: 6px 10px; font-size: 11px; border-color: #94a3b8; color: #e2e8f0; background: rgba(148, 163, 184, 0.1);">
-                            🌐 Website
-                        </button>
-                        <button id="start-account-btn" class="btn-magitek" onclick="openSupabaseAuthModal()" style="flex: 1; padding: 6px 10px; font-size: 11px; border-color: #00e676; color: #00e676; background: rgba(0, 230, 118, 0.08);">
-                            👤 Duelist Login
-                        </button>
-                        <button id="start-discord-btn" class="btn-magitek" onclick="openDiscordWidgetModal()" style="flex: 1; padding: 6px 10px; font-size: 11px; border-color: #5865f2; color: #a5b4fc; background: rgba(88, 101, 242, 0.14);">
-                            💬 Discord <span class="app-discord-count"></span>
-                        </button>
-                        <button id="start-settings-btn" class="btn-magitek" onclick="openSettingsModal()" style="flex: 1; padding: 6px 10px; font-size: 11px; border-color: #ffd700; color: #ffd700; background: rgba(255, 215, 0, 0.08);">
-                            ⚙ Settings
-                        </button>
-                        <button id="start-pvp-btn" class="btn-magitek" onclick="openPvPLobbyModal()" style="display: none; flex: 1; padding: 6px 10px; font-size: 11px; border-color: #00e5ff; color: #00e5ff; background: rgba(0, 229, 255, 0.08);">
-                            ⚔️ Quick PvP
-                        </button>
-                        <button id="start-card-editor-btn" class="btn-magitek" onclick="openCardEditorModal()" style="display: none; flex: 1; padding: 6px 10px; font-size: 11px; border-color: var(--magic-purple); color: #c4b5fd; background: rgba(157, 78, 221, 0.12);">
-                            🔒 Editor
-                        </button>
-                    </div>
-                </div>
-            </div>
-            <!-- RIGHT COLUMN: Interactive Hero Character & Crest Showcase -->
-            <div class="start-right-showcase">
-                <div class="arcane-tech-circle"></div>
-                <img src="Assets/Color_Logo_Tight.webp" alt="Universe of Legends" class="start-logo" onerror="if(!this.dataset.t1){this.dataset.t1='1';this.src='Assets/Color_Logo.png';}else if(!this.dataset.t2){this.dataset.t2='1';this.src='Assets/logo.png';}else{this.onerror=null;this.src='downloads/logo.png';}">
-                <img src="Assets/Support_Assets/Fractures_In_Time.webp" alt="Fractures in Time" class="start-expansion-logo" onerror="handleSupportAssetError(this, 'Fractures_In_Time.png')">
-            </div>
-        </div>
-
-        <!-- Bottom Status Footer -->
-        <div class="start-bottom-footer">
-            <span>UNIVERSE OF LEGENDS TCG &bull; FRACTURES IN TIME</span>
-            <span style="color: var(--tech-cyan);">MAGITEK HORIZONTAL EDITION &bull; DESKTOP &amp; MOBILE READY</span>
-        </div>
-    </div>
-
-
     <!-- ================= TOP NAVIGATION BAR ================= -->
     <div id="top-nav-bar" style="display: flex;">
         <div class="nav-brand">
@@ -4833,7 +4686,7 @@
     </div>
 
     <!-- ================= VIEW 1: THE DECK BUILDER ================= -->
-    <div id="builder-view" style="display: flex;">
+    <div id="builder-view" style="display: grid;">
         
         <!-- LEFT COLUMN: Card Details + Barrier Selection -->
         <div id="builder-left">
@@ -19411,7 +19264,7 @@ function spawnToken(tokenKey = 'shield') {
             const topNav = document.getElementById('top-nav-bar');
             const bView = document.getElementById('builder-view');
             if (topNav) topNav.style.display = 'flex';
-            if (bView) bView.style.display = 'flex';
+            if (bView) bView.style.display = 'grid';
             setTimeout(() => {
                 restoreStandaloneDraft();
             }, 150);
