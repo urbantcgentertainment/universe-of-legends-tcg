@@ -15415,7 +15415,7 @@ function spawnToken(tokenKey = 'shield') {
             } catch(e) {}
 
             initBuilder();
-            initPasscodeGate();
+            currentAccessRole = 'player';
             loadPlayerSettings();
 
             try {
@@ -19291,117 +19291,7 @@ function spawnToken(tokenKey = 'shield') {
             };
         })();
 
-        /* =====================================================================
-         * 2. BROWSER BACK-BUTTON SPA NAVIGATION & GAMEPLAY EXIT WARNING
-         * ===================================================================== */
-        (function() {
-            let isHandlingPopstate = false;
-            let currentAppView = 'start';
-
-            function isGameplayViewActive() {
-                const pv = document.getElementById('playtest-view');
-                return Boolean(pv && pv.style.display && pv.style.display !== 'none');
-            }
-
-            function recordAppView(viewName) {
-                if (isHandlingPopstate) {
-                    currentAppView = viewName;
-                    return;
-                }
-                if (currentAppView === viewName && window.history.state && window.history.state.uoflView === viewName) return;
-                currentAppView = viewName;
-                try {
-                    window.history.pushState({ uoflView: viewName }, '', `#${viewName}`);
-                } catch (e) {}
-            }
-
-            function navigateToRecordedView(viewName) {
-                isHandlingPopstate = true;
-                try {
-                    if (viewName === 'builder' && typeof returnToBuilder === 'function') {
-                        returnToBuilder();
-                    } else if (viewName === 'explorer' && typeof openMultiverseExplorer === 'function') {
-                        openMultiverseExplorer();
-                    } else if (viewName === 'editor' && typeof openCardEditor === 'function') {
-                        openCardEditor();
-                    } else if (viewName === 'playtest' && typeof startPlaytest === 'function') {
-                        startPlaytest();
-                    } else if (typeof goToStartPage === 'function') {
-                        goToStartPage();
-                    }
-                    currentAppView = viewName || 'start';
-                } finally {
-                    setTimeout(() => { isHandlingPopstate = false; }, 60);
-                }
-            }
-
-            // Wrap core view-switching functions so browser history tracks every in-app page
-            function wrapViewNav(fnName, viewKey) {
-                const orig = window[fnName];
-                if (typeof orig !== 'function' || orig._uoflWrapped) return;
-                window[fnName] = function(...args) {
-                    const res = orig.apply(this, args);
-                    recordAppView(viewKey);
-                    return res;
-                };
-                window[fnName]._uoflWrapped = true;
-            }
-
-            function initSpaHistory() {
-                wrapViewNav('goToStartPage', 'start');
-                wrapViewNav('openDeckBuilder', 'builder');
-                wrapViewNav('enterDeckBuilder', 'builder');
-                wrapViewNav('returnToBuilder', 'builder');
-                wrapViewNav('startPlaytest', 'playtest');
-                wrapViewNav('launchPvPArenaLocal', 'playtest');
-                wrapViewNav('openMultiverseExplorer', 'explorer');
-                wrapViewNav('openCardEditor', 'editor');
-
-                try {
-                    window.history.replaceState({ uoflView: 'start' }, '', window.location.pathname + window.location.search + '#start');
-                } catch (e) {}
-
-                window.addEventListener('popstate', (ev) => {
-                    const targetView = (ev.state && ev.state.uoflView) ? ev.state.uoflView : 'start';
-                    // If user is currently in a gameplay area (Playtest / PvP / AI), warn first!
-                    if (isGameplayViewActive() && targetView !== 'playtest') {
-                        try {
-                            window.history.pushState({ uoflView: 'playtest' }, '', '#playtest');
-                        } catch (e) {}
-                        window.showAppConfirm(
-                            'Are you sure you want to leave the current match / playtest area? Any unsaved board state or active duel will be ended.',
-                            () => {
-                                if (typeof isOnlinePvPActive !== 'undefined' && isOnlinePvPActive) {
-                                    if (typeof pvpConnection !== 'undefined' && pvpConnection && pvpConnection.open) {
-                                        try { sendPvPPacket({ type: 'SURRENDER' }); pvpConnection.close(); } catch (e) {}
-                                    }
-                                    isOnlinePvPActive = false;
-                                }
-                                navigateToRecordedView(targetView);
-                            },
-                            null,
-                            { title: '⚠️ LEAVE GAMEPLAY AREA?', okText: 'Yes, Leave Match', cancelText: 'Stay in Match' }
-                        );
-                        return;
-                    }
-                    navigateToRecordedView(targetView);
-                });
-
-                window.addEventListener('beforeunload', (ev) => {
-                    if (isGameplayViewActive()) {
-                        ev.preventDefault();
-                        ev.returnValue = '';
-                    }
-                });
-            }
-
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', initSpaHistory);
-            } else {
-                initSpaHistory();
-            }
-        })();
-    </script>
+        </script>
 
 
     <script>
@@ -19512,6 +19402,9 @@ function spawnToken(tokenKey = 'shield') {
         }
 
         window.addEventListener('DOMContentLoaded', () => {
+            if (window.location.hash === '#start') {
+                try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) {}
+            }
             if (typeof currentAccessRole !== 'undefined' && !currentAccessRole) {
                 currentAccessRole = 'player';
             }
