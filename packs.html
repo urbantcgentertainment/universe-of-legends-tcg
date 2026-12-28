@@ -205,7 +205,7 @@
             <div id="web-club-logged-in" style="display:none;">
                 <p id="wc-profile-info" style="color:#e2e8f0; margin:0 0 14px 0;"></p>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                    <a href="UofL_v5.html?view=builder" class="btn btn-gold" style="flex:1;">Open Deck Builder</a>
+                    <a href="deckbuilder.html" class="btn btn-gold" style="flex:1;">Open Deck Builder</a>
                     <button class="btn btn-cyan" onclick="webClubSignOut()">Sign Out</button>
                 </div>
             </div>
@@ -242,13 +242,23 @@
                         const codeIdx = idx(['card code', 'code']);
                         const nIdx = idx(['card name', 'name']);
                         const altIdx = idx(['alt']);
+                        const statusIdx = idx(['status']);
                         for (let i = 1; i < lines.length; i++) {
                             const row = parseCsvLine(lines[i]);
                             const name = row[nIdx];
                             if (!name) continue;
                             const codeVal = codeIdx !== -1 ? (row[codeIdx] || '').trim() : '';
                             const altVal = altIdx !== -1 ? (row[altIdx] || '').trim() : '';
-                            const existing = packPoolCards.find(c => (codeVal && (c.code === codeVal || c.id === codeVal)) || c.name.toLowerCase() === name.toLowerCase());
+                            const rawStatus = statusIdx !== -1 ? (row[statusIdx] || '').trim() : 'Live';
+                            const normStatus = (rawStatus || 'Live').toLowerCase();
+                            const existingIdx = packPoolCards.findIndex(c => (codeVal && (c.code === codeVal || c.id === codeVal)) || c.name.toLowerCase() === name.toLowerCase());
+
+                            if (normStatus !== 'live') {
+                                if (existingIdx !== -1) packPoolCards.splice(existingIdx, 1);
+                                continue;
+                            }
+
+                            const existing = existingIdx !== -1 ? packPoolCards[existingIdx] : null;
                             if (existing && (altVal || /-\d+-\d+$/.test(codeVal))) {
                                 existing.isAlt = true;
                             }

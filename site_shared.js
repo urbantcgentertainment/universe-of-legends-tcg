@@ -163,7 +163,7 @@ function parseCsvLine(line) {
 }
 
 async function loadWebsiteCardDatabase() {
-    if (!document.getElementById('web-db-grid')) return;
+    if (!document.getElementById('web-db-grid') && !document.getElementById('builder-catalog-grid')) return;
 
     // 1. Load verified card_catalog.json first so 100% of Card_Images/*.webp URLs resolve accurately!
     try {
@@ -193,14 +193,25 @@ async function loadWebsiteCardDatabase() {
                 const atkIdx = idx(['atk']);
                 const defIdx = idx(['def', 'hp']);
                 const txtIdx = idx(['text', 'abilities']);
+                const statusIdx = idx(['status']);
 
                 for (let i = 1; i < lines.length; i++) {
                     const row = parseCsvLine(lines[i]);
                     const name = row[nIdx];
                     if (!name) continue;
                     const codeVal = codeIdx !== -1 ? (row[codeIdx] || '').trim() : '';
-                    const existing = webCards.find(c => (codeVal && (c.code === codeVal || c.id === codeVal)) || c.name.toLowerCase() === name.toLowerCase());
+                    const rawStatus = statusIdx !== -1 ? (row[statusIdx] || '').trim() : 'Live';
+                    const normStatus = (rawStatus || 'Live').toLowerCase();
+                    const existingIdx = webCards.findIndex(c => (codeVal && (c.code === codeVal || c.id === codeVal)) || c.name.toLowerCase() === name.toLowerCase());
+
+                    if (normStatus !== 'live') {
+                        if (existingIdx !== -1) webCards.splice(existingIdx, 1);
+                        continue;
+                    }
+
+                    const existing = existingIdx !== -1 ? webCards[existingIdx] : null;
                     if (existing) {
+                        existing.status = rawStatus || 'Live';
                         if (codeVal) { existing.code = codeVal; existing.id = codeVal; }
                         if (tIdx !== -1 && row[tIdx]) existing.type = row[tIdx];
                         if (cIdx !== -1 && row[cIdx]) existing.color = row[cIdx];
@@ -336,6 +347,9 @@ function updateWebClubState(user) {
         if (outView) outView.style.display = 'none';
         if (inView) inView.style.display = 'block';
         if (info) info.innerHTML = `Signed in as <b style="color:var(--crystal-green);">@${handle}</b> (${user.email}). Your account is synced with the Digital Origins app.`;
+        if (typeof window.completePendingDeckSave === 'function') {
+            setTimeout(() => window.completePendingDeckSave(), 50);
+        }
     } else {
         if (btn) btn.innerText = '👤 D-Ranger Club';
         if (outView) outView.style.display = 'block';
@@ -429,9 +443,10 @@ function renderSharedPortalChrome() {
                             <div class="nav-dropdown-menu">
                                 <a href="cards.html" class="${activeCls(['cards.html', 'cards'])}">🗂️ Card Database</a>
                                 <a href="packs.html" class="${activeCls(['packs.html', 'packs'])}">🎁 Pack Simulator</a>
-                                <a href="UofL_v5.html?view=builder">🛠️ Deck Builder</a>
+                                <a href="deckbuilder.html" class="${activeCls(['deckbuilder.html', 'deckbuilder'])}">🛠️ Deck Builder</a>
                             </div>
                         </div>
+                        <a href="deckbuilder.html" class="${activeCls(['deckbuilder.html', 'deckbuilder'])}">Deck Builder</a>
                         <a href="discover.html" class="${activeCls(['discover.html', 'discover'])}">Lore</a>
                         <a href="products.html" class="${activeCls(['products.html', 'products'])}">Products</a>
                         <a href="news.html" class="${activeCls(['news.html', 'news'])}">News</a>
@@ -472,7 +487,7 @@ function renderSharedPortalChrome() {
                     <div class="footer-col">
                         <h4>Digital App</h4>
                         <a href="UofL_v5.html">Launch Digital Origins</a>
-                        <a href="UofL_v5.html?view=builder">Deck Builder</a>
+                        <a href="deckbuilder.html">Deck Builder</a>
                         <a href="UofL_v5.html?view=explorer">Multiverse Explorer</a>
                         <a href="packs.html">Pack Simulator</a>
                     </div>

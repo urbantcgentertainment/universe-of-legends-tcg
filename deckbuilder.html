@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deck Builder | Universe of Legends TCG</title>
+    <link rel="stylesheet" href="site_styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        .db-builder-shell {
+            max-width: 1420px;
+            margin: 0 auto;
+            padding: 20px 24px 50px;
+            display: grid;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+        @media (max-width: 1024px) {
+            .db-builder-shell { grid-template-columns: 1fr; }
+        }
+        .db-panel {
+            background: linear-gradient(180deg, rgba(16, 22, 38, 0.96), rgba(9, 13, 24, 0.98));
+            border: 1px solid #26314d;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+        }
+        .builder-filters {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto;
+            gap: 8px;
+            margin-bottom: 12px;
+            align-items: center;
+        }
+        @media (max-width: 900px) {
+            .builder-filters { grid-template-columns: 1fr 1fr; }
+        }
+        .builder-filters input, .builder-filters select {
+            background: #090d18;
+            color: #fff;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            padding: 7px 10px;
+            font-size: 12.5px;
+        }
+        .builder-catalog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+            gap: 10px;
+            max-height: 70vh;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        .builder-card-tile {
+            background: #090d18;
+            border: 1.5px solid #293556;
+            border-radius: 8px;
+            padding: 6px;
+            cursor: pointer;
+            transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            position: relative;
+        }
+        .builder-card-tile:hover {
+            transform: translateY(-2px);
+            border-color: var(--tech-cyan);
+            box-shadow: 0 4px 16px rgba(0, 229, 255, 0.25);
+        }
+        .builder-card-tile img {
+            width: 100%;
+            aspect-ratio: 2.5 / 3.5;
+            object-fit: cover;
+            border-radius: 5px;
+            background: #111827;
+        }
+        .builder-card-tile.is-barrier img {
+            aspect-ratio: 3.5 / 2.5;
+        }
+        .builder-card-tile-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            color: #cbd5e1;
+            gap: 4px;
+        }
+        .builder-card-tile-name {
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #f8fafc;
+        }
+        .builder-tile-actions {
+            display: flex;
+            gap: 4px;
+        }
+        .builder-tile-actions button {
+            flex: 1;
+            font-size: 10px;
+            padding: 3px 5px;
+            border-radius: 4px;
+            border: 1px solid #334155;
+            background: #162038;
+            color: #e2e8f0;
+            cursor: pointer;
+            font-weight: 700;
+        }
+        .builder-tile-actions button:hover {
+            border-color: var(--tech-cyan);
+            color: #fff;
+        }
+        .deck-zone-tabs {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin: 10px 0;
+        }
+        .deck-zone-tab {
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid #334155;
+            background: #0b1020;
+            color: #cbd5e1;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .deck-zone-tab.active {
+            border-color: var(--tech-cyan);
+            background: rgba(0, 229, 255, 0.16);
+            color: #fff;
+        }
+        .deck-list-scroll {
+            max-height: 330px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding-right: 4px;
+        }
+        .deck-row-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: #090d18;
+            border: 1px solid #26314d;
+            border-radius: 7px;
+            padding: 6px 10px;
+            font-size: 12px;
+        }
+        .deck-row-qty {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .deck-row-qty button {
+            width: 22px;
+            height: 22px;
+            border-radius: 4px;
+            border: 1px solid #334155;
+            background: #162038;
+            color: #fff;
+            cursor: pointer;
+            font-weight: 800;
+        }
+        .curve-bars {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+            align-items: end;
+            height: 62px;
+            padding: 8px 6px 4px;
+            background: #070b14;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            margin-top: 8px;
+        }
+        .curve-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            height: 100%;
+            justify-content: flex-end;
+        }
+        .curve-bar-fill {
+            width: 100%;
+            max-width: 22px;
+            background: linear-gradient(180deg, var(--tech-cyan), #3b82f6);
+            border-radius: 3px 3px 0 0;
+            min-height: 2px;
+        }
+        .curve-lbl { font-size: 10px; color: #94a3b8; }
+        .curve-cnt { font-size: 10px; color: #e2e8f0; font-weight: 700; }
+        .legality-pill {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+        .legality-ok { background: rgba(0, 230, 118, 0.16); color: #69f0ae; border: 1px solid #00e676; }
+        .legality-warn { background: rgba(255, 193, 7, 0.16); color: #ffd54f; border: 1px solid #ffb300; }
+        .builder-toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 9999;
+            background: rgba(12, 18, 34, 0.98);
+            border: 2px solid var(--tech-cyan);
+            color: #fff;
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.65);
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="site-header-mount"></div>
+
+    <section class="section" style="padding-bottom: 10px;">
+        <div class="section-eyebrow">Guest Mode Enabled &bull; Cloud Sync Ready</div>
+        <h1 class="section-title">Universe Deck Builder</h1>
+        <p class="section-sub">Build and test decks freely as a guest—your draft auto-saves locally. Sign in anytime to save to your D-Ranger Cloud Account and launch straight into matches.</p>
+    </section>
+
+    <div class="db-builder-shell">
+        <!-- LEFT: Card Catalog & Filters -->
+        <div class="db-panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                <strong style="color:var(--tech-cyan); font-size:14px;">🗂️ Fractures in Time Card Pool</strong>
+                <span id="builder-catalog-count" style="font-size:12px; color:#94a3b8;">Loading cards...</span>
+            </div>
+
+            <div class="builder-filters">
+                <input id="db-search" type="text" placeholder="Search name, keyword, or text..." oninput="renderBuilderCatalog()">
+                <select id="db-type" onchange="renderBuilderCatalog()">
+                    <option value="all">All Types</option>
+                    <option value="Legend">Legend</option>
+                    <option value="Minion">Minion</option>
+                    <option value="Barrier">Barrier</option>
+                    <option value="Item">Item</option>
+                    <option value="Anchor">Anchor</option>
+                    <option value="Action">Action / Re-Action</option>
+                </select>
+                <select id="db-color" onchange="renderBuilderCatalog()">
+                    <option value="all">All Colors</option>
+                    <option value="Red">Red</option>
+                    <option value="Purple">Purple</option>
+                    <option value="Green">Green</option>
+                    <option value="Blue">Blue</option>
+                    <option value="Yellow">Yellow</option>
+                    <option value="White">White</option>
+                    <option value="N/A">Neutral</option>
+                </select>
+                <select id="db-realm" onchange="renderBuilderCatalog()">
+                    <option value="all">All Realms</option>
+                    <option value="Tech">Tech</option>
+                    <option value="Magic">Magic</option>
+                    <option value="Fantasy">Fantasy</option>
+                </select>
+                <select id="db-cost" onchange="renderBuilderCatalog()">
+                    <option value="all">All Costs</option>
+                    <option value="0">Cost 0</option>
+                    <option value="1">Cost 1</option>
+                    <option value="2">Cost 2</option>
+                    <option value="3">Cost 3</option>
+                    <option value="4">Cost 4</option>
+                    <option value="5+">Cost 5+</option>
+                </select>
+                <label class="db-alt-pill" style="font-size:12px; white-space:nowrap;">
+                    <input type="checkbox" id="db-alt-only" onchange="renderBuilderCatalog()" style="accent-color:#ffd700;"> ✨ Alt
+                </label>
+            </div>
+
+            <div id="builder-catalog-grid" class="builder-catalog-grid">
+                <div style="color:#94a3b8; font-size:13px;">Loading official catalog...</div>
+            </div>
+        </div>
+
+        <!-- RIGHT: Active Deck, Cloud Decks & Stats -->
+        <div class="db-panel">
+            <!-- Saved Cloud Decks Panel (visible when signed in) -->
+            <div id="cloud-decks-panel" style="display:none; background:#090d18; border:1px solid #26314d; border-radius:8px; padding:10px; margin-bottom:12px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                    <strong style="font-size:12px; color:#69f0ae;">☁️ My Saved Cloud Decks</strong>
+                    <span id="cloud-decks-count" style="font-size:11px; color:#94a3b8;">0 decks</span>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <select id="cloud-decks-select" style="flex:1; min-width:160px; background:#0b1020; color:#fff; border:1px solid #334155; border-radius:6px; padding:6px 8px; font-size:12px;"></select>
+                    <button class="btn btn-cyan" style="padding:5px 10px; font-size:11.5px;" onclick="loadSelectedCloudDeck()">Load</button>
+                    <button class="btn btn-outline" style="padding:5px 10px; font-size:11.5px;" onclick="duplicateSelectedCloudDeck()">Duplicate</button>
+                    <button class="btn" style="padding:5px 10px; font-size:11.5px; background:#7f1d1d; color:#fff; border-color:#ef4444;" onclick="deleteSelectedCloudDeck()">Delete</button>
+                </div>
+            </div>
+
+            <!-- Deck Name & Precon Loader -->
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                <input id="deck-name-input" type="text" value="My Fractures Universe" oninput="saveDraftToLocal()" placeholder="Enter Deck Name..." style="flex:1; min-width:180px; background:#090d18; color:#fff; border:1px solid #334155; border-radius:6px; padding:8px 10px; font-size:13px; font-weight:700;">
+                <select id="precon-template-select" onchange="loadPreconTemplate(this.value); this.value='';" style="background:#090d18; color:#ffd54f; border:1px solid #334155; border-radius:6px; padding:8px 10px; font-size:12px; font-weight:700;">
+                    <option value="">Load Starter Template...</option>
+                    <option value="starter">Fractures in Time Starter</option>
+                    <option value="tech">Tech Vanguard (Aggro)</option>
+                    <option value="magic">Arcane Flow (Control)</option>
+                </select>
+            </div>
+
+            <!-- Legality & Breakdown -->
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+                <span id="deck-legality-badge" class="legality-pill legality-warn">Needs 40 Main &bull; 5 Barriers</span>
+                <span id="deck-breakdown-text" style="font-size:11.5px; color:#94a3b8;">Colors: None</span>
+            </div>
+
+            <!-- Cost Curve -->
+            <div id="deck-cost-curve" class="curve-bars"></div>
+
+            <!-- Zone Tabs -->
+            <div class="deck-zone-tabs">
+                <button id="tab-main" class="deck-zone-tab active" onclick="setActiveZoneTab('main')">Main (<span id="cnt-main">0</span>/40)</button>
+                <button id="tab-reaction" class="deck-zone-tab" onclick="setActiveZoneTab('reaction')">Re/Action (<span id="cnt-reaction">0</span>/10)</button>
+                <button id="tab-barrier" class="deck-zone-tab" onclick="setActiveZoneTab('barrier')">Barriers (<span id="cnt-barrier">0</span>/5)</button>
+                <button id="tab-side" class="deck-zone-tab" onclick="setActiveZoneTab('side')">Side-Rift (<span id="cnt-side">0</span>)</button>
+                <button class="deck-zone-tab" style="margin-left:auto; color:#fca5a5; border-color:#7f1d1d;" onclick="clearCurrentDeck()">Clear</button>
+            </div>
+
+            <div id="active-zone-list" class="deck-list-scroll"></div>
+
+            <!-- Save & Play Actions -->
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; border-top:1px solid #26314d; padding-top:12px;">
+                <button class="btn btn-green" style="flex:1; min-width:150px;" onclick="handleSaveDeckClick()">💾 Save Deck to Cloud</button>
+                <button class="btn btn-gold" style="flex:1; min-width:150px;" onclick="playWithThisDeck()">▶ Play With This Deck</button>
+            </div>
+            <div id="draft-status-note" style="font-size:11px; color:#94a3b8; margin-top:6px;">Draft auto-saved locally in browser.</div>
+        </div>
+    </div>
+
+    <div id="builder-toast" class="builder-toast"></div>
+    <div id="site-footer-mount"></div>
+
+    <!-- Card Preview Modal -->
+    <div id="web-card-modal" class="modal-hidden" onclick="if(event.target===this) closeWebCardModal()">
+        <div class="modal-content" style="max-width:740px;">
+            <button class="btn btn-outline" onclick="closeWebCardModal()" style="float:right; padding:4px 10px; font-size:12px;">✕ Close</button>
+            <div style="display:flex; gap:20px; flex-wrap:wrap; align-items:flex-start;">
+                <img id="wcm-img" src="" alt="" style="width:240px; border-radius:8px; border:2px solid var(--tech-cyan);">
+                <div style="flex:1; min-width:220px;">
+                    <h2 id="wcm-name" style="margin:0 0 8px 0; color:#ffd700;"></h2>
+                    <div id="wcm-meta" style="font-size:12.5px; color:var(--tech-cyan); font-weight:700; margin-bottom:10px;"></div>
+                    <div id="wcm-stats" style="font-size:13px; color:#fff; font-weight:800; margin-bottom:12px;"></div>
+                    <p id="wcm-text" style="font-size:13.5px; color:#cbd5e1; line-height:1.6; white-space:pre-line;"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- D-Ranger Club Auth Modal -->
+    <div id="web-club-modal" class="modal-hidden" onclick="if(event.target===this) closeWebClubModal()">
+        <div class="modal-content" style="max-width:440px;">
+            <button class="btn btn-outline" onclick="closeWebClubModal()" aria-label="Close modal" style="float:right; padding:4px 10px; font-size:14px; line-height:1; display:inline-flex; align-items:center; justify-content:center;">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="2" y1="2" x2="12" y2="12"/><line x1="12" y1="2" x2="2" y2="12"/></svg>
+            </button>
+            <h2 style="margin:0 0 6px 0; color:var(--crystal-green);">D-Ranger Club Account</h2>
+            <p id="wc-modal-prompt" style="font-size:12.5px; color:var(--text-muted); margin:0 0 14px 0;">Sign in or create a free account to sync your cloud decks between the web portal and Digital Origins.</p>
+            <div id="web-club-logged-out">
+                <div style="display:flex; gap:8px; margin-bottom:12px;">
+                    <button id="wc-tab-in" class="btn btn-cyan" style="flex:1; padding:6px; font-size:12px;" onclick="setWebClubMode('signin')">Sign In</button>
+                    <button id="wc-tab-up" class="btn btn-green" style="flex:1; padding:6px; font-size:12px;" onclick="setWebClubMode('signup')">Create Account</button>
+                </div>
+                <input id="wc-username" type="text" placeholder="Duelist Handle (Sign Up only)" style="display:none; width:100%; margin-bottom:8px; background:#090d18; color:#fff; border:1px solid #334155; border-radius:6px; padding:8px; font-size:13px;">
+                <input id="wc-email" type="email" placeholder="Email Address" style="width:100%; margin-bottom:8px; background:#090d18; color:#fff; border:1px solid #334155; border-radius:6px; padding:8px; font-size:13px;">
+                <input id="wc-password" type="password" placeholder="Password" style="width:100%; margin-bottom:12px; background:#090d18; color:#fff; border:1px solid #334155; border-radius:6px; padding:8px; font-size:13px;">
+                <div id="wc-status" style="display:none; font-size:12px; margin-bottom:10px;"></div>
+                <button class="btn btn-green" style="width:100%;" onclick="submitWebClubAuth()">Continue ▶</button>
+            </div>
+            <div id="web-club-logged-in" style="display:none;">
+                <div id="wc-profile-info" style="font-size:13px; color:#fff; margin-bottom:14px;"></div>
+                <div style="display:flex; gap:8px;">
+                    <a href="UofL_v5.html" class="btn btn-gold" style="flex:1;">Launch Digital Origins</a>
+                    <button class="btn btn-outline" onclick="webClubSignOut()">Sign Out</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="site_shared.js"></script>
+    <script>
+        const DRAFT_STORAGE_KEY = 'uofl_guest_deck_draft';
+        let builderState = {
+            deckId: null,
+            name: 'My Fractures Universe',
+            main: [],      // array of card IDs
+            reaction: [],  // array of card IDs
+            barriers: [],  // array of card IDs
+            side: []       // array of card IDs
+        };
+        let activeZoneTab = 'main';
+        let cloudUniversesList = [];
+
+        function showBuilderToast(msg) {
+            const t = document.getElementById('builder-toast');
+            if (!t) return;
+            t.textContent = msg;
+            t.style.display = 'block';
+            clearTimeout(window._builderToastTimer);
+            window._builderToastTimer = setTimeout(() => { t.style.display = 'none'; }, 3600);
+        }
+
+        function findCatalogCard(idOrName) {
+            if (!idOrName || !Array.isArray(webCards)) return null;
+            const key = String(idOrName).toLowerCase();
+            return webCards.find(c =>
+                String(c.id || '').toLowerCase() === key ||
+                String(c.code || '').toLowerCase() === key ||
+                String(c.legacyId || '').toLowerCase() === key ||
+                String(c.name || '').toLowerCase() === key
+            ) || null;
+        }
+
+        function saveDraftToLocal() {
+            const nameEl = document.getElementById('deck-name-input');
+            if (nameEl) builderState.name = nameEl.value.trim() || 'My Fractures Universe';
+            try {
+                localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(builderState));
+                const note = document.getElementById('draft-status-note');
+                if (note) note.textContent = `Draft auto-saved locally (${new Date().toLocaleTimeString()}).`;
+            } catch (e) {}
+        }
+
+        function loadDraftFromLocal() {
+            try {
+                const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object') {
+                    builderState = {
+                        deckId: parsed.deckId || null,
+                        name: parsed.name || 'My Fractures Universe',
+                        main: Array.isArray(parsed.main) ? parsed.main : [],
+                        reaction: Array.isArray(parsed.reaction) ? parsed.reaction : [],
+                        barriers: Array.isArray(parsed.barriers) ? parsed.barriers : [],
+                        side: Array.isArray(parsed.side) ? parsed.side : []
+                    };
+                    const nameEl = document.getElementById('deck-name-input');
+                    if (nameEl) nameEl.value = builderState.name;
+                }
+            } catch (e) {}
+        }
+
+        function setActiveZoneTab(tab) {
+            activeZoneTab = tab;
+            ['main', 'reaction', 'barrier', 'side'].forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                if (btn) btn.classList.toggle('active', t === tab);
+            });
+            renderActiveDeckZone();
+        }
+
+        function addCardToBuilder(card, forceZone) {
+            if (!card) return;
+            const cid = card.code || card.id;
+            const cType = (card.type || '').toLowerCase();
+
+            if (forceZone === 'side') {
+                if (builderState.side.length >= 15) {
+                    showBuilderToast('Side-Rift limit reached (15 cards max).');
+                    return;
+                }
+                builderState.side.push(cid);
+                saveDraftToLocal();
+                renderActiveDeckZone();
+                return;
+            }
+
+            if (cType.includes('barrier')) {
+                if (builderState.barriers.includes(cid)) {
+                    showBuilderToast('Each Barrier in your 5-Barrier deck must be unique.');
+                    return;
+                }
+                if (builderState.barriers.length >= 5) {
+                    showBuilderToast('Barrier Deck is full (5/5).');
+                    return;
+                }
+                builderState.barriers.push(cid);
+            } else if (cType.includes('action') || cType.includes('reaction') || cType.includes('re-action')) {
+                if (builderState.reaction.includes(cid)) {
+                    showBuilderToast('Re/Action Deck allows max 1 copy per card.');
+                    return;
+                }
+                if (builderState.reaction.length >= 10) {
+                    showBuilderToast('Re/Action Deck is full (10/10).');
+                    return;
+                }
+                builderState.reaction.push(cid);
+            } else {
+                const maxCopies = 4;
+                const count = builderState.main.filter(x => x === cid).length;
+                if (count >= maxCopies) {
+                    showBuilderToast(`Max ${maxCopies} copies of "${card.name}" in Main Universe.`);
+                    return;
+                }
+                builderState.main.push(cid);
+            }
+
+            saveDraftToLocal();
+            renderActiveDeckZone();
+        }
+
+        function removeOneFromZone(zone, cid) {
+            const arr = builderState[zone];
+            if (!Array.isArray(arr)) return;
+            const idx = arr.indexOf(cid);
+            if (idx !== -1) arr.splice(idx, 1);
+            saveDraftToLocal();
+            renderActiveDeckZone();
+        }
+
+        function clearCurrentDeck() {
+            builderState.deckId = null;
+            builderState.main = [];
+            builderState.reaction = [];
+            builderState.barriers = [];
+            builderState.side = [];
+            saveDraftToLocal();
+            renderActiveDeckZone();
+            showBuilderToast('Cleared current deck.');
+        }
+
+        function loadPreconTemplate(key) {
+            if (!key || !webCards.length) return;
+            const bar = webCards.filter(c => (c.type || '').toLowerCase().includes('barrier'));
+            const reac = webCards.filter(c => /action|reaction/i.test(c.type || ''));
+            const nonBar = webCards.filter(c => !/barrier|action|reaction/i.test(c.type || ''));
+
+            let pool = nonBar;
+            let title = 'Starter: Fractures in Time';
+            if (key === 'tech') {
+                title = 'Starter: Tech Vanguard';
+                const tech = nonBar.filter(c => /tech/i.test(c.type || '') || /yellow|white/i.test(c.color || ''));
+                if (tech.length >= 15) pool = [...tech, ...nonBar];
+            } else if (key === 'magic') {
+                title = 'Starter: Arcane Flow';
+                const magic = nonBar.filter(c => /magic/i.test(c.type || '') || /purple|red|blue/i.test(c.color || ''));
+                if (magic.length >= 15) pool = [...magic, ...nonBar];
+            }
+
+            const pickedMain = [];
+            let idx = 0;
+            while (pickedMain.length < 40 && pool.length > 0) {
+                const c = pool[idx % pool.length];
+                const cid = c.code || c.id;
+                if (pickedMain.filter(x => x === cid).length < 3) pickedMain.push(cid);
+                idx++;
+                if (idx > 400) break;
+            }
+
+            builderState = {
+                deckId: null,
+                name: title,
+                main: pickedMain,
+                reaction: reac.slice(0, 10).map(c => c.code || c.id),
+                barriers: bar.slice(0, 5).map(c => c.code || c.id),
+                side: []
+            };
+            const nameEl = document.getElementById('deck-name-input');
+            if (nameEl) nameEl.value = title;
+            saveDraftToLocal();
+            renderActiveDeckZone();
+            showBuilderToast(`Loaded template: ${title}`);
+        }
+
+        function renderActiveDeckZone() {
+            document.getElementById('cnt-main').textContent = builderState.main.length;
+            document.getElementById('cnt-reaction').textContent = builderState.reaction.length;
+            document.getElementById('cnt-barrier').textContent = builderState.barriers.length;
+            document.getElementById('cnt-side').textContent = builderState.side.length;
+
+            // Legality & Color/Realm breakdown
+            const legEl = document.getElementById('deck-legality-badge');
+            const isLegal = builderState.main.length >= 40 && builderState.main.length <= 50 && builderState.barriers.length === 5 && builderState.reaction.length <= 10;
+            if (legEl) {
+                legEl.className = `legality-pill ${isLegal ? 'legality-ok' : 'legality-warn'}`;
+                legEl.textContent = isLegal
+                    ? '✓ Legal Universe Deck'
+                    : `Needs ${Math.max(0, 40 - builderState.main.length)} Main • ${builderState.barriers.length}/5 Barriers`;
+            }
+
+            const colorCounts = {};
+            const realmCounts = {};
+            const curve = [0, 0, 0, 0, 0, 0, 0];
+            builderState.main.forEach(cid => {
+                const c = findCatalogCard(cid);
+                if (!c) return;
+                const col = c.color && c.color !== 'N/A' ? c.color : 'Neutral';
+                colorCounts[col] = (colorCounts[col] || 0) + 1;
+                const t = c.type || '';
+                if (/tech/i.test(t)) realmCounts.Tech = (realmCounts.Tech || 0) + 1;
+                if (/magic/i.test(t)) realmCounts.Magic = (realmCounts.Magic || 0) + 1;
+                if (/fantasy/i.test(t)) realmCounts.Fantasy = (realmCounts.Fantasy || 0) + 1;
+                const numCost = parseInt(c.cost, 10);
+                if (!isNaN(numCost)) curve[Math.min(6, Math.max(0, numCost))]++;
+            });
+
+            const bdEl = document.getElementById('deck-breakdown-text');
+            if (bdEl) {
+                const cols = Object.entries(colorCounts).map(([k, v]) => `${k}:${v}`).join(' ');
+                const rlms = Object.entries(realmCounts).map(([k, v]) => `${k}:${v}`).join(' ');
+                bdEl.textContent = [cols ? `Colors: ${cols}` : '', rlms ? `Realms: ${rlms}` : ''].filter(Boolean).join(' | ') || 'No cards added yet';
+            }
+
+            const curveEl = document.getElementById('deck-cost-curve');
+            if (curveEl) {
+                const maxVal = Math.max(1, ...curve);
+                curveEl.innerHTML = curve.map((cnt, i) => `
+                    <div class="curve-col">
+                        <span class="curve-cnt">${cnt}</span>
+                        <div class="curve-bar-fill" style="height:${Math.round((cnt / maxVal) * 34) + 2}px;"></div>
+                        <span class="curve-lbl">${i === 6 ? '6+' : i}</span>
+                    </div>
+                `).join('');
+            }
+
+            const listEl = document.getElementById('active-zone-list');
+            if (!listEl) return;
+            const zoneIds = builderState[activeZoneTab] || [];
+            if (!zoneIds.length) {
+                listEl.innerHTML = '<div style="color:#94a3b8; font-size:12px; padding:16px; text-align:center;">No cards in this zone yet. Click any card on the left to add it.</div>';
+                return;
+            }
+
+            const grouped = new Map();
+            zoneIds.forEach(cid => grouped.set(cid, (grouped.get(cid) || 0) + 1));
+
+            listEl.innerHTML = '';
+            grouped.forEach((qty, cid) => {
+                const c = findCatalogCard(cid) || { name: cid, type: 'Card', cost: '-', color: 'N/A', url: `Card_Images/${cid}.webp` };
+                const row = document.createElement('div');
+                row.className = 'deck-row-item';
+                row.innerHTML = `
+                    <div style="min-width:0; flex:1; cursor:pointer;" title="Click to inspect">
+                        <div style="font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${c.name}</div>
+                        <div style="font-size:10.5px; color:#94a3b8;">${c.type || ''} &bull; Cost ${c.cost ?? '-'}</div>
+                    </div>
+                    <div class="deck-row-qty">
+                        <button type="button" title="Remove 1">−</button>
+                        <span style="min-width:18px; text-align:center; font-weight:800; color:#ffd54f;">${qty}</span>
+                        <button type="button" title="Add 1">+</button>
+                    </div>
+                `;
+                row.firstElementChild.onclick = () => openWebCardModal(c);
+                const [minusBtn, , plusBtn] = row.querySelector('.deck-row-qty').children;
+                minusBtn.onclick = () => removeOneFromZone(activeZoneTab, cid);
+                plusBtn.onclick = () => addCardToBuilder(c, activeZoneTab === 'side' ? 'side' : undefined);
+                listEl.appendChild(row);
+            });
+        }
+
+        function renderBuilderCatalog() {
+            const grid = document.getElementById('builder-catalog-grid');
+            const countEl = document.getElementById('builder-catalog-count');
+            if (!grid || !Array.isArray(webCards)) return;
+
+            const q = (document.getElementById('db-search')?.value || '').toLowerCase().trim();
+            const tp = document.getElementById('db-type')?.value || 'all';
+            const col = document.getElementById('db-color')?.value || 'all';
+            const rlm = document.getElementById('db-realm')?.value || 'all';
+            const cst = document.getElementById('db-cost')?.value || 'all';
+            const altOnly = document.getElementById('db-alt-only')?.checked || false;
+
+            const filtered = webCards.filter(c => {
+                if (q && !(c.name || '').toLowerCase().includes(q) && !(c.text || '').toLowerCase().includes(q) && !(c.code || c.id || '').toLowerCase().includes(q)) return false;
+                if (tp !== 'all' && !(c.type || '').toLowerCase().includes(tp.toLowerCase())) return false;
+                if (col !== 'all' && (c.color || 'N/A').toLowerCase() !== col.toLowerCase()) return false;
+                if (rlm !== 'all' && !(c.type || '').toLowerCase().includes(rlm.toLowerCase())) return false;
+                if (cst !== 'all') {
+                    const num = parseInt(c.cost, 10);
+                    if (cst === '5+') { if (isNaN(num) || num < 5) return false; }
+                    else if (String(num) !== cst) return false;
+                }
+                if (altOnly && !(c.isAlt === true || /-\d+-\d+$/.test(c.code || c.id || '') || /\(alt\)/i.test(c.name || ''))) return false;
+                return true;
+            });
+
+            if (countEl) countEl.textContent = `Showing ${filtered.length} of ${webCards.length} Live cards`;
+            grid.innerHTML = '';
+
+            filtered.forEach(card => {
+                const isBar = (card.type || '').toLowerCase().includes('barrier');
+                const tile = document.createElement('div');
+                tile.className = `builder-card-tile ${isBar ? 'is-barrier' : ''}`;
+                tile.innerHTML = `
+                    <img src="${card.url}" alt="${card.name}" loading="lazy" onerror="handleWebCardImgError(this)">
+                    <div class="builder-card-tile-meta">
+                        <span class="builder-card-tile-name" title="${card.name}">${card.name}</span>
+                        <span style="color:#ffd54f; font-weight:800;">${card.cost ?? '-'}</span>
+                    </div>
+                    <div class="builder-tile-actions">
+                        <button type="button" class="btn-add-main">+ Deck</button>
+                        <button type="button" class="btn-add-side">+ Side</button>
+                        <button type="button" class="btn-inspect">🔍</button>
+                    </div>
+                `;
+                tile.querySelector('img').onclick = () => addCardToBuilder(card);
+                tile.querySelector('.btn-add-main').onclick = (e) => { e.stopPropagation(); addCardToBuilder(card); };
+                tile.querySelector('.btn-add-side').onclick = (e) => { e.stopPropagation(); addCardToBuilder(card, 'side'); };
+                tile.querySelector('.btn-inspect').onclick = (e) => { e.stopPropagation(); openWebCardModal(card); };
+                grid.appendChild(tile);
+            });
+        }
+
+        async function refreshBuilderCloudDecks() {
+            const panel = document.getElementById('cloud-decks-panel');
+            const sel = document.getElementById('cloud-decks-select');
+            const cnt = document.getElementById('cloud-decks-count');
+            if (!webSbClient || !webUser) {
+                if (panel) panel.style.display = 'none';
+                return;
+            }
+            if (panel) panel.style.display = 'block';
+            try {
+                const { data, error } = await webSbClient
+                    .from('universes')
+                    .select('*')
+                    .eq('user_id', webUser.id)
+                    .order('updated_at', { ascending: false });
+                if (error) throw error;
+                cloudUniversesList = data || [];
+                if (cnt) cnt.textContent = `${cloudUniversesList.length} deck${cloudUniversesList.length === 1 ? '' : 's'}`;
+                if (sel) {
+                    sel.innerHTML = cloudUniversesList.length
+                        ? cloudUniversesList.map(u => `<option value="${u.id}">${u.title} (${u.main_count || 0}M / ${u.reaction_count || 0}R / ${u.barrier_count || 0}B)</option>`).join('')
+                        : '<option value="">No saved cloud decks yet</option>';
+                }
+            } catch (e) {
+                console.warn('Cloud decks fetch error:', e);
+            }
+        }
+
+        function loadSelectedCloudDeck() {
+            const sel = document.getElementById('cloud-decks-select');
+            if (!sel || !sel.value) return;
+            const u = cloudUniversesList.find(x => String(x.id) === String(sel.value));
+            if (!u) return;
+            const dd = u.deck_data || {};
+            builderState = {
+                deckId: u.id,
+                name: u.title || 'My Universe',
+                main: Array.isArray(dd.mainDeck) ? [...dd.mainDeck] : [],
+                reaction: Array.isArray(dd.reactionDeck) ? [...dd.reactionDeck] : [],
+                barriers: Array.isArray(dd.barriers) ? [...dd.barriers] : [],
+                side: Array.isArray(dd.sideDeck) ? [...dd.sideDeck] : []
+            };
+            const nameEl = document.getElementById('deck-name-input');
+            if (nameEl) nameEl.value = builderState.name;
+            saveDraftToLocal();
+            renderActiveDeckZone();
+            showBuilderToast(`Loaded "${builderState.name}" from Cloud.`);
+        }
+
+        function duplicateSelectedCloudDeck() {
+            loadSelectedCloudDeck();
+            builderState.deckId = null;
+            builderState.name = `${builderState.name} (Copy)`;
+            const nameEl = document.getElementById('deck-name-input');
+            if (nameEl) nameEl.value = builderState.name;
+            saveDraftToLocal();
+            showBuilderToast('Duplicated deck—click Save Deck to store as a new Cloud Universe.');
+        }
+
+        async function deleteSelectedCloudDeck() {
+            const sel = document.getElementById('cloud-decks-select');
+            if (!sel || !sel.value || !webSbClient || !webUser) return;
+            const id = sel.value;
+            const { error } = await webSbClient.from('universes').delete().eq('id', id).eq('user_id', webUser.id);
+            if (error) {
+                showBuilderToast('Delete failed: ' + error.message);
+                return;
+            }
+            if (String(builderState.deckId) === String(id)) builderState.deckId = null;
+            await refreshBuilderCloudDecks();
+            showBuilderToast('Deleted deck from Cloud.');
+        }
+
+        async function saveDeckToSupabase() {
+            if (!webSbClient) return false;
+            const { data: sessionData } = await webSbClient.auth.getSession();
+            const activeUser = sessionData?.session?.user || webUser;
+            if (!activeUser) return false;
+
+            const deckName = (document.getElementById('deck-name-input')?.value || builderState.name || 'My Fractures Universe').trim();
+            builderState.name = deckName;
+            saveDraftToLocal();
+
+            const deckDataObj = {
+                mainDeck: [...builderState.main],
+                reactionDeck: [...builderState.reaction],
+                barriers: [...builderState.barriers],
+                sideDeck: [...builderState.side]
+            };
+
+            const firstBar = findCatalogCard(builderState.barriers[0]);
+            const firstMain = findCatalogCard(builderState.main[0]);
+            const coverCardId = (firstMain && (firstMain.code || firstMain.id)) || (firstBar && (firstBar.code || firstBar.id)) || null;
+            const barrierColors = Array.from(new Set(builderState.barriers.map(id => findCatalogCard(id)?.color).filter(Boolean)));
+            const isLegal = builderState.main.length >= 40 && builderState.main.length <= 50 && builderState.barriers.length === 5 && builderState.reaction.length <= 10;
+
+            const payload = {
+                user_id: activeUser.id,
+                title: deckName,
+                is_public: false,
+                realm_focus: 'Mixed',
+                barrier_colors: barrierColors,
+                cover_card_id: coverCardId,
+                deck_data: deckDataObj,
+                main_count: builderState.main.length,
+                barrier_count: builderState.barriers.length,
+                reaction_count: builderState.reaction.length,
+                is_legal: isLegal
+            };
+
+            const existing = cloudUniversesList.find(u =>
+                (builderState.deckId && String(u.id) === String(builderState.deckId)) ||
+                (u.title && u.title.toLowerCase() === deckName.toLowerCase())
+            );
+
+            let res;
+            if (existing) {
+                res = await webSbClient.from('universes').update(payload).eq('id', existing.id).eq('user_id', activeUser.id).select().single();
+            } else {
+                res = await webSbClient.from('universes').insert(payload).select().single();
+            }
+
+            if (res.error) {
+                showBuilderToast('Cloud save error: ' + res.error.message);
+                return false;
+            }
+            if (res.data && res.data.id) {
+                builderState.deckId = res.data.id;
+                saveDraftToLocal();
+            }
+            await refreshBuilderCloudDecks();
+            showBuilderToast(`✅ Saved "${deckName}" to your Cloud Account!`);
+            return true;
+        }
+
+        async function handleSaveDeckClick() {
+            saveDraftToLocal();
+            const sessionRes = webSbClient ? await webSbClient.auth.getSession() : null;
+            const activeUser = sessionRes?.data?.session?.user || webUser;
+            if (!activeUser) {
+                try { sessionStorage.setItem('uofl_pending_deck_save', '1'); } catch (e) {}
+                const promptEl = document.getElementById('wc-modal-prompt');
+                if (promptEl) promptEl.textContent = 'Create a free Duelist account or sign in to save your deck and use it in online matches.';
+                if (typeof setWebClubMode === 'function') setWebClubMode('signup');
+                if (typeof openWebClubModal === 'function') openWebClubModal();
+                return;
+            }
+            await saveDeckToSupabase();
+        }
+
+        window.completePendingDeckSave = async function() {
+            try {
+                if (sessionStorage.getItem('uofl_pending_deck_save') === '1') {
+                    sessionStorage.removeItem('uofl_pending_deck_save');
+                    await refreshBuilderCloudDecks();
+                    await saveDeckToSupabase();
+                    if (typeof closeWebClubModal === 'function') closeWebClubModal();
+                } else {
+                    await refreshBuilderCloudDecks();
+                }
+            } catch (e) {}
+        };
+
+        function playWithThisDeck() {
+            saveDraftToLocal();
+            const targetId = builderState.deckId ? encodeURIComponent(builderState.deckId) : 'draft';
+            window.location.href = `UofL_v5.html?deck=${targetId}`;
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            loadDraftFromLocal();
+            renderActiveDeckZone();
+            // Wait briefly for site_shared.js loadWebsiteCardDatabase() & Supabase session
+            const waitForCards = setInterval(() => {
+                if (Array.isArray(webCards) && webCards.length > 0) {
+                    clearInterval(waitForCards);
+                    renderBuilderCatalog();
+                    renderActiveDeckZone();
+                }
+            }, 120);
+            setTimeout(() => clearInterval(waitForCards), 8000);
+            setTimeout(() => refreshBuilderCloudDecks(), 500);
+        });
+    </script>
+</body>
+</html>

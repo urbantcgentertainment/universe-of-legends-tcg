@@ -818,6 +818,46 @@
             flex-grow: 1;
             min-height: 0;
         }
+        .catalog-card-wrap {
+            position: relative;
+            width: 100%;
+            display: block;
+        }
+        .catalog-card-wrap .card-thumb {
+            width: 100%;
+            display: block;
+        }
+        .playtest-pill-badge {
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            background: linear-gradient(135deg, #ffb300, #ff6f00);
+            color: #090a10;
+            font-size: 8.5px;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            padding: 1px 5px;
+            border-radius: 3px;
+            border: 1px solid #ffe082;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.8);
+            pointer-events: none;
+            z-index: 5;
+            text-transform: uppercase;
+        }
+        .detail-playtest-pill {
+            display: inline-block;
+            margin-left: 6px;
+            vertical-align: middle;
+            background: linear-gradient(135deg, #ffb300, #ff6f00);
+            color: #090a10;
+            font-size: 9.5px;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px solid #ffe082;
+            text-transform: uppercase;
+        }
 
         /* 5 Barrier Crystal Color Badges */
         .color-badge {
@@ -1021,6 +1061,10 @@
             transition: transform 0.15s ease-in-out, box-shadow 0.15s, border-color 0.15s;
             background-color: #161824;
             touch-action: none;
+        }
+        .play-card.barrier-horizontal {
+            width: 168px !important;
+            aspect-ratio: 3.5 / 2.5 !important;
         }
         .play-card:hover {
             border-color: var(--tech-cyan);
@@ -4868,7 +4912,10 @@
         <div id="builder-right">
             <div class="catalog-header">
                 <span id="catalog-count-badge">Catalog (149)</span>
-                <button id="toggle-barrier-filter-btn" class="btn-filter-toggle" onclick="toggleBarrierFilter()">Filter: ON</button>
+                <div style="display:flex; align-items:center; gap:6px;">
+                    <button id="toggle-playtest-only-btn" class="btn-filter-toggle" style="display:none; background:rgba(255,179,0,0.16); border-color:#ffb300; color:#ffd54f;" onclick="togglePlaytestOnlyFilter()">🧪 Playtest Only: OFF</button>
+                    <button id="toggle-barrier-filter-btn" class="btn-filter-toggle" onclick="toggleBarrierFilter()">Filter: ON</button>
+                </div>
             </div>
             <div class="catalog-search-bar">
                 <input id="catalog-search" type="text" placeholder="Search or syntax (c:red t:legend k:spark atk>=3)..." oninput="filterCatalog()">
@@ -6063,6 +6110,22 @@
         </div>
     </div>
 
+    <!-- ================= CHOOSE DECK FOR SOLO SANDBOX MODAL ================= -->
+    <div id="choose-deck-sandbox-modal" class="modal-hidden" onclick="if(event.target===this) closeChooseDeckSandboxModal()">
+        <div class="modal-content" style="max-width: 520px; width: 92vw; border-color: #00e5ff; background: #0e1220;">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #2a2c3d; padding-bottom:10px; margin-bottom:14px;">
+                <span style="font-size:16px; font-weight:900; color:#00e5ff; letter-spacing:0.8px;">🧪 CHOOSE YOUR DECK</span>
+                <button class="btn-red" onclick="closeChooseDeckSandboxModal()" style="padding:3px 9px; font-size:11px;">✕</button>
+            </div>
+            <p style="font-size:12.5px; color:#cbd5e1; margin:0 0 12px 0;">Select any saved Cloud deck, Shared deck, or Preconstructed deck to launch straight into Solo Sandbox:</p>
+            <select id="sandbox-deck-select" style="width:100%; padding:10px 12px; background:#090d18; border:1px solid #334155; border-radius:8px; color:#fff; font-size:13px; margin-bottom:16px;"></select>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button class="btn-green" onclick="confirmChooseDeckSandbox()" style="flex:1; padding:10px 14px; font-size:13px; font-weight:800;">▶ Launch Solo Sandbox</button>
+                <button class="btn-blue" onclick="closeChooseDeckSandboxModal(); goToDeckBuilder();" style="padding:10px 14px; font-size:12.5px;">🛠️ Open Deck Builder</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ================= MATCH VICTORY / DEFEAT MODAL (PVP PHASE 3) ================= -->
     <div id="pvp-victory-modal" class="modal-hidden">
         <div class="modal-content" style="max-width: 540px; text-align: center; border-color: #ffd700; box-shadow: 0 0 50px rgba(255, 215, 0, 0.45); background: #0c0e18;">
@@ -6312,14 +6375,14 @@
             </div>
 
             <div id="card-effect-flyout" class="modal-hidden" style="background: transparent !important; backdrop-filter: none !important; pointer-events: none !important;">
-                <div class="modal-content" style="pointer-events: auto !important; position: fixed !important; right: 24px; top: 96px; max-width: 390px !important; width: 370px !important; background: rgba(12, 16, 28, 0.98) !important; border: 2px solid #00e5ff !important; border-radius: 10px; padding: 14px 16px; box-shadow: 0 12px 45px rgba(0,0,0,0.92);">
+                <div class="modal-content" style="pointer-events: auto !important; position: fixed !important; right: 24px; top: 96px; max-width: 390px !important; width: 370px !important; box-sizing: border-box !important; clip-path: none !important; background: rgba(12, 16, 28, 0.98) !important; border: 2px solid #00e5ff !important; border-radius: 10px; padding: 14px 16px; box-shadow: 0 12px 45px rgba(0,0,0,0.92);">
                     <div id="card-effect-flyout-title" style="font-size:12.5px; font-weight:900; color:#00e5ff; letter-spacing:0.6px; margin-bottom:6px;">✨ CARD EFFECT</div>
                     <div id="card-effect-flyout-card" style="font-size:13px; font-weight:800; color:#ffd700; margin-bottom:6px;"></div>
                     <div id="card-effect-flyout-text" style="font-size:12px; color:#e2e8f0; line-height:1.45; margin-bottom:10px; white-space:pre-wrap; max-height:160px; overflow-y:auto;"></div>
                     <div id="card-effect-flyout-hint" style="font-size:11px; color:#94a3b8; margin-bottom:12px;">Interact with the board to resolve this effect, then click OK to continue.</div>
-                    <div style="display:flex; gap:8px; justify-content:flex-end;">
-                        <button id="card-effect-flyout-skip-btn" class="btn-gray" onclick="skipCardEffectFlyout()" style="padding:6px 12px; font-size:11.5px;">Skip</button>
-                        <button id="card-effect-flyout-ok-btn" class="btn-green" onclick="confirmCardEffectFlyout()" style="padding:6px 18px; font-size:12px; font-weight:800;">OK</button>
+                    <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+                        <button id="card-effect-flyout-skip-btn" class="btn-gray" onclick="skipCardEffectFlyout()" style="padding:6px 12px; font-size:11.5px; white-space:nowrap;">Skip</button>
+                        <button id="card-effect-flyout-ok-btn" class="btn-green" onclick="confirmCardEffectFlyout()" style="padding:6px 16px; font-size:12px; font-weight:800; white-space:nowrap;">OK</button>
                     </div>
                 </div>
             </div>
@@ -8787,6 +8850,7 @@
             revealedCardIndices.clear();
 
             const nonBarrierCatalog = catalog.filter(c => {
+                if (typeof isCardVisibleToCurrentUser === 'function' && !isCardVisibleToCurrentUser(c)) return false;
                 const t = (c.type || '').toLowerCase();
                 const cid = (c.id || '').toLowerCase();
                 return !t.includes('barrier') && !cid.startsWith('barrier');
@@ -9011,6 +9075,7 @@
         function showPasscodeGate() {
             currentAccessRole = null;
             isAdminModeActive = false;
+            if (typeof refreshCatalogForAccessChange === 'function') refreshCatalogForAccessChange();
             try { sessionStorage.removeItem('uofl_auth_role'); } catch(e) {}
 
             try {
@@ -9135,6 +9200,7 @@
                 const pvpBtn = document.getElementById('start-pvp-btn');
                 if (pvpBtn) pvpBtn.style.display = 'inline-flex';
             }
+            if (typeof refreshCatalogForAccessChange === 'function') refreshCatalogForAccessChange();
         }
 
         async function logoutPasscode() {
@@ -9562,7 +9628,7 @@
             }
         }
 
-        function openPvPLobbyModal() {
+        async function openPvPLobbyModal() {
             if (!currentAccessRole) {
                 // If not authenticated yet, check if there is a pending match invite
                 if (sessionStorage.getItem('uofl_pending_room_code')) {
@@ -9572,6 +9638,16 @@
                     return;
                 }
             }
+
+            // Ensure cloud + sheet decks are loaded before populating PvP selects
+            try {
+                if (typeof sbCurrentUser !== 'undefined' && sbCurrentUser && (!sbCloudUniverses || sbCloudUniverses.length === 0) && typeof refreshCloudUniverses === 'function') {
+                    await refreshCloudUniverses();
+                }
+                if ((!savedDecksMap || Object.keys(savedDecksMap).length === 0) && typeof refreshSavedDecks === 'function') {
+                    await refreshSavedDecks();
+                }
+            } catch (e) {}
 
             populatePvPDeckSelects();
             switchPvPTab('host');
@@ -9605,40 +9681,190 @@
             if (modal) modal.className = 'modal-hidden';
         }
 
+        function getAllAvailableDecks() {
+            const seenNames = new Set();
+            const cloud = [];
+            const sheet = [];
+
+            if (typeof sbCloudUniverses !== 'undefined' && Array.isArray(sbCloudUniverses)) {
+                sbCloudUniverses.forEach(u => {
+                    if (!u || !u.title) return;
+                    const norm = u.title.trim().toLowerCase();
+                    seenNames.add(norm);
+                    const dd = u.deck_data || {};
+                    cloud.push({
+                        key: `cloud:${u.id}`,
+                        id: u.id,
+                        source: 'cloud',
+                        name: u.title,
+                        mainCount: u.main_count || (Array.isArray(dd.mainDeck) ? dd.mainDeck.length : 0),
+                        reactionCount: u.reaction_count || (Array.isArray(dd.reactionDeck) ? dd.reactionDeck.length : 0),
+                        barrierCount: u.barrier_count || (Array.isArray(dd.barriers) ? dd.barriers.length : 0),
+                        coverCardId: u.cover_card_id || null,
+                        deckData: dd
+                    });
+                });
+            }
+
+            const keys = Object.keys(savedDecksMap || {});
+            keys.forEach(k => {
+                const d = savedDecksMap[k];
+                if (!d || !d.deckName) return;
+                const norm = d.deckName.trim().toLowerCase();
+                if (seenNames.has(norm)) return;
+                seenNames.add(norm);
+                sheet.push({
+                    key: `sheet:${k}`,
+                    id: k,
+                    source: 'sheet',
+                    name: d.deckName,
+                    mainCount: d.mainCount || 0,
+                    reactionCount: d.reactionCount || 0,
+                    barrierCount: 5,
+                    raw: d
+                });
+            });
+
+            const precons = [
+                { key: 'precon:default', id: 'default', source: 'precon', name: 'Precon: Fractures in Time Starter (40M / 10R / 5B)', mainCount: 40, reactionCount: 10, barrierCount: 5 },
+                { key: 'precon:precon_tech', id: 'precon_tech', source: 'precon', name: 'Precon: Tech Vanguard (Aggro)', mainCount: 40, reactionCount: 10, barrierCount: 5 },
+                { key: 'precon:precon_magic', id: 'precon_magic', source: 'precon', name: 'Precon: Arcane Flow (Control)', mainCount: 40, reactionCount: 10, barrierCount: 5 }
+            ];
+
+            return { cloud, sheet, precons, all: [...cloud, ...sheet, ...precons] };
+        }
+
+        function resolveCatalogCardByIdOrName(idOrName) {
+            if (!idOrName || typeof catalog === 'undefined') return null;
+            if (typeof idOrName === 'object') return idOrName;
+            const key = String(idOrName).toLowerCase();
+            return catalog.find(c =>
+                String(c.id || '').toLowerCase() === key ||
+                String(c.code || '').toLowerCase() === key ||
+                String(c.legacyId || '').toLowerCase() === key ||
+                String(c.name || '').toLowerCase() === key
+            ) || null;
+        }
+
+        function loadDeckIntoActiveState(deckKey) {
+            if (!deckKey) return false;
+            try { localStorage.setItem('uofl_last_selected_deck', deckKey); } catch (e) {}
+
+            if (deckKey === '__active_built_deck__') {
+                return typeof mainDeck !== 'undefined' && mainDeck.length > 0;
+            }
+
+            if (deckKey === 'draft') {
+                try {
+                    const raw = localStorage.getItem('uofl_guest_deck_draft');
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        mainDeck = (parsed.main || []).map(resolveCatalogCardByIdOrName).filter(Boolean);
+                        reactionDeck = (parsed.reaction || []).map(resolveCatalogCardByIdOrName).filter(Boolean);
+                        barrierDeck = (parsed.barriers || []).map(resolveCatalogCardByIdOrName).filter(Boolean);
+                        if (typeof sideDeck !== 'undefined') sideDeck = (parsed.side || []).map(resolveCatalogCardByIdOrName).filter(Boolean);
+                        currentLoadedDeckName = parsed.name || 'Guest Draft';
+                        if (typeof updateDeckView === 'function') updateDeckView();
+                        return mainDeck.length > 0 || barrierDeck.length > 0;
+                    }
+                } catch (e) {}
+            }
+
+            const { all } = getAllAvailableDecks();
+            let entry = all.find(d => d.key === deckKey || String(d.id) === String(deckKey) || d.name.toLowerCase() === String(deckKey).toLowerCase());
+            if (!entry && !deckKey.includes(':')) {
+                entry = all.find(d => d.key === `cloud:${deckKey}` || d.key === `sheet:${deckKey}` || d.key === `precon:${deckKey}`);
+            }
+
+            if (entry && entry.source === 'cloud') {
+                const dd = entry.deckData || {};
+                mainDeck = (dd.mainDeck || []).map(resolveCatalogCardByIdOrName).filter(Boolean);
+                reactionDeck = (dd.reactionDeck || []).map(resolveCatalogCardByIdOrName).filter(Boolean);
+                barrierDeck = (dd.barriers || []).map(resolveCatalogCardByIdOrName).filter(Boolean);
+                if (typeof sideDeck !== 'undefined') sideDeck = (dd.sideDeck || []).map(resolveCatalogCardByIdOrName).filter(Boolean);
+                currentLoadedDeckName = entry.name;
+                if (typeof updateDeckView === 'function') updateDeckView();
+                return true;
+            }
+
+            if (entry && entry.source === 'sheet') {
+                const d = entry.raw || {};
+                let parsed = {};
+                try { parsed = typeof d.deckDataJson === 'object' ? d.deckDataJson : JSON.parse(d.deckDataJson || '{}'); } catch (e) {}
+                mainDeck = (parsed.mainDeck || []).map(resolveCatalogCardByIdOrName).filter(Boolean);
+                reactionDeck = (parsed.reactionDeck || []).map(resolveCatalogCardByIdOrName).filter(Boolean);
+                barrierDeck = (parsed.barriers || []).map(resolveCatalogCardByIdOrName).filter(Boolean);
+                if (typeof sideDeck !== 'undefined') sideDeck = (parsed.sideDeck || []).map(resolveCatalogCardByIdOrName).filter(Boolean);
+                currentLoadedDeckName = entry.name;
+                if (typeof updateDeckView === 'function') updateDeckView();
+                return true;
+            }
+
+            // Precon fallback
+            const pId = entry ? entry.id : deckKey.replace(/^precon:/, '');
+            const vis = (typeof isCardVisibleToCurrentUser === 'function') ? catalog.filter(isCardVisibleToCurrentUser) : catalog;
+            const bar = vis.filter(c => c.type && c.type.includes('Barrier'));
+            const reac = vis.filter(c => c.type && (c.type.includes('Action') || c.type.includes('Re-Action') || c.type.includes('Reaction')));
+            let pool = vis.filter(c => !c.type || (!c.type.includes('Barrier') && !c.type.includes('Action') && !c.type.includes('Reaction')));
+            if (pId === 'precon_tech') {
+                const tech = pool.filter(c => /tech/i.test(c.type || '') || /yellow|white/i.test(c.color || ''));
+                if (tech.length >= 15) pool = [...tech, ...pool];
+            } else if (pId === 'precon_magic') {
+                const magic = pool.filter(c => /magic/i.test(c.type || '') || /purple|red|blue/i.test(c.color || ''));
+                if (magic.length >= 15) pool = [...magic, ...pool];
+            }
+            barrierDeck = bar.slice(0, 5);
+            reactionDeck = reac.slice(0, 10);
+            mainDeck = [];
+            for (let i = 0; mainDeck.length < 40 && pool.length > 0 && i < 200; i++) {
+                mainDeck.push(pool[i % pool.length]);
+            }
+            currentLoadedDeckName = entry ? entry.name : 'Starter Deck';
+            if (typeof updateDeckView === 'function') updateDeckView();
+            return true;
+        }
+
+        function populateGroupedDeckSelect(sel, includeCurrentOption = false) {
+            if (!sel) return;
+            sel.innerHTML = '';
+            if (includeCurrentOption && typeof mainDeck !== 'undefined' && mainDeck.length > 0) {
+                const curOpt = document.createElement('option');
+                curOpt.value = '__active_built_deck__';
+                curOpt.text = `Current Deck (${mainDeck.length}M / ${reactionDeck.length}R / ${barrierDeck.length}B)`;
+                sel.appendChild(curOpt);
+            }
+            const { cloud, sheet, precons } = getAllAvailableDecks();
+            const addGroup = (label, items) => {
+                if (!items.length) return;
+                const grp = document.createElement('optgroup');
+                grp.label = label;
+                items.forEach(d => {
+                    const opt = document.createElement('option');
+                    opt.value = d.key;
+                    opt.text = d.source === 'precon' ? d.name : `${d.name} (${d.mainCount}M / ${d.reactionCount}R / ${d.barrierCount}B)`;
+                    grp.appendChild(opt);
+                });
+                sel.appendChild(grp);
+            };
+            addGroup('My Saved Decks (Cloud)', cloud);
+            addGroup('Shared / Saved Decks', sheet);
+            addGroup('Preconstructed Decks', precons);
+
+            try {
+                const lastKey = localStorage.getItem('uofl_last_selected_deck');
+                if (lastKey && Array.from(sel.options).some(o => o.value === lastKey)) {
+                    sel.value = lastKey;
+                }
+            } catch (e) {}
+        }
+
         function populatePvPDeckSelects() {
             const hostSelect = document.getElementById('pvp-host-deck-select');
             const joinSelect = document.getElementById('pvp-join-deck-select');
             if (!hostSelect || !joinSelect) return;
 
-            hostSelect.innerHTML = '';
-            joinSelect.innerHTML = '';
-
-            const keys = Object.keys(savedDecksMap || {});
-            const addGroup = (sel, label, items) => {
-                if (!items.length) return;
-                const grp = document.createElement('optgroup');
-                grp.label = label;
-                items.forEach(({ value, text }) => {
-                    const opt = document.createElement('option');
-                    opt.value = value;
-                    opt.text = text;
-                    grp.appendChild(opt);
-                });
-                sel.appendChild(grp);
-            };
-            const yourItems = keys.map(k => {
-                const d = savedDecksMap[k];
-                return { value: k, text: `${d.deckName} (${d.mainCount || 0}M / ${d.reactionCount || 0}R / 5B)` };
-            });
-            const preconItems = [
-                { value: 'default', text: 'Precon: Fractures in Time Starter (40M / 10R / 5B)' },
-                { value: 'precon_tech', text: 'Precon: Tech Vanguard (Aggro)' },
-                { value: 'precon_magic', text: 'Precon: Arcane Flow (Control)' }
-            ];
-            [hostSelect, joinSelect].forEach(sel => {
-                addGroup(sel, 'Your Saved Decks', yourItems);
-                addGroup(sel, 'Preconstructed Decks', preconItems);
-            });
+            populateGroupedDeckSelect(hostSelect, false);
+            populateGroupedDeckSelect(joinSelect, false);
             renderPvPDeckPreview('host');
             renderPvPDeckPreview('join');
         }
@@ -10215,6 +10441,14 @@ Ensure that:
                 logAction("🔄 [PvP Sync]: Opponent requested a full board sync — state sent.");
             } else if (data.type === 'OPP_ACTION_REQUEST') {
                 if (typeof openOppRequestFlyout === 'function') openOppRequestFlyout(data);
+            } else if (data.type === 'EFFECT_PAUSE') {
+                window._opponentResolvingEffect = !!data.active;
+                window._opponentResolvingEffectCard = data.cardName || 'Card';
+                if (typeof showBoardToast === 'function') {
+                    showBoardToast(data.active
+                        ? `⏳ Opponent is resolving "${window._opponentResolvingEffectCard}" effect — please wait...`
+                        : `✅ Opponent finished resolving card effect.`);
+                }
             } else if (data.type === 'OPP_ACTION_RESPONSE') {
                 const cName = (data.card && data.card.name) || data.cardName || 'Card';
                 if (!data.accepted) {
@@ -10547,6 +10781,11 @@ Ensure that:
         }
 
         function launchPvPArenaLocal() {
+            const selId = (currentPvPRole === 'join') ? 'pvp-join-deck-select' : 'pvp-host-deck-select';
+            const sel = document.getElementById(selId);
+            if (sel && sel.value && typeof loadDeckIntoActiveState === 'function') {
+                loadDeckIntoActiveState(sel.value);
+            }
             closePvPLobbyModal();
             goToPlaytestArena();
             initPvPSplitBoard();
@@ -10989,6 +11228,38 @@ Ensure that:
             resetBuilderDetailView();
         }
 
+        async function openChooseDeckSandboxModal() {
+            try {
+                if (typeof sbCurrentUser !== 'undefined' && sbCurrentUser && (!sbCloudUniverses || sbCloudUniverses.length === 0) && typeof refreshCloudUniverses === 'function') {
+                    await refreshCloudUniverses();
+                }
+                if ((!savedDecksMap || Object.keys(savedDecksMap).length === 0) && typeof refreshSavedDecks === 'function') {
+                    await refreshSavedDecks();
+                }
+            } catch (e) {}
+            const sel = document.getElementById('sandbox-deck-select');
+            if (sel && typeof populateGroupedDeckSelect === 'function') {
+                populateGroupedDeckSelect(sel, false);
+            }
+            const m = document.getElementById('choose-deck-sandbox-modal');
+            if (m) m.className = 'modal-visible';
+        }
+
+        function closeChooseDeckSandboxModal() {
+            const m = document.getElementById('choose-deck-sandbox-modal');
+            if (m) m.className = 'modal-hidden';
+        }
+
+        function confirmChooseDeckSandbox() {
+            const sel = document.getElementById('sandbox-deck-select');
+            if (sel && sel.value && typeof loadDeckIntoActiveState === 'function') {
+                loadDeckIntoActiveState(sel.value);
+            }
+            closeChooseDeckSandboxModal();
+            document.getElementById('start-view').style.display = 'none';
+            startPlaytest();
+        }
+
         function goToTestingArea() {
             if (!currentAccessRole) {
                 alert("Please enter a valid access passcode on the start screen to continue.");
@@ -10996,15 +11267,8 @@ Ensure that:
                 return;
             }
             if (mainDeck.length === 0) {
-                alert("Please add cards to your Main Universe Deck first in the Deck Builder!");
-                goToDeckBuilder();
+                openChooseDeckSandboxModal();
                 return;
-            }
-            if (barrierDeck.length < 5) {
-                if (!confirm(`You have selected ${barrierDeck.length} / 5 barriers. Official rules require 5 barriers. Proceed to playtest anyway?`)) {
-                    goToDeckBuilder();
-                    return;
-                }
             }
             document.getElementById('start-view').style.display = 'none';
             startPlaytest();
@@ -11032,6 +11296,7 @@ Ensure that:
             const textIdx = headers.findIndex(h => /card\s*text|abilit/i.test(h));
             const keywordsIdx = headers.findIndex(h => /keyword/i.test(h));
             const imgIdx = headers.findIndex(h => /image/i.test(h));
+            const statusIdx = headers.findIndex(h => /^status$/i.test(h));
 
             if (nameIdx === -1) return;
 
@@ -11046,6 +11311,7 @@ Ensure that:
                 if (!cardName) continue;
 
                 const cardCode = codeIdx !== -1 ? (cleanRow[codeIdx] || '').trim() : '';
+                const cStatus = (statusIdx !== -1 && cleanRow[statusIdx]) ? cleanRow[statusIdx].trim() : 'Live';
                 let existing = catalog.find(c => (cardCode && (c.code === cardCode || c.id === cardCode)) || c.name.toLowerCase() === cardName.toLowerCase());
                 
                 const cType = typeIdx !== -1 ? cleanRow[typeIdx] : '';
@@ -11063,6 +11329,7 @@ Ensure that:
                 }
 
                 if (existing) {
+                    existing.status = cStatus;
                     if (cardCode) { existing.code = cardCode; existing.id = cardCode; }
                     if (fullType) existing.type = fullType;
                     if (cColor) existing.color = cColor;
@@ -11084,16 +11351,22 @@ Ensure that:
                             } else {
                                 existing.url = `Card_Images/${matchedId}.webp`;
                             }
+                        } else if (cardCode) {
+                            existing.url = `Card_Images/${cardCode}.webp`;
                         }
+                    } else if (cardCode && !existing.url) {
+                        existing.url = `Card_Images/${cardCode}.webp`;
                     }
                     updatedCount++;
                 } else {
-                    // New card added in spreadsheet! Add dynamically to catalog
+                    // New card added in spreadsheet! Add dynamically to catalog (supports TEST-001, S2-001, etc.)
                     const rawImg = imgIdx !== -1 ? cleanRow[imgIdx].replace(/^["']|["']$/g, '') : '';
                     const m = rawImg.match(/(FIT-\d+(?:-\d+)?|Unit_\d+(?:_\d+)?|Barrier_\d+|Item_\d+(?:_\d+)?|Anchor_\d+|Re_Action_\d+(?:_\d+)?)/);
-                    const targetBase = m ? m[1] : `custom_${catalog.length + 1}`;
+                    const targetBase = m ? m[1] : (cardCode || `custom_${catalog.length + 1}`);
+                    const finalId = cardCode || targetBase;
                     catalog.push({
-                        id: targetBase,
+                        id: finalId,
+                        code: finalId,
                         name: cardName,
                         type: fullType,
                         cost: cCost,
@@ -11102,6 +11375,7 @@ Ensure that:
                         text: cText,
                         url: `Card_Images/${targetBase}.webp`,
                         color: cColor,
+                        status: cStatus,
                         isHorizontal: fullType.toLowerCase().includes('barrier')
                     });
                     updatedCount++;
@@ -11109,7 +11383,7 @@ Ensure that:
             }
 
             if (updatedCount > 0) {
-                renderCatalog(catalog);
+                filterCatalog();
                 updateDeckView();
                 console.log(`[Google Sheets Backend] Successfully auto-synced ${updatedCount} cards from live spreadsheet.`);
             }
@@ -11176,6 +11450,7 @@ Ensure that:
                     badge.style.color = "#fff";
                 }
                 if (adminLockRow) adminLockRow.style.display = 'block';
+                if (typeof refreshCatalogForAccessChange === 'function') refreshCatalogForAccessChange();
                 alert("Administrator mode unlocked! You can now manage locks and override locked decks.");
                 renderBackendDecksTable();
             } else {
@@ -11284,8 +11559,8 @@ Ensure that:
 
         function buildDefaultStarterDeckJson() {
             const starterBarriers = ["FIT-134", "FIT-146", "FIT-144", "FIT-148", "FIT-135"];
-            const starterMain = catalog.filter(c => !c.type.includes("Barrier") && !c.type.includes("Action") && !c.type.includes("Reaction")).slice(0, 40).map(c => c.id);
-            const starterReac = catalog.filter(c => c.type.includes("Action") || c.type.includes("Reaction")).slice(0, 5).map(c => c.id);
+            const starterMain = catalog.filter(c => isCardVisibleToCurrentUser(c) && !c.type.includes("Barrier") && !c.type.includes("Action") && !c.type.includes("Reaction")).slice(0, 40).map(c => c.id);
+            const starterReac = catalog.filter(c => isCardVisibleToCurrentUser(c) && (c.type.includes("Action") || c.type.includes("Reaction"))).slice(0, 5).map(c => c.id);
             return JSON.stringify({
                 deckName: "Starter Deck - Fractures in Time",
                 barriers: starterBarriers,
@@ -11346,8 +11621,8 @@ Ensure that:
 
         function seedStarterDeck() {
             const starterBarriers = ["FIT-134", "FIT-146", "FIT-144", "FIT-148", "FIT-135"];
-            const starterMain = catalog.filter(c => !c.type.includes("Barrier") && !c.type.includes("Action") && !c.type.includes("Reaction")).slice(0, 40).map(c => c.id);
-            const starterReac = catalog.filter(c => c.type.includes("Action") || c.type.includes("Reaction")).slice(0, 5).map(c => c.id);
+            const starterMain = catalog.filter(c => isCardVisibleToCurrentUser(c) && !c.type.includes("Barrier") && !c.type.includes("Action") && !c.type.includes("Reaction")).slice(0, 40).map(c => c.id);
+            const starterReac = catalog.filter(c => isCardVisibleToCurrentUser(c) && (c.type.includes("Action") || c.type.includes("Reaction"))).slice(0, 5).map(c => c.id);
 
             savedDecksMap["starter deck - fractures in time"] = {
                 deckName: "Starter Deck - Fractures in Time",
@@ -11995,16 +12270,55 @@ Ensure that:
         // --- GOOGLE SHEETS SAVED DECKS ENGINE ---
         // =====================================================================
 
+        var filterPlaytestOnly = false;
+
+        function isCardVisibleToCurrentUser(card) {
+            if (!card) return false;
+            const st = String(card.status || 'Live').trim().toLowerCase();
+            if (st === 'hidden') return false;
+            if (st === 'playtest') {
+                return Boolean((typeof isAdminModeActive !== 'undefined' && isAdminModeActive) || (typeof currentAccessRole !== 'undefined' && currentAccessRole === 'admin'));
+            }
+            return true;
+        }
+
+        function refreshCatalogForAccessChange() {
+            const isAdmin = Boolean((typeof isAdminModeActive !== 'undefined' && isAdminModeActive) || (typeof currentAccessRole !== 'undefined' && currentAccessRole === 'admin'));
+            const ptBtn = document.getElementById('toggle-playtest-only-btn');
+            if (ptBtn) {
+                ptBtn.style.display = isAdmin ? 'inline-block' : 'none';
+                if (!isAdmin) {
+                    filterPlaytestOnly = false;
+                    ptBtn.innerText = '🧪 Playtest Only: OFF';
+                    ptBtn.style.background = 'rgba(255,179,0,0.16)';
+                }
+            }
+            if (typeof filterCatalog === 'function') filterCatalog();
+            else if (typeof renderCatalog === 'function') renderCatalog(catalog);
+        }
+
+        function togglePlaytestOnlyFilter() {
+            filterPlaytestOnly = !filterPlaytestOnly;
+            const btn = document.getElementById('toggle-playtest-only-btn');
+            if (btn) {
+                btn.innerText = filterPlaytestOnly ? '🧪 Playtest Only: ON' : '🧪 Playtest Only: OFF';
+                btn.style.background = filterPlaytestOnly ? 'rgba(255,179,0,0.42)' : 'rgba(255,179,0,0.16)';
+            }
+            filterCatalog();
+        }
+
         // --- CATALOG RENDERING & FILTERING ---
         function renderCatalog(cardsToRender) {
-            const list = Array.isArray(cardsToRender) ? cardsToRender : catalog;
+            const rawList = Array.isArray(cardsToRender) ? cardsToRender : catalog;
+            const list = rawList.filter(isCardVisibleToCurrentUser);
+            const totalVisible = catalog.filter(isCardVisibleToCurrentUser).length;
             const catalogGrid = document.getElementById('catalog-grid');
             if (!catalogGrid) return;
             catalogGrid.innerHTML = '';
 
             const countDisplay = document.getElementById('catalog-count-badge');
             if (countDisplay) {
-                countDisplay.innerText = `Catalog (${list.length}/${catalog.length})`;
+                countDisplay.innerText = `Catalog (${list.length}/${totalVisible})`;
             }
 
             list.forEach(card => {
@@ -12040,7 +12354,20 @@ Ensure that:
                 }
 
                 img.onmouseover = () => updateDetailView(card);
-                catalogGrid.appendChild(img);
+
+                const isPlaytest = String(card.status || 'Live').trim().toLowerCase() === 'playtest';
+                if (isPlaytest) {
+                    const wrap = document.createElement('div');
+                    wrap.className = 'catalog-card-wrap';
+                    const badge = document.createElement('span');
+                    badge.className = 'playtest-pill-badge';
+                    badge.innerText = 'PLAYTEST';
+                    wrap.appendChild(img);
+                    wrap.appendChild(badge);
+                    catalogGrid.appendChild(wrap);
+                } else {
+                    catalogGrid.appendChild(img);
+                }
             });
         }
 
@@ -12066,6 +12393,9 @@ Ensure that:
             const activeColors = getActiveBarrierColors();
 
             const filtered = catalog.filter(card => {
+                if (!isCardVisibleToCurrentUser(card)) return false;
+                if (filterPlaytestOnly && String(card.status || 'Live').trim().toLowerCase() !== 'playtest') return false;
+
                 const cType = (card.type || '').toLowerCase();
                 const cName = (card.name || '').toLowerCase();
                 const cText = (card.text || '').toLowerCase();
@@ -12139,7 +12469,17 @@ Ensure that:
                 const fitCode = (card.code && /^FIT-/i.test(card.code)) ? card.code : (card.id || '');
                 dImg.src = card.url || (fitCode ? `Card_Images/${fitCode}.webp` : 'Assets/Regular_Card_Back.webp');
             }
-            document.getElementById('detail-name').innerText = card.name || 'Select a Card';
+            const detailNameEl = document.getElementById('detail-name');
+            if (detailNameEl) {
+                const isPt = String(card.status || 'Live').trim().toLowerCase() === 'playtest';
+                detailNameEl.textContent = card.name || 'Select a Card';
+                if (isPt) {
+                    const pill = document.createElement('span');
+                    pill.className = 'detail-playtest-pill';
+                    pill.textContent = 'PLAYTEST';
+                    detailNameEl.appendChild(pill);
+                }
+            }
             document.getElementById('detail-type').innerText = `Type: ${card.type || '---'}`;
             document.getElementById('detail-cost').innerHTML = `<img src="Assets/Support_Assets/Element_board.webp" class="support-icon-inline" alt="" onerror="handleSupportAssetError(this,'Element_board.png')">Cost: <b class="uofl-stat-num">${card.cost !== undefined ? card.cost : '---'}</b>`;
             document.getElementById('detail-atk').innerHTML = `<img src="Assets/Support_Assets/ic_attack.webp" class="support-icon-inline" alt="" onerror="handleSupportAssetError(this,'ic_attack.png')">ATK: <b class="uofl-stat-num">${card.atk !== undefined ? card.atk : '---'}</b>`;
@@ -13370,6 +13710,9 @@ function renderPlaytestBarrier() {
                 cardEl.dataset.zone = 'zone-top-left';
                 cardEl.dataset.isBarrier = 'true';
                 cardEl.className = 'play-card';
+            if (card && /barrier/i.test(card.type || '')) {
+                cardEl.classList.add('barrier-horizontal');
+            }
                 cardEl.style.position = 'absolute';
                 cardEl.style.width = '210px';
                 cardEl.style.height = '145px';
@@ -13636,6 +13979,9 @@ function renderPlaytestBarrier() {
             cardEl.src = card.url;
             cardEl.onerror = () => handleCardImageError(cardEl, card);
             cardEl.className = 'play-card';
+            if (card && /barrier/i.test(card.type || '')) {
+                cardEl.classList.add('barrier-horizontal');
+            }
             cardEl.draggable = true;
             cardEl.id = 'play_card_' + Math.random().toString(36).substr(2, 9);
             cardEl.cardData = card;
@@ -14596,13 +14942,32 @@ function spawnToken(tokenKey = 'shield') {
         window._cardEffectFlyoutQueue = [];
         window._activeCardEffectFlyout = null;
 
+        window.isCardEffectPaused = function() {
+            return Boolean(window._activeCardEffectFlyout || (window._cardEffectFlyoutQueue && window._cardEffectFlyoutQueue.length > 0));
+        };
+
         function openCardEffectFlyout(opts) {
+            const wasPaused = window.isCardEffectPaused();
             window._cardEffectFlyoutQueue.push(opts);
+            if (!wasPaused && typeof isOnlinePvPActive !== 'undefined' && isOnlinePvPActive && pvpConnection && pvpConnection.open) {
+                sendPvPPacket({ type: 'EFFECT_PAUSE', active: true, cardName: opts.cardName || 'Card' });
+            }
             if (!window._activeCardEffectFlyout) flushCardEffectFlyout();
         }
 
         function flushCardEffectFlyout() {
-            if (window._activeCardEffectFlyout || !window._cardEffectFlyoutQueue.length) return;
+            if (window._activeCardEffectFlyout) return;
+            if (!window._cardEffectFlyoutQueue.length) {
+                if (typeof isOnlinePvPActive !== 'undefined' && isOnlinePvPActive && pvpConnection && pvpConnection.open) {
+                    sendPvPPacket({ type: 'EFFECT_PAUSE', active: false });
+                }
+                if (typeof window._onAllCardEffectsCleared === 'function') {
+                    const cb = window._onAllCardEffectsCleared;
+                    window._onAllCardEffectsCleared = null;
+                    cb();
+                }
+                return;
+            }
             const item = window._cardEffectFlyoutQueue.shift();
             window._activeCardEffectFlyout = item;
             const flyout = document.getElementById('card-effect-flyout');
@@ -14729,8 +15094,8 @@ function spawnToken(tokenKey = 'shield') {
                 text: cardData.text || '',
                 hint: 'Interact with the board to resolve this Vaporize effect, then click OK to move the card to The Unknown.',
                 borderColor: '#ff5252',
-                okText: 'OK (Move to Unknown)',
-                cancelText: 'Keep in Activation',
+                okText: 'OK',
+                cancelText: 'Keep on Board',
                 onOk: finishMoveToUnknown,
                 onCancel: () => {
                     if (typeof onDone === 'function') onDone();
@@ -15561,7 +15926,23 @@ function spawnToken(tokenKey = 'shield') {
             loadPlayerSettings();
 
             try {
-                const vp = new URLSearchParams(window.location.search).get('view');
+                const params = new URLSearchParams(window.location.search);
+                const deckParam = params.get('deck');
+                if (deckParam && deckParam.trim()) {
+                    window._pendingDeepLinkDeckId = deckParam.trim();
+                    if (!currentAccessRole && typeof enterAsGuest === 'function') enterAsGuest();
+                    setTimeout(async () => {
+                        try {
+                            if (typeof sbCurrentUser !== 'undefined' && sbCurrentUser && typeof refreshCloudUniverses === 'function') {
+                                await refreshCloudUniverses();
+                            }
+                            if (typeof loadDeckIntoActiveState === 'function') {
+                                loadDeckIntoActiveState(window._pendingDeepLinkDeckId);
+                            }
+                        } catch (e) {}
+                    }, 350);
+                }
+                const vp = params.get('view');
                 if (vp) {
                     window._pendingDeepLinkView = vp.toLowerCase();
                     if (window._pendingDeepLinkView === 'howtoplay') {
@@ -15639,35 +16020,8 @@ function spawnToken(tokenKey = 'shield') {
             const pSel = document.getElementById('ai-player-deck-select');
             const oSel = document.getElementById('ai-opponent-deck-select');
 
-            // 1. Compile Available Player Decks
-            let playerDecks = [];
-            if (typeof mainDeck !== 'undefined' && mainDeck.length > 0) {
-                playerDecks.push({ name: `Current Deck (${mainDeck.length} Cards)`, value: '__active_built_deck__' });
-            }
-            playerDecks.push({ name: 'Starter Deck - Fractures in Time (40 Cards)', value: 'Starter Deck - Fractures in Time' });
-            
-            if (typeof loadedSavedDecks !== 'undefined' && loadedSavedDecks.length > 0) {
-                loadedSavedDecks.forEach(d => {
-                    if (d.deckName !== 'Starter Deck - Fractures in Time') {
-                        playerDecks.push({ name: d.deckName, value: d.deckName });
-                    }
-                });
-            } else if (typeof DEFAULT_SEED_DECKS !== 'undefined' && DEFAULT_SEED_DECKS.length > 0) {
-                DEFAULT_SEED_DECKS.forEach(d => {
-                    if (d.deckName !== 'Starter Deck - Fractures in Time') {
-                        playerDecks.push({ name: d.deckName, value: d.deckName });
-                    }
-                });
-            }
-
-            if (pSel) {
-                pSel.innerHTML = '';
-                playerDecks.forEach(d => {
-                    const opt = document.createElement('option');
-                    opt.value = d.value;
-                    opt.innerText = d.name;
-                    pSel.appendChild(opt);
-                });
+            if (pSel && typeof populateGroupedDeckSelect === 'function') {
+                populateGroupedDeckSelect(pSel, true);
             }
 
             // 2. Compile Available AI Opponent Decks
@@ -15723,7 +16077,10 @@ function spawnToken(tokenKey = 'shield') {
         // --- CORE AI ARENA EXECUTION ---
         function startAIPlaytestArena(playerDeckName, aiDeckName, aiDisplayName, aiHeroId, difficulty) {
             window._lastAIMatchArgs = { playerDeckName, aiDeckName, aiDisplayName, aiHeroId, difficulty };
-            // 1. Properly load player deck
+            // 1. Properly load player deck from unified loader if key is cloud:/sheet:/precon:
+            if (playerDeckName && playerDeckName !== '__active_built_deck__' && typeof loadDeckIntoActiveState === 'function') {
+                loadDeckIntoActiveState(playerDeckName);
+            }
             let targetDeckData = null;
             const allDecks = [...(typeof loadedSavedDecks !== 'undefined' ? loadedSavedDecks : []), ...(typeof DEFAULT_SEED_DECKS !== 'undefined' ? DEFAULT_SEED_DECKS : [])];
             
@@ -15807,9 +16164,9 @@ function spawnToken(tokenKey = 'shield') {
             isOnlinePvPActive = false;
             executeMatchCoinFlip(currentPvPRole === 'host');
 
-            // 4. Populate AI Deck with strictly non-barrier cards
-            const nonBarrierCatalog = catalog.filter(c => !c.type || !c.type.includes('Barrier'));
-            const barrierCatalog = catalog.filter(c => c.type && c.type.includes('Barrier'));
+            // 4. Populate AI Deck with strictly non-barrier cards (excluding Hidden/Playtest unless Admin)
+            const nonBarrierCatalog = catalog.filter(c => (typeof isCardVisibleToCurrentUser !== 'function' || isCardVisibleToCurrentUser(c)) && (!c.type || !c.type.includes('Barrier')));
+            const barrierCatalog = catalog.filter(c => (typeof isCardVisibleToCurrentUser !== 'function' || isCardVisibleToCurrentUser(c)) && (c.type && c.type.includes('Barrier')));
 
             aiDeckCards = [];
             for (let i = 0; i < 40; i++) {
@@ -15911,6 +16268,10 @@ function spawnToken(tokenKey = 'shield') {
 
         function runAITurn() {
             if (!isAIModeActive || pvpIsMyTurn || window._aiTurnRunning) return;
+            if (typeof window.isCardEffectPaused === 'function' && window.isCardEffectPaused()) {
+                window._onAllCardEffectsCleared = () => setTimeout(() => runAITurn(), 350);
+                return;
+            }
             window._aiTurnRunning = true;
 
             logAction(`🤖 ${pvpRemotePlayer.name} is taking their turn...`);
@@ -16387,8 +16748,16 @@ function spawnToken(tokenKey = 'shield') {
         }
 
         function passPvPTurn() {
+            if (window._opponentResolvingEffect) {
+                if (typeof showBoardToast === 'function') showBoardToast(`⏳ Wait for opponent to finish resolving "${window._opponentResolvingEffectCard || 'card'}" effect!`);
+                return;
+            }
             if (typeof isAIModeActive !== 'undefined' && isAIModeActive) {
                 if (!pvpIsMyTurn) return;
+                if (typeof window.isCardEffectPaused === 'function' && window.isCardEffectPaused()) {
+                    if (typeof showBoardToast === 'function') showBoardToast('⏳ Click OK on the active card effect dialog before passing turn.');
+                    return;
+                }
                 pvpIsMyTurn = false;
                 updatePvPTurnDisplay();
                 logAction(`You passed turn to ${pvpRemotePlayer ? pvpRemotePlayer.name : 'AI'}.`);
@@ -16919,6 +17288,10 @@ function spawnToken(tokenKey = 'shield') {
 
         function executeAIAttackPhase() {
             if (!isAIModeActive || pvpIsMyTurn) return;
+            if (typeof window.isCardEffectPaused === 'function' && window.isCardEffectPaused()) {
+                window._onAllCardEffectsCleared = () => setTimeout(() => executeAIAttackPhase(), 400);
+                return;
+            }
 
             const queue = Array.isArray(window._aiAttackQueue) ? window._aiAttackQueue : [];
             let nextItem = null;
@@ -18717,39 +19090,38 @@ function spawnToken(tokenKey = 'shield') {
                     spawnBoardCallout('BARRIER BROKEN', 'barrier', document.getElementById('zone-top-left'));
                     if (typeof playtestBarrierDeck !== 'undefined' && playtestBarrierDeck.length > 0) {
                         const broken = activeBarrier;
-                        const revealNextBarrier = () => {
-                            activeBarrier = playtestBarrierDeck.pop();
-                            renderPlaytestBarrier();
-                            logAction(`💥 [Barrier Broken]: "${broken ? broken.name : 'Barrier'}" was broken! Next barrier: "${activeBarrier.name}".`);
+                        // Immediately replace active barrier so broken barrier moves cleanly to Activation Zone without duplicating
+                        activeBarrier = playtestBarrierDeck.pop();
+                        renderPlaytestBarrier();
+                        logAction(`💥 [Barrier Broken]: "${broken ? broken.name : 'Barrier'}" was broken! Next barrier: "${activeBarrier.name}".`);
+                        const afterBrokenResolved = () => {
                             if (activeBarrier && /arrive\s*:/i.test(activeBarrier.text || '') && typeof triggerArrivePrompt === 'function') {
                                 triggerArrivePrompt(activeBarrier);
                             }
                         };
                         if (broken) {
                             if (/vaporize/i.test(broken.text || '') && typeof handlePlayerCardDestroyedOrVaporized === 'function') {
-                                handlePlayerCardDestroyedOrVaporized({ ...broken }, null, true, revealNextBarrier);
+                                handlePlayerCardDestroyedOrVaporized({ ...broken }, null, true, afterBrokenResolved);
                             } else {
                                 unknownCards.push({ ...broken });
                                 updateUnknownCount();
-                                revealNextBarrier();
+                                afterBrokenResolved();
                             }
                         } else {
-                            revealNextBarrier();
+                            afterBrokenResolved();
                         }
                     } else if (activeBarrier) {
                         const broken = activeBarrier;
-                        const finishLastBarrier = () => {
-                            activeBarrier = null;
-                            renderPlaytestBarrier();
-                            updateCompactDuelStatusStrip();
-                            logAction(`🔥 [Final Barrier Shattered]: Your last Barrier was broken! One more direct attack will defeat you!`);
-                        };
+                        // Immediately clear active barrier so broken barrier moves cleanly to Activation Zone without duplicating
+                        activeBarrier = null;
+                        renderPlaytestBarrier();
+                        updateCompactDuelStatusStrip();
+                        logAction(`🔥 [Final Barrier Shattered]: Your last Barrier was broken! One more direct attack will defeat you!`);
                         if (/vaporize/i.test(broken.text || '') && typeof handlePlayerCardDestroyedOrVaporized === 'function') {
-                            handlePlayerCardDestroyedOrVaporized({ ...broken }, null, true, finishLastBarrier);
+                            handlePlayerCardDestroyedOrVaporized({ ...broken }, null, true);
                         } else {
                             unknownCards.push({ ...broken });
                             updateUnknownCount();
-                            finishLastBarrier();
                         }
                     }
                     updateCompactDuelStatusStrip();
@@ -19191,21 +19563,32 @@ function spawnToken(tokenKey = 'shield') {
             const box = document.getElementById(side === 'host' ? 'pvp-host-deck-preview' : 'pvp-join-deck-preview');
             if (!sel || !box) return;
             const key = sel.value;
+            try { if (key) localStorage.setItem('uofl_last_selected_deck', key); } catch (e) {}
+
             let name = 'Fractures in Time Starter';
             let meta = '40 Main • 10 Re/Action • 5 Barriers';
             let thumbs = [];
-            if (key === 'precon_tech') {
+
+            const { all } = typeof getAllAvailableDecks === 'function' ? getAllAvailableDecks() : { all: [] };
+            const entry = all.find(d => d.key === key);
+            if (entry) {
+                name = entry.name;
+                meta = `${entry.mainCount} Main • ${entry.reactionCount} Re/Action • ${entry.barrierCount} Barriers`;
+                if (entry.source === 'cloud' && entry.deckData && Array.isArray(entry.deckData.mainDeck)) {
+                    thumbs = entry.deckData.mainDeck.slice(0, 4).map(id => {
+                        const c = typeof resolveCatalogCardByIdOrName === 'function' ? resolveCatalogCardByIdOrName(id) : null;
+                        return c && c.url ? c.url : '';
+                    }).filter(Boolean);
+                } else if (entry.source === 'sheet' && entry.raw) {
+                    const list = (entry.raw.mainCards || entry.raw.cards || []).slice(0, 4);
+                    thumbs = list.map(c => (typeof c === 'object' && c.url) ? c.url : '').filter(Boolean);
+                }
+            } else if (key === 'precon_tech' || key === 'precon:precon_tech') {
                 name = 'Tech Vanguard (Preconstructed)';
                 meta = 'Aggro / Tempo • Fast Minions & Anchors';
-            } else if (key === 'precon_magic') {
+            } else if (key === 'precon_magic' || key === 'precon:precon_magic') {
                 name = 'Arcane Flow (Preconstructed)';
                 meta = 'Control / Re-Action • Flow Tricks';
-            } else if (typeof savedDecksMap !== 'undefined' && savedDecksMap[key]) {
-                const d = savedDecksMap[key];
-                name = d.deckName || key;
-                meta = `${d.mainCount || 0} Main • ${d.reactionCount || 0} Re/Action • 5 Barriers`;
-                const list = (d.mainCards || d.cards || []).slice(0, 4);
-                thumbs = list.map(c => (typeof c === 'object' && c.url) ? c.url : '').filter(Boolean);
             }
             if (thumbs.length === 0 && typeof catalog !== 'undefined' && Array.isArray(catalog)) {
                 const pool = catalog.filter(c => c && c.url && /legend/i.test(c.type || ''));
