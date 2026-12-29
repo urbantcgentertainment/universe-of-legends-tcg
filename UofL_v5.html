@@ -5866,8 +5866,9 @@
                     </select>
                     <div id="pvp-host-deck-preview" class="pvp-deck-preview-strip"></div>
 
-                    <div style="display: flex; gap: 10px; align-items: center;">
+                    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
                         <button class="btn-green" onclick="generatePvPRoomCode()" style="padding: 8px 16px; font-size: 12px; font-weight: bold;">Generate Room Code</button>
+                        <button id="pvp-host-lobby-ready-btn" class="btn-blue" onclick="togglePvPHostReady()" style="padding: 8px 14px; font-size: 12px; font-weight: 800;">✋ Click When Ready</button>
                         <span id="pvp-host-status" style="font-size: 12px; color: #aaa;">Click to host and create room.</span>
                     </div>
                 </div>
@@ -10189,6 +10190,11 @@
         function initPvPPeerHost(roomCode) {
             window._pvpHostReady = false;
             window._pvpGuestReady = true;
+            const lobbyBtn = document.getElementById('pvp-host-lobby-ready-btn');
+            if (lobbyBtn) {
+                lobbyBtn.innerText = '✋ Click When Ready';
+                lobbyBtn.className = 'btn-blue';
+            }
             const hostPeerId = getPvPPeerId(roomCode);
             const status = document.getElementById('pvp-host-status');
             if (status) {
@@ -10547,12 +10553,22 @@ Ensure that:
             if (typeof pvpLocalPlayer === 'object' && pvpLocalPlayer) {
                 pvpLocalPlayer.ready = window._pvpHostReady;
             }
-            sendPvPPacket({
-                type: 'PLAYER_READY',
-                isHost: true,
-                ready: window._pvpHostReady
-            });
-            renderPvPHandshake();
+            const lobbyBtn = document.getElementById('pvp-host-lobby-ready-btn');
+            if (lobbyBtn) {
+                lobbyBtn.innerText = window._pvpHostReady ? '✅ Host Ready!' : '✋ Click When Ready';
+                lobbyBtn.className = window._pvpHostReady ? 'btn-green' : 'btn-blue';
+            }
+            if (currentPvPRoomCode && pvpConnection && pvpConnection.open) {
+                sendPvPPacket({
+                    type: 'PLAYER_READY',
+                    isHost: true,
+                    ready: window._pvpHostReady
+                });
+            }
+            const handshakeSec = document.getElementById('pvp-handshake-section');
+            if (handshakeSec && handshakeSec.style.display !== 'none') {
+                renderPvPHandshake();
+            }
         }
 
         function renderPvPHandshake() {
