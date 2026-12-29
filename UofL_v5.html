@@ -5944,9 +5944,14 @@
                     <div id="pvp-dice-roll-result" style="font-size: 12px; color: #ffd700; font-weight: bold; margin-bottom: 10px;">
                         🎲 Roll: Deciding first turn player...
                     </div>
-                    <button id="pvp-start-duel-btn" class="btn-green" onclick="launchPvPArena()" style="padding: 10px 24px; font-size: 13px; font-weight: 800; letter-spacing: 1px;">
-                        LAUNCH DUEL ARENA ⚔️
-                    </button>
+                    <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+                        <button id="pvp-host-ready-btn" class="btn-blue" onclick="togglePvPHostReady()" style="padding: 10px 20px; font-size: 13px; font-weight: 800; letter-spacing: 0.5px;">
+                            ✋ Host: Click When Ready
+                        </button>
+                        <button id="pvp-start-duel-btn" class="btn-green" onclick="launchPvPArena()" style="padding: 10px 24px; font-size: 13px; font-weight: 800; letter-spacing: 1px;">
+                            LAUNCH DUEL ARENA ⚔️
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -10018,7 +10023,8 @@
         const pvpSeenPacketIds = new Set();
 
         function getRelayTopic(roomCode, recipient) {
-            const clean = (roomCode || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+            let clean = (roomCode || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+            if (clean && !clean.startsWith('uol')) clean = 'uol' + clean;
             return `uol_tcg_relay_${clean}_${recipient}`;
         }
 
@@ -10029,8 +10035,8 @@
                 packet._pid = Math.random().toString(36).substr(2, 9) + '_' + Date.now();
             }
 
-            // 1. Try direct WebRTC DataChannel if open
-            if (pvpConnection && pvpConnection.open && typeof pvpConnection.send === 'function') {
+            // 1. Try direct WebRTC DataChannel if open (skip relay wrapper to avoid infinite recursion)
+            if (pvpConnection && !pvpConnection._isRelayWrapper && pvpConnection.open && typeof pvpConnection.send === 'function') {
                 try {
                     pvpConnection.send(packet);
                 } catch(e) {
@@ -10054,8 +10060,9 @@
 
         // Hook pvpConnection wrapper to provide unified .send()
         function ensurePvPConnectionWrapper() {
-            if (!pvpConnection) {
+            if (!pvpConnection || pvpConnection._isRelayWrapper) {
                 pvpConnection = {
+                    _isRelayWrapper: true,
                     open: true,
                     send: (data) => sendPvPPacket(data),
                     close: () => {
@@ -10148,7 +10155,7 @@
                 // Send Host Handshake immediately
                 const myDeck = getSelectedPvPDeckName(true);
                 const myHero = (playerSettings && playerSettings.splashHero) || 'bass';
-                pvpLocalPlayer = { name: 'Vincent (Host)', deckName: myDeck, hero: myHero, ready: true };
+                pvpLocalPlayer = { name: 'Vincent (Host)', deckName: myDeck, hero: myHero, ready: !!window._pvpHostReady };
 
                 sendPvPPacket({
                     type: 'HANDSHAKE',
@@ -10180,6 +10187,8 @@
         }
 
         function initPvPPeerHost(roomCode) {
+            window._pvpHostReady = false;
+            window._pvpGuestReady = true;
             const hostPeerId = getPvPPeerId(roomCode);
             const status = document.getElementById('pvp-host-status');
             if (status) {
@@ -10362,7 +10371,7 @@ Ensure that:
                 const myHero = (playerSettings && playerSettings.splashHero) || 'bass';
                 const myName = isHost ? 'Vincent (Host)' : 'Guest Challenger';
 
-                pvpLocalPlayer = { name: myName, deckName: myDeck, hero: myHero, ready: true };
+                pvpLocalPlayer = { name: myName, deckName: myDeck, hero: myHero, ready: isHost ? !!window._pvpHostReady : true };
 
                 try {
                     sendPvPPacket({
@@ -10410,6 +10419,14 @@ Ensure that:
 
             if (data.type === 'HANDSHAKE') {
                 pvpRemotePlayer = data.player || { name: 'Challenger', deckName: 'Starter Deck', hero: 'jackson' };
+                if (typeof data.player?.ready === 'boolean') {
+                    if (currentPvPRole === 'host') window._pvpGuestReady = data.player.ready;
+                    else window._pvpHostReady = data.player.ready;
+                }
+                renderPvPHandshake();
+            } else if (data.type === 'PLAYER_READY') {
+                if (data.isHost) window._pvpHostReady = !!data.ready;
+                else window._pvpGuestReady = !!data.ready;
                 renderPvPHandshake();
             } else if (data.type === 'DICE_ROLL') {
                 pvpDiceRoll = data.dice;
@@ -10525,6 +10542,19 @@ Ensure that:
             }
         }
 
+        function togglePvPHostReady() {
+            window._pvpHostReady = !window._pvpHostReady;
+            if (typeof pvpLocalPlayer === 'object' && pvpLocalPlayer) {
+                pvpLocalPlayer.ready = window._pvpHostReady;
+            }
+            sendPvPPacket({
+                type: 'PLAYER_READY',
+                isHost: true,
+                ready: window._pvpHostReady
+            });
+            renderPvPHandshake();
+        }
+
         function renderPvPHandshake() {
             const hostSec = document.getElementById('pvp-host-section');
             const joinSec = document.getElementById('pvp-join-section');
@@ -10536,8 +10566,14 @@ Ensure that:
 
             const p1Name = document.getElementById('pvp-p1-name');
             const p1Deck = document.getElementById('pvp-p1-deck');
+            const p1Status = document.getElementById('pvp-p1-status');
             const p2Name = document.getElementById('pvp-p2-name');
             const p2Deck = document.getElementById('pvp-p2-deck');
+            const p2Status = document.getElementById('pvp-p2-status');
+            const hostReadyBtn = document.getElementById('pvp-host-ready-btn');
+
+            const hostReady = !!window._pvpHostReady;
+            const guestReady = window._pvpGuestReady !== false;
 
             if (currentPvPRole === 'host') {
                 if (p1Name) p1Name.innerText = pvpLocalPlayer.name;
@@ -10549,6 +10585,20 @@ Ensure that:
                 if (p1Deck) p1Deck.innerText = `Deck: ${pvpRemotePlayer.deckName}`;
                 if (p2Name) p2Name.innerText = pvpLocalPlayer.name;
                 if (p2Deck) p2Deck.innerText = `Deck: ${pvpLocalPlayer.deckName}`;
+            }
+
+            if (p1Status) {
+                p1Status.innerText = hostReady ? '✅ Host Ready' : '⏳ Waiting for Host Ready...';
+                p1Status.style.color = hostReady ? '#00e676' : '#ffd700';
+            }
+            if (p2Status) {
+                p2Status.innerText = guestReady ? '✅ Challenger Ready' : '⏳ Waiting...';
+                p2Status.style.color = guestReady ? '#00e676' : '#ffd700';
+            }
+            if (hostReadyBtn) {
+                hostReadyBtn.style.display = (currentPvPRole === 'host') ? 'inline-block' : 'none';
+                hostReadyBtn.innerText = hostReady ? '✅ Host Ready!' : '✋ Host: Click When Ready';
+                hostReadyBtn.className = hostReady ? 'btn-green' : 'btn-blue';
             }
 
             const diceBox = document.getElementById('pvp-dice-roll-result');
