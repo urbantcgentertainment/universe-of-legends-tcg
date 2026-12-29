@@ -10019,9 +10019,34 @@
         // =========================================================================
         let pvpRelayWs = null;
         let pvpRelaySse = null;
+        let pvpSbChannel = null;
         let pvpRelayActive = false;
         let pvpConnectionMode = 'none'; // 'webrtc' | 'relay'
         const pvpSeenPacketIds = new Set();
+
+        function initPvPSupabaseChannel(roomCode, myRole) {
+            try {
+                const client = (typeof initSupabaseClient === 'function') ? initSupabaseClient() : null;
+                if (!client || typeof client.channel !== 'function') return;
+                if (pvpSbChannel) {
+                    try { client.removeChannel(pvpSbChannel); } catch (e) {}
+                    pvpSbChannel = null;
+                }
+                let clean = (roomCode || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+                if (clean && !clean.startsWith('uol')) clean = 'uol' + clean;
+                const chName = `uofl_pvp_${clean}`;
+                pvpSbChannel = client.channel(chName, { config: { broadcast: { self: false } } });
+                pvpSbChannel.on('broadcast', { event: 'pvp' }, (msg) => {
+                    if (msg && msg.payload) {
+                        handleIncomingPvPPacket(msg.payload, myRole === 'host');
+                    }
+                }).subscribe((status) => {
+                    console.log(`[PvP Supabase Relay] ${chName} status:`, status);
+                });
+            } catch (e) {
+                console.warn('[PvP Supabase Relay] init skipped:', e);
+            }
+        }
 
         function getSelectedPvPDeckName(isHost) {
             const selId = isHost ? 'pvp-host-deck-select' : 'pvp-join-deck-select';
@@ -10054,14 +10079,20 @@
                 }
             }
 
-            // 2. Transmit over Universal Cloud Relay (guaranteed mobile carrier delivery)
+            // 2. Transmit via Supabase Realtime Broadcast (zero-CORS, instant PC & Mobile delivery)
+            if (pvpSbChannel) {
+                try {
+                    pvpSbChannel.send({ type: 'broadcast', event: 'pvp', payload: packet });
+                } catch(e) {}
+            }
+
+            // 3. Secondary Cloud Relay fallback (simple POST without custom headers to avoid CORS preflight)
             if (currentPvPRoomCode) {
                 const targetRecipient = (currentPvPRole === 'host') ? 'guest' : 'host';
                 const topic = getRelayTopic(currentPvPRoomCode, targetRecipient);
                 try {
                     fetch(`https://ntfy.sh/${topic}`, {
                         method: 'POST',
-                        headers: { 'Title': 'UofL Match Packet' },
                         body: JSON.stringify(packet)
                     }).catch(() => {});
                 } catch(e) {}
@@ -10084,6 +10115,13 @@
         }
 
         function closePvPRelay() {
+            if (pvpSbChannel) {
+                try {
+                    const client = (typeof initSupabaseClient === 'function') ? initSupabaseClient() : null;
+                    if (client) client.removeChannel(pvpSbChannel);
+                } catch(e) {}
+                pvpSbChannel = null;
+            }
             if (pvpRelayWs) {
                 try { pvpRelayWs.close(); } catch(e){}
                 pvpRelayWs = null;
@@ -10097,6 +10135,7 @@
 
         function initPvPRelayListener(roomCode, myRole) {
             closePvPRelay();
+            initPvPSupabaseChannel(roomCode, myRole);
             const listenTopic = getRelayTopic(roomCode, myRole);
             console.log(`[PvP Relay] Listening on channel: ${listenTopic} as ${myRole.toUpperCase()}`);
 
