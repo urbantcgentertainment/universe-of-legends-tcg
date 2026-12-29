@@ -10023,6 +10023,15 @@
         let pvpConnectionMode = 'none'; // 'webrtc' | 'relay'
         const pvpSeenPacketIds = new Set();
 
+        function getSelectedPvPDeckName(isHost) {
+            const selId = isHost ? 'pvp-host-deck-select' : 'pvp-join-deck-select';
+            const sel = document.getElementById(selId);
+            if (!sel || !sel.value) return 'Starter Deck - Fractures in Time';
+            const opt = sel.options[sel.selectedIndex];
+            const label = opt ? opt.text.replace(/\s*\(\d+M.*\)$/, '').trim() : sel.value;
+            return label || sel.value;
+        }
+
         function getRelayTopic(roomCode, recipient) {
             let clean = (roomCode || '').toLowerCase().replace(/[^a-z0-9]/g, '');
             if (clean && !clean.startsWith('uol')) clean = 'uol' + clean;
